@@ -83,6 +83,14 @@ def is_official(name):
     return bool(m and OFFICIAL_RE.match(m.group(1)))
 
 
+def placed_by_game(name):
+    """True for a plugin the game places itself, whatever Plugins.txt says: an official one (is_official), or any
+    BlueprintShips- file, which the game loads after every other plugin and whose Plugins.txt line it removes. So a
+    save can list one (a Creation's, say BlueprintShips-SFTA06.esm) that no Plugins.txt does. Used by from-save and
+    match-saves (review round 7)."""
+    return is_official(name) or bool(BLUEPRINT_RE.match((name or "").lower()))
+
+
 def modcheck_official(name):
     """True if sf-mod-check 0.12.0 counts the plugin official (and so leaves it out of conflicts.json's mod list)."""
     n = (name or '').lower()

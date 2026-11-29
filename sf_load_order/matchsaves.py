@@ -1,7 +1,7 @@
 """`sf-load-order match-saves` (0.4.0): which load order file belongs to which Starfield save.
 
 For each save and each order file in --orders it gives two numbers:
-  set %    how much the plugin sets agree (shared plugins / all plugins either has; official plugins and the order
+  set %    how much the plugin sets agree (shared plugins / all plugins either has; inputs.placed_by_game ones and the order
            file's disabled plugins left out, since a save holds only the plugins that were loaded)
   order %  of the pairs of shared plugins, how many are in the same order (counted inside each of the save's three
            lists, because the save doesn't say how the lists mix); 100% when there are fewer than 2 shared plugins
@@ -127,7 +127,7 @@ def compare(save, of):
     pos = order.load_keys(names, {})
     for p in save.plugins:
         shown[p.name.lower()] = p.name
-    mine = {p.name.lower() for p in save.plugins if not inputs.is_official(p.name)}
+    mine = {p.name.lower() for p in save.plugins if not inputs.placed_by_game(p.name)}
     theirs = set(pos)
     both = mine & theirs
     union = mine | theirs
@@ -239,7 +239,7 @@ def run(args):
             results.append({"save": path, "error": str(e), "matches": []})
             continue
         results.append({"save": path, "player": save.player, "level": save.level, "time": save.time,
-                        "plugins": sum(1 for p in save.plugins if not inputs.is_official(p.name)), "error": None,
+                        "plugins": sum(1 for p in save.plugins if not inputs.placed_by_game(p.name)), "error": None,
                         "warnings": save.warnings, "matches": rank(save, files)})
     bad = sum(1 for r in results if r["error"])
     if args.json:

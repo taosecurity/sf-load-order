@@ -706,8 +706,9 @@ to work from. Exit code 0 means it finished; 2 means it couldn't run.
 
 For each save, `match-saves` scores every order file with two numbers:
 
-- **set %**: the share of the plugins (the game's own ones left out) that the save and the file have in common. 100%
-  means the same plugins; the lists of missing and extra plugins are shown.
+- **set %**: the share of the plugins (the game's own ones and every `BlueprintShips-` file left out: the game places
+  them itself) that the save and the file have in common. 100% means the same plugins. The text shows how many are in
+  the save only and in the file only; `--json` names them.
 - **order %**: of the plugin pairs both have, the share that are in the same order, counted inside each of the save's
   three lists. The file is read in the order the game would load it (`.esm` and `.esl` plugins first), as the save
   is. 100% when fewer than two plugins are shared.

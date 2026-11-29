@@ -14,13 +14,13 @@ doesn't say how the three lists mix. This module makes one order:
   4. What is left: a stable sort (graph.Graph.order) with each plugin's share of its own list as the key, so the
      lists interleave evenly where nothing else says how.
 
-Official plugins (inputs.is_official) aren't mixed: they go first in the game's own order, the official
-BlueprintShips files last.
+Plugins the game places itself (inputs.placed_by_game) aren't mixed: the official ones go first in the game's own order,
+every BlueprintShips file last (none of them is written to plugins.txt).
 
 Each plugin gets a label: "exact" (its own list alone fixes its place: no other list has plugins), "masters" (the
 save's lists and the master rules fix it), "votes" (the votes fix it too), "sort" (not fixed; it is in at least
 one order file with a plugin of another list, and the sort broke the rest of the ties) or "guessed" (not fixed and
-in no order file with a plugin of another list: placed by the sort alone). Official plugins are "official".
+in no order file with a plugin of another list: placed by the sort alone). Plugins the game places itself are "official".
 "Fixed" means the edges order the plugin against every other plugin that has votes (is in an order file with a
 plugin of another list); a plugin with no votes must be ordered against every plugin. So a pair with one plugin
 that has no votes counts as that plugin's guess, and doesn't make every plugin of the other lists "sort".
@@ -199,7 +199,7 @@ def estimate(save, order_files, headers=None):
             continue
         seen_low.add(low)
         est.kind[low] = p.kind
-        if inputs.is_official(p.name):
+        if inputs.placed_by_game(p.name):
             officials.append(p.name)
             est.label[low] = "official"
         else:

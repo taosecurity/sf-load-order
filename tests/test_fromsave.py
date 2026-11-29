@@ -90,6 +90,24 @@ class FromSaveTests(unittest.TestCase):
         self.assertFalse(any("Mod.esm" in l for l in lines))
         self.assertIn("left out", self.read("from-save-report.txt").decode())
 
+    def test_blueprintships_files_go_last_and_stay_out_of_plugins_txt(self):
+        # review round 7: the game places every BlueprintShips- file itself, after every other plugin, and removes
+        # its Plugins.txt line; a Creation's one (BlueprintShips-SFTA06.esm) is in the save all the same
+        d = json.loads(json.dumps(DUMP))
+        d["save"]["Plugins"][2:2] = [{"Name": "sfta06.esm", "Kind": "full"},
+                                     {"Name": "BlueprintShips-SFTA06.esm", "Kind": "full"}]
+        self.reader = self.fake_reader(json.dumps(d))
+        code, out = self.go()
+        self.assertEqual(code, 0, out)
+        lines = self.read("plugins.txt").decode().splitlines()
+        self.assertIn("*sfta06.esm", lines)
+        self.assertFalse(any("blueprintships" in l.lower() for l in lines), lines)
+        v = json.loads(self.read("vortex-loadorder-from-save.json"))
+        self.assertEqual(v[-1], {"enabled": True, "id": "BlueprintShips-SFTA06.esm",
+                                 "name": "BlueprintShips-SFTA06.esm", "locked": True})
+        self.assertNotIn("BlueprintShips-SFTA06.esm", self.read("from-save-report.txt").decode().split(
+            "What you need")[-1])
+
     def test_default_out_is_not_the_main_report_folder(self):
         self.assertEqual(fromsave.parser().parse_args(["a.sfs"]).out, "sf-load-order-from-save")
 

@@ -104,6 +104,28 @@ class SaveFileTests(unittest.TestCase):
         self.assertIsNone(got)
         self.assertIn("doesn't exist", err)
 
+    def test_find_bare_name_says_path(self):
+        # review round 7: a bare name is looked for on PATH only, so "doesn't exist" would be wrong
+        got, err = savefile.find(types.SimpleNamespace(sf_save_reader="sf-save-reader.exe"), path=self.tmp)
+        self.assertIsNone(got)
+        self.assertIn("wasn't found on PATH", err)
+        self.assertNotIn("doesn't exist", err)
+
+    def test_read_too_big_output_is_a_save_error(self):
+        # review round 7: output too big to hold (or too deep to parse) is an unreadable save, not a crash
+        shim = self.fake_reader(json.dumps(DUMP))
+        for exc in (MemoryError, RecursionError):
+            def boom(text, save_path, exc=exc):
+                raise exc()
+            old = savefile.parse
+            savefile.parse = boom
+            try:
+                with self.assertRaises(savefile.SaveError) as c:
+                    savefile.read(shim, self.save_file())
+            finally:
+                savefile.parse = old
+            self.assertIn(exc.__name__, str(c.exception))
+
     def test_find_on_path_not_current_folder(self):
         shim = self.fake_reader("{}")
         got, _ = savefile.find(types.SimpleNamespace(sf_save_reader=None), path=os.path.dirname(shim))
@@ -199,6 +221,16 @@ class OrderFileTests(unittest.TestCase):
         self.assertEqual((p.kind, p.time_from), ("plugins-txt", "modified"))
         self.assertEqual(p.entries[-1], ("C.esl", False))
         self.assertEqual(p.names, ["A.esm", "B.esp", "C.esl"])  # Starfield.esm is official: left out
+
+    def test_blueprintships_files_are_left_out(self):
+        # review round 7: the game places every BlueprintShips- file itself (a Creation's too), so none is a mod
+        # place in an order file
+        lo = [{"enabled": True, "id": n, "name": n, "locked": False}
+              for n in ("sfta06.esm", "BlueprintShips-SFTA06.esm", "A.esm", "BlueprintShips-ShipMod.esm")]
+        write(os.path.join(self.tmp, "vortex-starfield-P-loadorder-backup-20260102-030405.json"), json.dumps(lo))
+        f = orderfiles.scan([self.tmp])[0][0]
+        self.assertEqual(f.names, ["sfta06.esm", "A.esm"])
+        self.assertEqual(f.enabled_names, ["sfta06.esm", "A.esm"])
 
     def test_modlist_refused_with_reason_and_others_skipped(self):
         write(os.path.join(self.tmp, "vortex-starfield-P-modlist-backup-20260102-030405.json"),

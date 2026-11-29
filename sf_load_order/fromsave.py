@@ -215,7 +215,7 @@ def run(args, env=None):
                      "read its warnings before you use this order.")
     headers = None
     if args.data:
-        names = [p.name for p in save.plugins if not inputs.is_official(p.name)]
+        names = [p.name for p in save.plugins if not inputs.placed_by_game(p.name)]
         headers = estimate.read_headers(args.data, names)
     est = estimate.estimate(save, files, headers)
     held, vnote = _vortex_mods(args, env)

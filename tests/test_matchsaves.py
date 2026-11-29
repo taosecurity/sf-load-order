@@ -118,6 +118,42 @@ class MatchSavesTests(unittest.TestCase):
         r = json.loads(self.go("--json")[1])["saves"][0]
         self.assertEqual(r["warnings"], ["plugin list ended at 0x12"])
 
+    def test_blueprintships_file_in_the_save_doesnt_lower_set(self):
+        # review round 7: a save lists a Creation's BlueprintShips file, which the game loads by itself and never
+        # keeps in Plugins.txt, so the Plugins.txt the save was made with must still be set 100%
+        d = json.loads(json.dumps(DUMP))
+        d["save"]["Plugins"] += [{"Name": "sfta06.esm", "Kind": "full"},
+                                 {"Name": "BlueprintShips-SFTA06.esm", "Kind": "full"}]
+        self.reader = self.fake_reader(json.dumps(d))
+        self.order("20260101-000000", "Alpha.esm", "Beta.esm", "Gamma.esm", "Delta.esm", "sfta06.esm")
+        code, out = self.go("--json")
+        self.assertEqual(code, 0, out)
+        r = json.loads(out)["saves"][0]
+        self.assertEqual(r["plugins"], 5)
+        m = r["matches"][0]
+        self.assertEqual((m["set_pct"], m["missing"], m["extra"]), (100.0, [], []))
+
+    def test_unreadable_big_save_doesnt_stop_the_run(self):
+        # review round 7: a save whose output is too big to hold is listed with its reason; the others still run
+        self.order("20260101-000000", "Alpha.esm", "Beta.esm", "Gamma.esm", "Delta.esm")
+        write(os.path.join(self.tmp, "saves", "b.sfs"), "x")
+        from sf_load_order import savefile
+        old = savefile.parse
+
+        def parse(text, path):
+            if path.endswith("b.sfs"):
+                raise MemoryError()
+            return old(text, path)
+        savefile.parse = parse
+        try:
+            code, out = self.go("--json", target=os.path.join(self.tmp, "saves"))
+        finally:
+            savefile.parse = old
+        self.assertEqual(code, 0, out)
+        by = {os.path.basename(r["save"]): r for r in json.loads(out)["saves"]}
+        self.assertIn("MemoryError", by["b.sfs"]["error"])
+        self.assertEqual(by["a.sfs"]["matches"][0]["set_pct"], 100.0)
+
     def test_no_mods_save_matches_a_no_mods_order(self):
         # review round 5: the game's Plugins.txt with no mods enabled holds only its comment line
         d = json.loads(json.dumps(DUMP))

@@ -80,7 +80,9 @@ def find(args, path=None):
         if hit:
             log.info(SECTION, f"sf-save-reader from --sf-save-reader {given}: {hit}")
             return hit, None
-        return None, (f"--sf-save-reader {given} doesn't exist. Fix: give the full path of sf-save-reader.exe "
+        what = ("doesn't exist" if os.path.dirname(given) else
+                "wasn't found on PATH (a bare name isn't looked for in the current folder)")
+        return None, (f"--sf-save-reader {given} {what}. Fix: give the full path of sf-save-reader.exe "
                       f"(download it from {RELEASES}).")
     hit = progfind.which(NAME, path=path)
     if hit:
@@ -91,7 +93,16 @@ def find(args, path=None):
 
 
 def read(reader, save_path, timeout=TIMEOUT):
-    """The Save for `save_path`, read by the program `reader`. Raises SaveError."""
+    """The Save for `save_path`, read by the program `reader`. Raises SaveError, also when the output is too big to
+    hold or too deeply nested to parse (review round 7), so match-saves lists the save and goes on."""
+    try:
+        return _read(reader, save_path, timeout)
+    except (MemoryError, RecursionError) as e:
+        raise SaveError(f"sf-save-reader's output for {save_path} couldn't be read here ({type(e).__name__}). "
+                        "Fix: close other programs and run again on that save alone.")
+
+
+def _read(reader, save_path, timeout):
     if not os.path.isfile(save_path):
         raise SaveError(f"no save at {save_path}. Fix: pass the path of a .sfs save file.")
     cmd = [reader, "dump", save_path, "--json"]

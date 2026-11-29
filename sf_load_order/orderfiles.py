@@ -34,13 +34,13 @@ class OrderFile:
 
     @property
     def names(self):
-        """Plugin names in file order, official plugins left out."""
-        return [n for n, _ in self.entries if not inputs.is_official(n)]
+        """Plugin names in file order, game-placed ones left out (inputs.placed_by_game)."""
+        return [n for n, _ in self.entries if not inputs.placed_by_game(n)]
 
     @property
     def enabled_names(self):
-        """The enabled plugin names in file order, official plugins left out (what the game would load)."""
-        return [n for n, on in self.entries if on and not inputs.is_official(n)]
+        """The enabled plugin names in file order, game-placed ones left out (inputs.placed_by_game)."""
+        return [n for n, on in self.entries if on and not inputs.placed_by_game(n)]
 
     def to_dict(self):
         return {"path": self.path, "kind": self.kind, "plugins": len(self.entries),
