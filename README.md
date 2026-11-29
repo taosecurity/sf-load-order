@@ -755,8 +755,8 @@ run's estimate back as one of your saved orders.
 The report says how sure each place is (`official`, `exact` and `masters` are fixed by the save and the game's rules,
 `votes` by your order files, `sort` was chosen to break a tie, `guessed` has no order file to go by) and ends with **What you need**: each plugin marked as installed (found in `--data`), a Creation (with its
 name: get it from the Creations menu in the game), or not found. With `--vortex-profile <name>` (and
-`--vortex-exports` when the exports aren't in the default folder), it also names the installed Vortex mod that holds a
-plugin that isn't enabled.
+`--vortex-exports` when the exports aren't in the default folder), it also names the installed Vortex mod that holds
+each plugin not found in Data, and says when that mod isn't enabled in the profile.
 
 An example with the same made-up files; no `--data` was given, so the installed check says so:
 

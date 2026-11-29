@@ -118,6 +118,20 @@ class MatchSavesTests(unittest.TestCase):
         r = json.loads(self.go("--json")[1])["saves"][0]
         self.assertEqual(r["warnings"], ["plugin list ended at 0x12"])
 
+    def test_no_mods_save_matches_a_no_mods_order(self):
+        # review round 5: the game's Plugins.txt with no mods enabled holds only its comment line
+        d = json.loads(json.dumps(DUMP))
+        d["save"]["Plugins"] = [{"Name": "Starfield.esm", "Kind": "full"}]
+        self.reader = self.fake_reader(json.dumps(d))
+        self.order("20260101-000000", "Alpha.esm", "Beta.esm")
+        write(os.path.join(self.orders, "plugins-20260101-010000.txt"), "# This file is used by Starfield\r\n")
+        code, out = self.go("--json")
+        self.assertEqual(code, 0, out)
+        r = json.loads(out)
+        m = r["saves"][0]["matches"]
+        self.assertTrue(m[0]["path"].endswith("plugins-20260101-010000.txt"), m)
+        self.assertEqual(m[0]["set_pct"], 100.0)
+
     def test_disabled_plugins_in_an_order_file_dont_count(self):
         # review round 1: a save holds only loaded plugins, so a disabled line is not "in the file"
         write(os.path.join(self.orders, "plugins-20260101-000000.txt"),

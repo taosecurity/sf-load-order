@@ -84,9 +84,19 @@ def _sniff_json(path):
     return kind, [(n, bool(e.get("enabled"))) for n, e in zip(names, d)]
 
 
+def _comments_only(text):
+    """True for a plugins list with comment lines and no plugin lines: the game's Plugins.txt (or a Vortex plugins
+    export) when no mods are enabled, which is a real, empty order."""
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    return bool(lines) and all(ln.startswith("#") for ln in lines)
+
+
 def _sniff_text(path):
     entries = inputs.read_plugins_list(path)
     if not entries:
+        with open(path, encoding="utf-8-sig", errors="replace") as f:
+            if _comments_only(f.read()):
+                return "plugins-txt", []
         return None, "no plugins in it"
     if not all(n.lower().endswith(PLUGIN_EXT) for n, _ in entries):
         return None, "not a plugins list (lines aren't plugin names)"
@@ -127,7 +137,9 @@ def read_zip(path):
             if len(data) > ZIP_MAX_BYTES:
                 return None, "its appdata/Plugins.txt is too big to be a plugins list"
         entries = _parse_text(data)
-        if not entries or not all(n.lower().endswith(PLUGIN_EXT) for n, _ in entries):
+        if not entries and _comments_only(data.decode("utf-8-sig", errors="replace")):
+            pass   # no mods enabled: an empty order
+        elif not entries or not all(n.lower().endswith(PLUGIN_EXT) for n, _ in entries):
             return None, "its appdata/Plugins.txt isn't a plugins list (lines aren't plugin names)"
         t = _stamp(path)
         src = "name"
