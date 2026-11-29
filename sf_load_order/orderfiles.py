@@ -8,6 +8,7 @@ import json
 import os
 import re
 import zipfile
+import zlib
 
 from . import inputs, log
 
@@ -34,6 +35,11 @@ class OrderFile:
     def names(self):
         """Plugin names in file order, official plugins left out."""
         return [n for n, _ in self.entries if not inputs.is_official(n)]
+
+    @property
+    def enabled_names(self):
+        """The enabled plugin names in file order, official plugins left out (what the game would load)."""
+        return [n for n, on in self.entries if on and not inputs.is_official(n)]
 
     def to_dict(self):
         return {"path": self.path, "kind": self.kind, "plugins": len(self.entries),
@@ -130,7 +136,7 @@ def read_zip(path):
         of = OrderFile(path, "log-collector", entries, t)
         of.time_from = src
         return of, None
-    except (zipfile.BadZipFile, NotImplementedError, RuntimeError, EOFError, ValueError) as e:
+    except (zipfile.BadZipFile, NotImplementedError, RuntimeError, EOFError, ValueError, zlib.error) as e:
         return None, f"not a readable zip ({type(e).__name__})"
     except OSError as e:
         return None, f"can't read it: {getattr(e, 'strerror', None) or e}"

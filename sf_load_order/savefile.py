@@ -9,7 +9,7 @@ import json
 import os
 import subprocess
 
-from . import log, progfind
+from . import inputs, log, progfind
 
 SECTION = "save"
 NAME = "sf-save-reader"
@@ -40,6 +40,7 @@ class Save:
         self.level = None
         self.time = None                  # SaveTimeUtc as sf-save-reader wrote it (ISO text), or None
         self.plugins = []                 # [SavePlugin] in the save's order, all kinds
+        self.dropped = []                 # names left out because no plugin file can have them (inputs.bad_name)
 
     def of_kind(self, kind):
         return [p for p in self.plugins if p.kind == kind]
@@ -119,8 +120,12 @@ def parse(text, save_path):
         name = e.get("Name") if isinstance(e, dict) else None
         if not isinstance(name, str) or not name:
             raise SaveError(f"sf-save-reader's plugin list for {save_path} has an entry with no name.")
+        if inputs.bad_name(name):  # a name that would add or change lines in a plugins.txt written from it
+            save.dropped.append(name)
+            continue
         kind = e.get("Kind") if e.get("Kind") in ("full", "light", "medium") else "full"
         save.plugins.append(SavePlugin(name, kind, e.get("CreationName") or None, e.get("CreationId") or None))
     log.info(SECTION, f"{save_path}: {len(save.plugins)} plugins ({len(save.full)} full, {len(save.light)} light, "
-                      f"{len(save.medium)} medium)")
+                      f"{len(save.medium)} medium)"
+                      + (f"; left out {len(save.dropped)} name(s) no plugin file can have" if save.dropped else ""))
     return save

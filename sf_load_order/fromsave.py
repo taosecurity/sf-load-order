@@ -23,6 +23,7 @@ VORTEX_FILE = "vortex-loadorder-from-save.json"
 REPORT_TXT = "from-save-report.txt"
 REPORT_JSON = "from-save.json"
 MAX_LISTED = 40
+DEFAULT_OUT = "sf-load-order-from-save"
 
 
 def parser():
@@ -50,8 +51,9 @@ def parser():
                    help="where the extension's export sets are (default: the folder in its settings file)")
     p.add_argument("--sf-save-reader", metavar="EXE", help="the sf-save-reader program (default: found on PATH)")
     out = p.add_argument_group("output")
-    out.add_argument("--out", metavar="FOLDER", default="sf-load-order-report",
-                     help="where the files go (default: .\\sf-load-order-report)")
+    out.add_argument("--out", metavar="FOLDER", default=DEFAULT_OUT,
+                     help=f"where the files go (default: .\\{DEFAULT_OUT}, kept apart from the main run's "
+                          "sf-load-order-report so its plugins.txt isn't replaced)")
     out.add_argument("--json", action="store_true", help=f"also write {REPORT_JSON} with the same facts")
     out.add_argument("--quiet", action="store_true", help="print only the RESULT line")
     out.add_argument("--verbose", action="store_true", help="write the troubleshooting log to the screen (stderr)")
@@ -182,6 +184,10 @@ def run(args, env=None):
         print(f"RESULT: CANNOT CHECK: {e}")
         return 2
     files, notes = orderfiles.scan(args.orders or [])
+    if save.dropped:
+        notes.append(f"the save lists {len(save.dropped)} name(s) that can't be plugin file names or would change "
+                     "meaning in a plugins.txt (a line break, a / or \\, a first * or #), so they were left out: "
+                     + ", ".join(repr(n) for n in save.dropped[:5]) + (" and more" if len(save.dropped) > 5 else ""))
     headers = None
     if args.data:
         if not os.path.isdir(args.data):

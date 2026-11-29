@@ -260,7 +260,7 @@ All in `--out` (default `sf-load-order-report` in the current folder):
 - `loadorder.txt`, only for an MO2 source (MO2's order file; it goes into the profile folder with `plugins.txt`).
 - `vortex-loadorder-recommended.json`, only for a Vortex source (for the Load Order page's Import button).
 - A `from-save` run writes `plugins.txt`, `vortex-loadorder-from-save.json` (by `--format`), `from-save-report.txt` and,
-  with `--json`, `from-save.json` to `--out`, and prints one `RESULT:` line. `match-saves` prints its answer (text, JSON
+  with `--json`, `from-save.json` to `--out` (default `sf-load-order-from-save`), and prints one `RESULT:` line. `match-saves` prints its answer (text, JSON
   or CSV) and writes no file. `keep` writes `plugins-YYYYMMDD-HHMMSS.txt` (and `vortex-loadorder-YYYYMMDD-HHMMSS.json`)
   into `--orders`. All three exit 0 when done and 2 when they couldn't run (no sf-save-reader, an unreadable save, a
   folder that can't be written).

@@ -718,7 +718,7 @@ An example with made-up files (three order files kept on three days, one save), 
 ```
 > .\sf-load-order.cmd match-saves saves --orders "C:\Example\orders"
 Save saves\Quicksave0.sfs
-  Player Example Pilot, level 12, saved 2026-03-03T01:15:00Z; 5 plugins (official ones left out of the counts)
+  Player Example Pilot, level 12, saved 2026-03-03T01:15:00Z; 4 plugins besides the game's own
   best match: C:\Example\orders\plugins-20260302-190000.txt
       set 100.0%, order 100.0% (plugins-txt, 2026-03-03T00:00:00Z); 4 shared, 0 in the save only, 0 in the file only
   #2: C:\Example\orders\plugins-20260301-181500.txt
@@ -737,7 +737,7 @@ RESULT: 1 save(s) matched against 3 order file(s)
 
 `from-save` makes the plugin list of the save into a load order. The three lists in the save keep their order; how
 they mix is estimated, with each order file in `--orders` casting a vote, and with the plugins' masters from `--data`
-when it is given. It writes, to `--out` (default `sf-load-order-report`):
+when it is given. It writes, to `--out` (default `sf-load-order-from-save`, apart from the main run's `sf-load-order-report`):
 
 - `plugins.txt`, in the game's format (CRLF, a `*` on every plugin, the game's own plugins left out), when `--format`
   is `plugins-txt` or `both` (the default),
@@ -1003,7 +1003,7 @@ These are known and left as they are in 0.4.0, because they need an unusual setu
 - Hoisting is one level, as in libloadorder, so a hoisted plain plugin's own plain master can still give a "loads before its master" problem. That is a real problem in game.
 - Plugins that the game loads early for the same master plugin keep the list's order, where the game reverses them, and in a chain of three master plugins listed in reverse the last one can be placed differently. The "loads before its master" problems are the same; only an archive or record winner between two such plugins could differ.
 - A master name in a plugin's header that holds a bidi embedding, override or isolate character is printed escaped, so it doesn't match a plugin file of that name, and the master is reported as not installed.
-- `--log` refuses the files the command line names and the load order file names, but not other files a run reads by default, such as LOOT's `userlist.yaml` or MO2's `ModOrganizer.ini`. Give `--log` a new file name.
+- `--log` refuses the files the command line names, the load order file names and plugin, archive and save (`.sfs`) names, but not other files a run reads by default, such as LOOT's `userlist.yaml` or MO2's `ModOrganizer.ini`. Give `--log` a new file name.
 
 ## Traps
 

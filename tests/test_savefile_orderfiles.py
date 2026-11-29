@@ -62,6 +62,15 @@ class SaveFileTests(unittest.TestCase):
         self.assertEqual((alpha.creation_name, alpha.creation_id), ("Alpha Mod", "TM_1"))
         self.assertIsNone(s.plugins[3].creation_name)  # empty text is no Creation
 
+    def test_parse_leaves_out_names_no_plugin_can_have(self):
+        d = json.loads(json.dumps(DUMP))
+        d["save"]["Plugins"].append({"Name": "Mod.esm\r\n*Evil.esp", "Kind": "full"})
+        d["save"]["Plugins"].append({"Name": "#Note.esm", "Kind": "light"})
+        s = savefile.parse(json.dumps(d), "a.sfs")
+        self.assertEqual(s.dropped, ["Mod.esm\r\n*Evil.esp", "#Note.esm"])
+        self.assertNotIn("#Note.esm", [p.name for p in s.plugins])
+        self.assertEqual(len(s.plugins), len(DUMP["save"]["Plugins"]))
+
     def test_parse_bad_output(self):
         for text in ("not json", "[]", json.dumps({"save": {}}), json.dumps({"save": {"Plugins": [{"Kind": "full"}]}})):
             with self.assertRaises(savefile.SaveError):
@@ -232,6 +241,22 @@ class LogCollectorZipTests(unittest.TestCase):
         self.assertEqual(len(notes), 2)
         self.assertTrue(any("not a readable zip" in n for n in notes))
         self.assertTrue(any("isn't a plugins list" in n for n in notes))
+
+    def test_corrupt_deflate_data_is_a_note(self):
+        # review round 1: zipfile raises zlib.error (not BadZipFile) for a bad deflate stream; one bad zip is a note
+        path = self.make("StarfieldLogs-20260102-030405.zip", {"appdata/Plugins.txt": "*A.esm\n" * 50})
+        with open(path, "r+b") as f:
+            f.seek(30 + len("appdata/Plugins.txt"))   # the first byte of the member's deflate data
+            f.write(b"\xff")                           # block type 3 is reserved: zlib refuses it
+        files, notes = orderfiles.scan([self.tmp])
+        self.assertEqual(files, [])
+        self.assertIn("not a readable zip", notes[0])
+
+    def test_enabled_names(self):
+        f = orderfiles.OrderFile("x", "plugins-txt", [("Starfield.esm", True), ("A.esm", True), ("B.esm", False)],
+                                 LOCAL_STAMP)
+        self.assertEqual(f.names, ["A.esm", "B.esm"])
+        self.assertEqual(f.enabled_names, ["A.esm"])
 
 if __name__ == "__main__":
     unittest.main()

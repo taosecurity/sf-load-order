@@ -214,10 +214,13 @@ def keep_copied(r):
 
 
 def from_save_written(r):
+    out = r["out"]
+    if os.path.basename(out) == "sf-load-order-report":     # no --out: from-save has its own default folder
+        out = os.path.join(os.path.dirname(out), "sf-load-order-from-save")
     for name in ("plugins.txt", "vortex-loadorder-from-save.json", "from-save-report.txt"):
-        if not os.path.isfile(os.path.join(r["out"], name)):
-            return f"{name} wasn't written to {r['out']}"
-    with open(os.path.join(r["out"], "from-save-report.txt"), encoding="utf-8") as f:
+        if not os.path.isfile(os.path.join(out, name)):
+            return f"{name} wasn't written to {out}"
+    with open(os.path.join(out, "from-save-report.txt"), encoding="utf-8") as f:
         text = f.read()
     return None if "What you need" in text else "from-save-report.txt has no \"What you need\" part"
 

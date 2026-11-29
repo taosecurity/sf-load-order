@@ -78,6 +78,21 @@ class FromSaveTests(unittest.TestCase):
         self.assertFalse(v[1]["locked"])
         self.assertIn("How sure each place is", self.read("from-save-report.txt").decode())
 
+    def test_bad_names_in_the_save_never_reach_plugins_txt(self):
+        # review round 1: a crafted save name must not add lines to the plugins.txt written from it
+        d = json.loads(json.dumps(DUMP))
+        d["save"]["Plugins"].append({"Name": "Mod.esm\r\n*Evil.esp", "Kind": "full"})
+        self.reader = self.fake_reader(json.dumps(d))
+        code, out = self.go()
+        self.assertEqual(code, 0, out)
+        lines = self.read("plugins.txt").decode().splitlines()
+        self.assertNotIn("*Evil.esp", lines)
+        self.assertFalse(any("Mod.esm" in l for l in lines))
+        self.assertIn("left out", self.read("from-save-report.txt").decode())
+
+    def test_default_out_is_not_the_main_report_folder(self):
+        self.assertEqual(fromsave.parser().parse_args(["a.sfs"]).out, "sf-load-order-from-save")
+
     def test_single_format(self):
         self.assertEqual(self.go("--format", "plugins-txt")[0], 0)
         self.assertTrue(os.path.isfile(os.path.join(self.out, "plugins.txt")))

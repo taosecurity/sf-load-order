@@ -1,7 +1,8 @@
 """`sf-load-order match-saves` (0.4.0): which load order file belongs to which Starfield save.
 
 For each save and each order file in --orders it gives two numbers:
-  set %    how much the plugin sets agree (shared plugins / all plugins either has; official plugins left out)
+  set %    how much the plugin sets agree (shared plugins / all plugins either has; official plugins and the order
+           file's disabled plugins left out, since a save holds only the plugins that were loaded)
   order %  of the pairs of shared plugins, how many are in the same order (counted inside each of the save's three
            lists, because the save doesn't say how the lists mix); 100% when there are fewer than 2 shared plugins
 The best match has the highest set %, then the highest order %, then the file nearest before the save's time (a file
@@ -16,6 +17,7 @@ import datetime
 import io
 import json
 import os
+import re
 import sys
 import traceback
 
@@ -76,8 +78,11 @@ def parse_time(text):
     """A naive UTC datetime from sf-save-reader's ISO text, or None."""
     if not isinstance(text, str) or not text:
         return None
+    text = text.strip().replace("Z", "+00:00")
+    # Python before 3.11 reads only 3 or 6 digits of fractional seconds; .NET writes up to 7
+    text = re.sub(r"\.(\d+)", lambda m: "." + (m.group(1) + "000000")[:6], text, count=1)
     try:
-        t = datetime.datetime.fromisoformat(text.strip().replace("Z", "+00:00"))
+        t = datetime.datetime.fromisoformat(text)
     except ValueError:
         return None
     if t.tzinfo is not None:
@@ -113,7 +118,7 @@ def _pairs_in_order(ranks):
 def compare(save, of):
     """The match of one save against one order file (a dict)."""
     pos, shown = {}, {}
-    for i, n in enumerate(of.names):
+    for i, n in enumerate(of.enabled_names):
         pos.setdefault(n.lower(), i)
         shown.setdefault(n.lower(), n)
     for p in save.plugins:
@@ -173,7 +178,7 @@ def text_lines(results, top, notes):
             lines += [f"  can't read it: {r['error']}", ""]
             continue
         lines.append(f"  Player {r['player'] or '?'}, level {r['level'] if r['level'] is not None else '?'}, "
-                     f"saved {r['time'] or '?'}; {r['plugins']} plugins (official ones left out of the counts)")
+                     f"saved {r['time'] or '?'}; {r['plugins']} plugins besides the game's own")
         if not r["matches"]:
             lines += ["  no order files to compare with", ""]
             continue
@@ -227,7 +232,7 @@ def run(args):
             results.append({"save": path, "error": str(e), "matches": []})
             continue
         results.append({"save": path, "player": save.player, "level": save.level, "time": save.time,
-                        "plugins": len(save.plugins), "error": None, "matches": rank(save, files)})
+                        "plugins": sum(1 for p in save.plugins if not inputs.is_official(p.name)), "error": None, "matches": rank(save, files)})
     bad = sum(1 for r in results if r["error"])
     if args.json:
         top = [dict(r, matches=r["matches"][:args.top]) for r in results]

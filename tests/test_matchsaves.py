@@ -38,6 +38,12 @@ class PairTests(unittest.TestCase):
 
     def test_parse_time(self):
         self.assertEqual(matchsaves.parse_time("2026-01-02T03:04:05Z").hour, 3)
+        # review round 1: Python 3.9 and 3.10 read only 3 or 6 fraction digits; .NET writes up to 7
+        for text in ("2026-01-02T03:04:05.1Z", "2026-01-02T03:04:05.1234567Z", "2026-01-02T03:04:05.123+00:00"):
+            t = matchsaves.parse_time(text)
+            self.assertIsNotNone(t, text)
+            self.assertEqual((t.hour, t.minute, t.second), (3, 4, 5))
+        self.assertEqual(matchsaves.parse_time("2026-01-02T03:04:05.1234567Z").microsecond, 123456)
         self.assertIsNone(matchsaves.parse_time("nonsense"))
         self.assertIsNone(matchsaves.parse_time(None))
 
@@ -84,6 +90,31 @@ class MatchSavesTests(unittest.TestCase):
         self.assertEqual(m[1]["order_pct"], 50.0)    # one pair in the full list wrong, one in the light list right
         self.assertEqual(m[2]["set_pct"], 80.0)
         self.assertEqual(m[2]["extra"], ["Zeta.esm"])
+
+    def test_disabled_plugins_in_an_order_file_dont_count(self):
+        # review round 1: a save holds only loaded plugins, so a disabled line is not "in the file"
+        write(os.path.join(self.orders, "plugins-20260101-000000.txt"),
+              "*Alpha.esm\n*Beta.esm\n*Gamma.esm\n*Delta.esm\n" + "".join(f"Off{i}.esm\n" for i in range(10)))
+        write(os.path.join(self.orders, "plugins-20260101-010000.txt"),
+              "*Alpha.esm\nBeta.esm\n*Gamma.esm\n*Delta.esm\n")       # Beta.esm off: not the save's order
+        m = json.loads(self.go("--json")[1])["saves"][0]["matches"]
+        self.assertTrue(m[0]["path"].endswith("plugins-20260101-000000.txt"))
+        self.assertEqual((m[0]["set_pct"], m[0]["extra"]), (100.0, []))
+        self.assertEqual(m[1]["set_pct"], 75.0)
+        self.assertEqual(m[1]["missing"], ["Beta.esm"])
+
+    def test_plugin_count_leaves_out_official_plugins(self):
+        self.order("20260101-000000", "Alpha.esm", "Beta.esm", "Gamma.esm", "Delta.esm")
+        self.assertEqual(json.loads(self.go("--json")[1])["saves"][0]["plugins"], 4)
+        self.assertIn("4 plugins besides the game's own", self.go()[1])
+
+    def test_log_refuses_a_save_in_a_saves_folder(self):
+        # review round 1: a .sfs found through a folder isn't named on the command line; --log must still refuse it
+        code, out = self.go("--log", self.save, target=os.path.join(self.tmp, "saves"))
+        self.assertEqual(code, 2)
+        self.assertIn(".sfs", out)
+        with open(self.save) as f:
+            self.assertEqual(f.read(), "x")
 
     def test_ties_prefer_nearest_before_the_save(self):
         self.order("20251231-000000", "Alpha.esm", "Beta.esm", "Gamma.esm", "Delta.esm")

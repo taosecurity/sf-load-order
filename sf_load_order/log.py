@@ -10,7 +10,7 @@ import sys
 _sinks = []
 
 # A troubleshooting log is text: it must never be written over a plugin, an archive or a mod's files.
-MOD_FILE_EXTENSIONS = {".esm", ".esp", ".esl", ".ba2", ".zip", ".7z", ".rar", ".strings", ".dlstrings", ".ilstrings",
+MOD_FILE_EXTENSIONS = {".esm", ".esp", ".esl", ".ba2", ".zip", ".7z", ".rar", ".sfs", ".strings", ".dlstrings", ".ilstrings",
                        ".pex", ".psc", ".dll"}
 LOAD_ORDER_FILE_NAMES = {"plugins.txt", "loadorder.txt", "modlist.txt"}
 VORTEX_EXPORT_RE = re.compile(r"^vortex-starfield-.*-(modlist|loadorder|plugins)\b", re.I)
