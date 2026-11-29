@@ -100,6 +100,16 @@ class KeepTests(unittest.TestCase):
         self.assertEqual((len(files), notes), (1, []))
         self.assertEqual(files[0].time_from, "name")
 
+    def test_kept_copy_time_reads_back_as_utc_now(self):
+        # keep names the copy in local time; scan must read that stamp back as UTC (the save's time is UTC), so on a
+        # PC that isn't on UTC the time is still within a few seconds of the real UTC time.
+        import datetime
+        from sf_load_order import orderfiles
+        self.run_keep("--plugins-txt", self.src)
+        files, _ = orderfiles.scan([self.out])
+        now = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
+        self.assertLess(abs((files[0].time - now).total_seconds()), 10)
+
 
 if __name__ == "__main__":
     unittest.main()

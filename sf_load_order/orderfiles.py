@@ -12,7 +12,12 @@ import zipfile
 from . import inputs, log
 
 SECTION = "orderfiles"
-STAMP_RE = re.compile(r"-(\d{8})-(\d{6})(?=\.[^.]*\Z|\Z)")
+# A YYYYMMDD-HHMMSS stamp anywhere in the name (the last one wins): plugins-20260302-190000.txt,
+# vortex-starfield-P-loadorder-backup-20260302-190000.json, StarfieldLogs-20260302-190000-Some-title.zip.
+STAMP_RE = re.compile(r"(?<!\d)(\d{8})-(\d{6})(?!\d)")
+# Keys only a Vortex modlist entry has. A load order entry of the Modlist Backup extension also carries "modId" and
+# "data" (the mod that holds the plugin), so "modId" doesn't mark a modlist.
+MODLIST_KEYS = ("vortexId", "fileId", "game", "source")
 PLUGIN_EXT = (".esm", ".esp", ".esl")
 MAX_BYTES = 20 * 1024 * 1024  # a load order file is a few KB; anything bigger is not one
 
@@ -22,7 +27,7 @@ class OrderFile:
         self.path = path
         self.kind = kind          # "plugins-txt", "vortex", "vortex-classic" or "log-collector"
         self.entries = entries    # [(name, enabled)] in file order
-        self.time = time          # naive UTC datetime: the -YYYYMMDD-HHMMSS stamp, else the modified time
+        self.time = time          # naive UTC datetime: the name's YYYYMMDD-HHMMSS stamp (local time), else modified
         self.time_from = "name"   # "name" or "modified"
 
     @property
@@ -35,13 +40,22 @@ class OrderFile:
                 "time": self.time.isoformat() + "Z", "time_from": self.time_from}
 
 
+def local_to_utc(t):
+    """A naive local time as a naive UTC time (this PC's time zone, daylight saving included)."""
+    try:
+        return t.astimezone(datetime.timezone.utc).replace(tzinfo=None)
+    except (OverflowError, OSError, ValueError):  # a date the platform's clock can't convert: keep it as it is
+        return t
+
+
 def _stamp(path):
-    m = STAMP_RE.search(os.path.basename(path))
-    if m:
+    """The time in the file's name as naive UTC, or None. Vortex, sf-log-collector and `keep` write the stamp in the
+    PC's local time, so it is converted; the save's own time is UTC."""
+    for m in reversed(STAMP_RE.findall(os.path.basename(path))):
         try:
-            return datetime.datetime.strptime(m.group(1) + m.group(2), "%Y%m%d%H%M%S")
+            return local_to_utc(datetime.datetime.strptime(m[0] + m[1], "%Y%m%d%H%M%S"))
         except ValueError:
-            pass
+            continue
     return None
 
 
@@ -54,7 +68,7 @@ def _sniff_json(path):
         return None, "not valid JSON"
     if not isinstance(d, list) or not d or not all(isinstance(e, dict) for e in d):
         return None, "not a list of entries"
-    if any(k in e for e in d for k in ("vortexId", "modId", "fileId", "game", "source")):
+    if any(k in e for e in d for k in MODLIST_KEYS):
         return None, "a Vortex modlist (mods, not plugins); use the load order file with the same stamp instead"
     names = [str(e.get("name") or e.get("id") or "") for e in d]
     if not all(n.lower().endswith(PLUGIN_EXT) for n in names):
@@ -65,7 +79,9 @@ def _sniff_json(path):
 
 def _sniff_text(path):
     entries = inputs.read_plugins_list(path)
-    if not entries or not all(n.lower().endswith(PLUGIN_EXT) for n, _ in entries):
+    if not entries:
+        return None, "no plugins in it"
+    if not all(n.lower().endswith(PLUGIN_EXT) for n, _ in entries):
         return None, "not a plugins list (lines aren't plugin names)"
     return "plugins-txt", entries
 

@@ -680,7 +680,7 @@ path with `--sf-save-reader`. A save version that sf-save-reader can't read give
 - sf-log-collector zips (`StarfieldLogs-YYYYMMDD-HHMMSS.zip`): only the file `appdata\Plugins.txt` inside is read, and
   nothing is unpacked to disk.
 
-The time of a file is the one in its name (`plugins-20260302-190000.txt`), else the file's modified time.
+The time of a file is the one in its name (`plugins-20260302-190000.txt`), else the file's modified time. The time in a name is read as your PC's local time, the way Vortex, sf-log-collector and `keep` write it; the output shows every time in UTC, as the save's own time is.
 
 ### `keep`: save your order before each play session
 
@@ -713,18 +713,18 @@ made after the save is still listed, marked "after the save". A folder is search
 a save that can't be read is listed with the reason and doesn't stop the run. `--top N` sets how many files are listed
 per save (default 3), `--json` or `--csv` change the output.
 
-An example with made-up files (three order files kept on three days, one save):
+An example with made-up files (three order files kept on three days, one save), on a PC set to UTC-5, so the file stamped 19:00 is shown as 00:00 UTC:
 
 ```
 > .\sf-load-order.cmd match-saves saves --orders "C:\Example\orders"
 Save saves\Quicksave0.sfs
-  Player Example Pilot, level 12, saved 2026-03-02T20:15:00Z; 5 plugins (official ones left out of the counts)
+  Player Example Pilot, level 12, saved 2026-03-03T01:15:00Z; 5 plugins (official ones left out of the counts)
   best match: C:\Example\orders\plugins-20260302-190000.txt
-      set 100.0%, order 100.0% (plugins-txt, 2026-03-02T19:00:00Z); 4 shared, 0 in the save only, 0 in the file only
+      set 100.0%, order 100.0% (plugins-txt, 2026-03-03T00:00:00Z); 4 shared, 0 in the save only, 0 in the file only
   #2: C:\Example\orders\plugins-20260301-181500.txt
-      set 75.0%, order 100.0% (plugins-txt, 2026-03-01T18:15:00Z); 3 shared, 1 in the save only, 0 in the file only
+      set 75.0%, order 100.0% (plugins-txt, 2026-03-01T23:15:00Z); 3 shared, 1 in the save only, 0 in the file only
   #3: C:\Example\orders\plugins-20260303-090000.txt
-      set 50.0%, order 100.0% (plugins-txt, 2026-03-03T09:00:00Z, after the save); 2 shared, 2 in the save only, 0 in the file only
+      set 50.0%, order 100.0% (plugins-txt, 2026-03-03T14:00:00Z, after the save); 2 shared, 2 in the save only, 0 in the file only
 
 RESULT: 1 save(s) matched against 3 order file(s)
 ```
@@ -756,7 +756,7 @@ An example with the same made-up files; no `--data` was given, so the installed 
 ```
 > .\sf-load-order.cmd from-save saves\Quicksave0.sfs --orders "C:\Example\orders" --out out
 from-save: saves\Quicksave0.sfs
-Player Example Pilot, level 12, saved 2026-03-02T20:15:00Z
+Player Example Pilot, level 12, saved 2026-03-03T01:15:00Z
 
 5 plugins in the save (3 full, 0 medium, 2 light).
 Order files: 3 read, 3 with plugins from two or more of the save's lists. No --data: masters were not used.

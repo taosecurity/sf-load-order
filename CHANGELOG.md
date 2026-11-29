@@ -14,21 +14,21 @@ Three new commands, for a player who has a save but has lost the load order that
 
 ### Example
 
-`match-saves` over one made-up save and three made-up order files kept on three days:
+`match-saves` over one made-up save and three made-up order files kept on three days, on a PC set to UTC-5 (the stamp in a file's name is local time; the output shows UTC):
 
     > .\sf-load-order.cmd match-saves saves --orders "C:\Example\orders"
     Save saves\Quicksave0.sfs
-      Player Example Pilot, level 12, saved 2026-03-02T20:15:00Z; 5 plugins (official ones left out of the counts)
+      Player Example Pilot, level 12, saved 2026-03-03T01:15:00Z; 5 plugins (official ones left out of the counts)
       best match: C:\Example\orders\plugins-20260302-190000.txt
-          set 100.0%, order 100.0% (plugins-txt, 2026-03-02T19:00:00Z); 4 shared, 0 in the save only, 0 in the file only
+          set 100.0%, order 100.0% (plugins-txt, 2026-03-03T00:00:00Z); 4 shared, 0 in the save only, 0 in the file only
       #2: C:\Example\orders\plugins-20260301-181500.txt
-          set 75.0%, order 100.0% (plugins-txt, 2026-03-01T18:15:00Z); 3 shared, 1 in the save only, 0 in the file only
+          set 75.0%, order 100.0% (plugins-txt, 2026-03-01T23:15:00Z); 3 shared, 1 in the save only, 0 in the file only
       #3: C:\Example\orders\plugins-20260303-090000.txt
-          set 50.0%, order 100.0% (plugins-txt, 2026-03-03T09:00:00Z, after the save); 2 shared, 2 in the save only, 0 in the file only
+          set 50.0%, order 100.0% (plugins-txt, 2026-03-03T14:00:00Z, after the save); 2 shared, 2 in the save only, 0 in the file only
 
     RESULT: 1 save(s) matched against 3 order file(s)
 
-The file made on 2026-03-02 at 19:00 holds the plugins the save has, so it is the best match. The file of 2026-03-03 is later than the save, so it is marked "after the save".
+The file made on 2026-03-02 at 19:00 local time holds the plugins the save has, so it is the best match. The file of 2026-03-03 is later than the save, so it is marked "after the save".
 
 ## 0.3.4 (2026-11-27)
 
