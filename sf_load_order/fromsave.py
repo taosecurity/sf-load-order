@@ -40,7 +40,7 @@ def parser():
                    help="plugins-txt, vortex (a load order file for Vortex's Load Order page Import) or both "
                         "(default)")
     p.add_argument("--orders", metavar="FOLDER", action="append",
-                   help="a folder of load order files (plugins.txt copies, Vortex load order exports, "
+                   help="a folder of load order files (plugins.txt copies, Vortex load order files, "
                         "sf-log-collector zips) that vote on the order; may be given more than once")
     p.add_argument("--data", metavar="FOLDER",
                    help="the game's Data folder: finds which plugins are installed and reads their masters")

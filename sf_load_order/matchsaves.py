@@ -31,7 +31,7 @@ def parser():
     p = argparse.ArgumentParser(
         prog="sf-load-order match-saves",
         description="Rank load order files against Starfield saves: for each save, which order file (a plugins.txt "
-                    "copy, a Vortex load order export, a sf-log-collector zip) fits it best, with a set % and an "
+                    "copy, a Vortex load order file, a sf-log-collector zip) fits it best, with a set % and an "
                     "order %. Reads only. Needs sf-save-reader.",
         allow_abbrev=False)
     p.add_argument("saves", metavar="SAVE_OR_FOLDER", nargs="+",

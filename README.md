@@ -676,8 +676,8 @@ incomplete. Its warnings about the save's change records go only to the log (`--
 **Order files** are the load orders you saved over time, all in one folder (`--orders`). The tool reads:
 
 - copies of the game's `Plugins.txt` (any `.txt` in the folder whose lines are plugin names; `keep` makes these),
-- Vortex load order files (`.json`: a Load Order page export, or the `-loadorder-backup-` and `-loadorder-classic-`
-  files of Vortex's Modlist Backup extension; a modlist export is skipped with a note),
+- Vortex load order files (`.json`, for example the `-loadorder-backup-` and `-loadorder-classic-` files of Vortex's
+  Modlist Backup extension; a modlist export is skipped with a note),
 - an MO2 profile's `plugins.txt`, copied into the folder (give the copy a name with a stamp, such as
   `mo2-plugins-20260301-181500.txt`),
 - sf-log-collector zips (`StarfieldLogs-YYYYMMDD-HHMMSS.zip`): only the file `appdata\Plugins.txt` inside is read, and
@@ -692,11 +692,12 @@ The time of a file is the one in its name (`plugins-20260302-190000.txt`), else 
 ```
 
 `keep` copies the game's live `Plugins.txt` (or the file you give with `--plugins-txt`) into the folder as
-`plugins-YYYYMMDD-HHMMSS.txt`. With `--vortex-loadorder <file>` it also copies a Vortex Load Order export as
-`vortex-loadorder-YYYYMMDD-HHMMSS.json`. A file that equals the newest copy of its kind already there is skipped (the
-output says so), and it never overwrites or deletes a file. It makes the folder if it is missing, and refuses an
-`--orders` path that is a file. Run it before each play session, and the other two commands will have your own history
-to work from. Exit code 0 means it finished; 2 means it couldn't run.
+`plugins-YYYYMMDD-HHMMSS.txt`. With `--vortex-loadorder <file>` it also copies a Vortex load order file (for example
+the `-loadorder-backup-` file of Vortex's Modlist Backup extension) as `vortex-loadorder-YYYYMMDD-HHMMSS.json`. A
+file that equals the newest copy of its kind already there is skipped (the output says so), and it never overwrites or
+deletes a file. It makes the folder if it is missing, and refuses an `--orders` path that is a file. Run it before each
+play session, and the other two commands will have your own history to work from. Exit code 0 means it finished; 2
+means it couldn't run.
 
 ### `match-saves`: which saved order fits a save?
 
@@ -791,8 +792,9 @@ RESULT: 5 plugins ordered, 0 guessed (out: out)
 You have one save, and no Vortex export or MO2 profile that matches it:
 
 1. **Collect order files.** Put every load order you still have in one folder, for example `C:\Example\orders`: the live
-   `Plugins.txt`, a Vortex Load Order page Export, an MO2 profile's `plugins.txt`, and any sf-log-collector zips
-   (`StarfieldLogs-*.zip`) from earlier test runs. Old copies of `Plugins.txt` from backups count too.
+   `Plugins.txt`, a Vortex load order file (for example the `-loadorder-backup-` file of Vortex's Modlist Backup
+   extension), an MO2 profile's `plugins.txt`, and any sf-log-collector zips (`StarfieldLogs-*.zip`) from earlier test
+   runs. Old copies of `Plugins.txt` from backups count too.
 2. **From now on, run `keep` before each play session**, so the folder grows: `.\sf-load-order.cmd keep --orders
    "C:\Example\orders"`.
 3. **Run `match-saves`** on the save, to see which file fits it best. A set % of 100% and an order % of 100% means

@@ -1,4 +1,4 @@
-"""`sf-load-order keep` (0.4.0): save a dated copy of the live Plugins.txt (and a Vortex Load Order export) into a
+"""`sf-load-order keep` (0.4.0): save a dated copy of the live Plugins.txt (and a Vortex load order file) into a
 folder, so `match-saves` and `from-save` have an order history later. Run it before each play session.
 
 Copies are named plugins-YYYYMMDD-HHMMSS.txt and vortex-loadorder-YYYYMMDD-HHMMSS.json. A copy whose content equals
@@ -23,7 +23,7 @@ def parser():
     from .cli import _Version
     p = argparse.ArgumentParser(
         prog="sf-load-order keep",
-        description="Save a dated copy of the live Plugins.txt (and, if given, a Vortex Load Order export) into a "
+        description="Save a dated copy of the live Plugins.txt (and, if given, a Vortex load order file) into a "
                     "folder, so match-saves and from-save can use it later. Run it before each play session. "
                     "Skips a file that equals the newest copy already there; never overwrites or deletes.",
         allow_abbrev=False)
@@ -32,7 +32,8 @@ def parser():
     p.add_argument("--plugins-txt", metavar="FILE",
                    help="the Plugins.txt to copy (default: %%LOCALAPPDATA%%\\Starfield\\Plugins.txt)")
     p.add_argument("--vortex-loadorder", metavar="FILE",
-                   help="a Vortex Load Order page export (JSON) to copy as well")
+                   help="a Vortex load order file (JSON, for example the -loadorder-backup- file of Vortex's "
+                        "Modlist Backup extension) to copy as well")
     p.add_argument("--verbose", action="store_true", help="write the troubleshooting log to the screen (stderr)")
     p.add_argument("--log", metavar="FILE", help="write the troubleshooting log to this file")
     p.add_argument("--version", action=_Version, help="show the version, author, license and credits, then stop")
