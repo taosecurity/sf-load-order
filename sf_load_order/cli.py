@@ -321,6 +321,12 @@ def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv and argv[0] == "rules":  # its own parser and output (plain text, no report folder)
         return _module("rules_cmd").main(argv[1:])
+    if argv and argv[0] == "from-save":  # its own parser and output (a plugins.txt and/or a Vortex file)
+        return _module("fromsave").main(argv[1:])
+    if argv and argv[0] == "match-saves":  # its own parser and output (a ranking of order files per save)
+        return _module("matchsaves").main(argv[1:])
+    if argv and argv[0] == "keep":  # its own parser and output (dated copies of the order files)
+        return _module("keep").main(argv[1:])
     if argv and argv[0] == "candidate":  # read before the main parser, so `sf-load-order [options]` is unchanged
         args = candidate_parser().parse_args(argv[1:])
     elif argv and argv[0] == "sort":

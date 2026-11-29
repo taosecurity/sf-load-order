@@ -1,0 +1,166 @@
+"""0.4.0 step 3: `sf-load-order from-save` (made-up saves, plugins and a fake sf-save-reader only)."""
+import contextlib
+import io
+import json
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+
+from sf_load_order import cli, fromsave
+
+DUMP = {"schemaVersion": 1, "save": {
+    "PlayerName": "Test Pilot", "PlayerLevel": 12, "SaveTimeUtc": "2026-01-02T03:04:05Z",
+    "Plugins": [
+        {"Name": "Starfield.esm", "Kind": "full"},
+        {"Name": "Alpha.esm", "Kind": "full"},
+        {"Name": "Beta.esm", "Kind": "full"},
+        {"Name": "Gamma.esm", "Kind": "light", "CreationName": "Gamma Pack", "CreationId": "TM_9"},
+        {"Name": "Delta.esm", "Kind": "light"},
+    ]}}
+
+
+def write(path, text, mode="w"):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, mode, encoding=None if "b" in mode else "utf-8", newline="") as f:
+        f.write(text)
+    return path
+
+
+class FromSaveTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        self.out = os.path.join(self.tmp, "out")
+        self.save = write(os.path.join(self.tmp, "a.sfs"), "x")
+        self.reader = self.fake_reader(json.dumps(DUMP))
+
+    def fake_reader(self, body, code=0, err=""):
+        js = write(os.path.join(self.tmp, "bin", "reader.py"),
+                   "import sys\nsys.stdout.write(%r)\nsys.stderr.write(%r)\nsys.exit(%d)\n" % (body, err, code))
+        if os.name == "nt":
+            shim = write(os.path.join(self.tmp, "bin", "r.cmd"), '@"%s" "%s" %%*\r\n' % (sys.executable, js))
+        else:
+            shim = write(os.path.join(self.tmp, "bin", "r.sh"), '#!/bin/sh\nexec "%s" "%s" "$@"\n' % (sys.executable, js))
+            os.chmod(shim, 0o755)
+        return shim
+
+    def go(self, *extra):
+        argv = ["from-save", self.save, "--sf-save-reader", self.reader, "--out", self.out, "--quiet"] + list(extra)
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            code = cli.main(argv)
+        return code, buf.getvalue()
+
+    def read(self, name):
+        with open(os.path.join(self.out, name), "rb") as f:
+            return f.read()
+
+    def order_file(self, *names):
+        return write(os.path.join(self.tmp, "orders", "plugins-20260101-000000.txt"),
+                     "\n".join("*" + n for n in names) + "\n")
+
+    def test_both_formats_and_report(self):
+        code, out = self.go()
+        self.assertEqual(code, 0, out)
+        self.assertIn("RESULT: 5 plugins ordered", out)
+        raw = self.read("plugins.txt")
+        self.assertIn(b"\r\n", raw)
+        names = [l.lstrip("*") for l in raw.decode().splitlines() if l and not l.startswith("#")]
+        self.assertNotIn("Starfield.esm", names)           # official plugins are left out, as the game's file does
+        self.assertTrue(all(l.startswith("*") for l in raw.decode().splitlines() if l and not l.startswith("#")))
+        self.assertLess(names.index("Alpha.esm"), names.index("Beta.esm"))   # each list keeps the save's order
+        self.assertLess(names.index("Gamma.esm"), names.index("Delta.esm"))
+        v = json.loads(self.read("vortex-loadorder-from-save.json"))
+        self.assertEqual(v[0], {"enabled": True, "id": "Starfield.esm", "name": "Starfield.esm", "locked": True})
+        self.assertEqual(v[1]["id"], "alpha.esm")
+        self.assertFalse(v[1]["locked"])
+        self.assertIn("How sure each place is", self.read("from-save-report.txt").decode())
+
+    def test_single_format(self):
+        self.assertEqual(self.go("--format", "plugins-txt")[0], 0)
+        self.assertTrue(os.path.isfile(os.path.join(self.out, "plugins.txt")))
+        self.assertFalse(os.path.exists(os.path.join(self.out, "vortex-loadorder-from-save.json")))
+        shutil.rmtree(self.out)
+        self.assertEqual(self.go("--format", "vortex")[0], 0)
+        self.assertFalse(os.path.exists(os.path.join(self.out, "plugins.txt")))
+        self.assertTrue(os.path.isfile(os.path.join(self.out, "vortex-loadorder-from-save.json")))
+
+    def test_order_file_votes_move_a_plugin(self):
+        self.order_file("Alpha.esm", "Gamma.esm", "Delta.esm", "Beta.esm")
+        code, _ = self.go("--format", "plugins-txt", "--orders", os.path.join(self.tmp, "orders"))
+        self.assertEqual(code, 0)
+        lines = [l for l in self.read("plugins.txt").decode().splitlines() if l.startswith("*")]
+        self.assertEqual(lines, ["*Alpha.esm", "*Gamma.esm", "*Delta.esm", "*Beta.esm"])
+
+    def test_what_you_need(self):
+        data = os.path.join(self.tmp, "Data")
+        write(os.path.join(data, "Starfield.esm"), "")
+        write(os.path.join(data, "Alpha.esm"), "")
+        code, _ = self.go("--data", data, "--json")
+        self.assertEqual(code, 0)
+        need = {r["name"]: r for r in json.loads(self.read("from-save.json"))["what_you_need"]}
+        self.assertEqual(need["Alpha.esm"]["status"], "installed")
+        self.assertEqual(need["Gamma.esm"]["status"], "creation")
+        self.assertIn("Gamma Pack", need["Gamma.esm"]["detail"])
+        self.assertIn("Creations menu", need["Gamma.esm"]["detail"])
+        self.assertEqual(need["Beta.esm"]["status"], "not-found")
+        self.assertNotIn("Starfield.esm", need)
+        txt = self.read("from-save-report.txt").decode()
+        self.assertIn("What you need:", txt)
+        self.assertIn("Beta.esm: not found", txt)
+
+    def test_no_data_says_not_checked(self):
+        self.go()
+        self.assertIn("Pass --data", self.read("from-save-report.txt").decode())
+
+    def test_vortex_profile_names_the_mod(self):
+        ex = os.path.join(self.tmp, "ex")
+        write(os.path.join(ex, "vortex-starfield-P1-modlist-20260101-000000.json"),
+              json.dumps([{"name": "Beta Mod", "vortexId": "beta-1", "enabled": False, "plugins": ["beta.esm"]},
+                          {"name": "Delta Mod", "vortexId": "delta-1", "enabled": True, "plugins": ["Delta.esm"]}]))
+        write(os.path.join(ex, "vortex-starfield-P1-loadorder-20260101-000000.json"), "[]")
+        data = os.path.join(self.tmp, "Data")
+        write(os.path.join(data, "Alpha.esm"), "")
+        self.go("--data", data, "--vortex-profile", "P1", "--vortex-exports", ex, "--json")
+        need = {r["name"]: r for r in json.loads(self.read("from-save.json"))["what_you_need"]}
+        self.assertEqual(need["Beta.esm"]["status"], "vortex-off")
+        self.assertIn("Beta Mod", need["Beta.esm"]["detail"])
+        self.assertEqual(need["Delta.esm"]["status"], "vortex")
+
+    def test_vortex_profile_without_export_is_a_note(self):
+        code, _ = self.go("--vortex-profile", "Nope", "--vortex-exports", self.tmp)
+        self.assertEqual(code, 0)
+        self.assertIn("Vortex mods not looked up", self.read("from-save-report.txt").decode())
+
+    def test_json_has_the_same_facts(self):
+        self.go("--json")
+        d = json.loads(self.read("from-save.json"))
+        self.assertEqual([e["name"] for e in d["order"]][0], "Starfield.esm")
+        self.assertEqual(d["counts"]["official"], 1)
+        self.assertEqual(d["save"]["player"], "Test Pilot")
+
+    def test_errors_exit_2(self):
+        for args, why in ((["--sf-save-reader", os.path.join(self.tmp, "nope.exe")], "doesn't exist"),
+                          (["--data", os.path.join(self.tmp, "nodata")], "is not a folder")):
+            code, out = self.go(*args)
+            self.assertEqual(code, 2)
+            self.assertIn(why, out)
+        self.reader = self.fake_reader("", code=1, err="bad save version")
+        code, out = self.go()
+        self.assertEqual(code, 2)
+        self.assertIn("bad save version", out)
+        self.save = os.path.join(self.tmp, "missing.sfs")
+        self.assertEqual(self.go()[0], 2)
+
+    def test_unwritable_out_exits_2(self):
+        blocker = write(os.path.join(self.tmp, "file"), "x")
+        self.out = os.path.join(blocker, "sub")
+        code, out = self.go()
+        self.assertEqual(code, 2)
+        self.assertIn("RESULT: CANNOT CHECK", out)
+
+
+if __name__ == "__main__":
+    unittest.main()

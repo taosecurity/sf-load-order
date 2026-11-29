@@ -112,8 +112,10 @@ class SortExample(unittest.TestCase):
         part = report.split("Sorted order\n------------\n", 1)[1].split("Rules checks", 1)[0]
         lines = [ln.strip() for ln in part.splitlines() if ln.strip()]
         self.assertGreaterEqual(len(lines), 6, part)
-        for doc, text in (("README.md", open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()),
-                          ("CHANGELOG.md", newest_changelog())):
+        docs = [("README.md", open(os.path.join(ROOT, "README.md"), encoding="utf-8").read())]
+        if "sf-load-order.cmd sort" in newest_changelog():  # 0.4.0's Example shows match-saves, not sort
+            docs.append(("CHANGELOG.md", newest_changelog()))
+        for doc, text in docs:
             self.assertIn(m.group(1), text, f"the sort Example in {doc} has an old RESULT line")
             flat = " ".join(text.split())
             for ln in lines:

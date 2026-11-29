@@ -55,7 +55,7 @@ Run in the unzipped folder:
 Expect exit code 0 and these four lines (the byline, then three credit lines):
 
 ```
-sf-load-order 0.3.4 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
+sf-load-order 0.4.0 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
 Reads LOOT's Starfield masterlist (CC0 1.0) from your own LOOT install when it's there.
 Record conflicts come from sf-mod-check (https://github.com/taosecurity/sf-mod-check), when installed.
 This is free software: you may share and change it under the GPL-3.0. It comes with no warranty.
@@ -191,6 +191,24 @@ there changes what "changed since the last run" reports.
 - Write only the proposals, without the order files:
   `.\sf-load-order.cmd rules propose --conflicts "<conflicts.json>" --out "<report folder>"`. `propose` doesn't run
   sf-mod-check, so without `--conflicts` (a `sf-mod-check conflict` file) it writes no record-conflict choices.
+- Work from a save (when the person has a save but no matching load order; these three commands need sf-save-reader,
+  https://github.com/taosecurity/sf-save-reader/releases, on PATH or given with `--sf-save-reader`; they only read, and
+  write to the folders named). Order files are the person's saved load orders in one folder (`Plugins.txt` copies,
+  Vortex load order `.json` files, sf-log-collector zips). Save a dated copy of the live Plugins.txt into that folder
+  (tell the person to run it before each play session; it never overwrites or deletes):
+  `.\sf-load-order.cmd keep --orders "<orders folder>"`
+- Rank the order files against the saves (set % and order %, the best match first; a saves folder is searched for
+  `.sfs` files; add `--json` or `--csv` for scripts):
+  `.\sf-load-order.cmd match-saves "<saves folder>" --orders "<orders folder>" --sf-save-reader "<path to sf-save-reader.exe>"`
+- Make a plugins.txt and a Vortex load order file from one save, with a report that ends in "What you need" (installed,
+  a Creation, or not found; `--format plugins-txt|vortex|both`, `--vortex-profile` to name the Vortex mod that holds a
+  plugin, `--json` for `from-save.json`):
+  `.\sf-load-order.cmd from-save "<save.sfs>" --orders "<orders folder>" --data "<Data folder>" --sf-save-reader "<path to sf-save-reader.exe>"`.
+  Show the person `from-save-report.txt` first: places marked `sort` or `guessed` are estimates. Never copy the files
+  into place without the person agreeing (Plugins.txt by hand after a backup, or the Load Order page's Import button in
+  Vortex, which orders only installed plugins).
+- The options of these three: `.\sf-load-order.cmd from-save --help`, `.\sf-load-order.cmd match-saves --help` and
+  `.\sf-load-order.cmd keep --help`
 
 After a run, read `sf-load-order-report\report.txt` (or `report.json`) and explain the top 10 to the person. To
 apply a suggested order, follow `sf-load-order-report\HOW-TO-APPLY.txt` with them; it starts with a backup. Never
@@ -241,6 +259,11 @@ All in `--out` (default `sf-load-order-report` in the current folder):
   place of the suggested order.
 - `loadorder.txt`, only for an MO2 source (MO2's order file; it goes into the profile folder with `plugins.txt`).
 - `vortex-loadorder-recommended.json`, only for a Vortex source (for the Load Order page's Import button).
+- A `from-save` run writes `plugins.txt`, `vortex-loadorder-from-save.json` (by `--format`), `from-save-report.txt` and,
+  with `--json`, `from-save.json` to `--out`, and prints one `RESULT:` line. `match-saves` prints its answer (text, JSON
+  or CSV) and writes no file. `keep` writes `plugins-YYYYMMDD-HHMMSS.txt` (and `vortex-loadorder-YYYYMMDD-HHMMSS.json`)
+  into `--orders`. All three exit 0 when done and 2 when they couldn't run (no sf-save-reader, an unreadable save, a
+  folder that can't be written).
 - `work\`: sf-mod-check's input Plugins.txt and its `conflict\conflicts.json`, when it was run.
 
 Outside `--out`: the snapshot and cache in `--state` (default `%LOCALAPPDATA%\sf-load-order`, on Linux
@@ -287,6 +310,9 @@ credits and writes nothing. Screen output keeps the console's character set and 
   names who won; it says so. Install extension 0.6.2 or later for the rules.
 - Record conflicts need sf-mod-check 0.8.0 or newer. Under MO2, sf-load-order passes `--mo2` and `--profile` to sf-mod-check 0.16.0
   or newer, which reads the MO2 folders itself; with an older one it sees the mods only when started from MO2, otherwise use `--conflicts`.
+- `from-save` estimates the order of a save's three plugin lists together; a save holds no disabled plugins and no mod
+  names, so "What you need" can name a plugin without naming its mod. It can't read a save version that sf-save-reader
+  can't read.
 - A suggested order with "estimate" in its score is based on partial data: the moved mods should be checked in game.
 - When the suggested order saves less than 10 points or 3% (whichever is more), the current order is kept.
 - Don't use it while the game or the mod manager is changing the load order; run it after deploying.

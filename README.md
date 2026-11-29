@@ -21,7 +21,7 @@ never loads.
 
 ```
 > .\sf-load-order.cmd --plugins-txt Plugins.txt --data Data --depth light --no-state
-sf-load-order 0.3.4 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
+sf-load-order 0.4.0 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
 RESULT: 1 problem(s), 2 caution(s), 1 note(s) (report: sf-load-order-report\report.txt)
 ```
 
@@ -65,6 +65,9 @@ Top 10
 - A whole sorted load order, with every move explained, without LOOT (`sf-load-order sort`, see
   [Sorting a load order](#sorting-a-load-order-sort)), from the game's own rules, your rules and, when it is there,
   LOOT's masterlist.
+- A load order worked out from a save (`sf-load-order from-save`, `match-saves` and `keep`, see
+  [Working from a save](#working-from-a-save-from-save-match-saves-keep)): which of your saved order files fits a save,
+  a plugins.txt or Vortex load order file made from the save, and what you need to install to load it.
 
 It then rates your order, suggests a better one when the data supports it, and writes the files to apply it, with
 step-by-step instructions. You decide whether to apply anything.
@@ -85,7 +88,7 @@ RESULT line like the one below; the counts depend on your load order:
 
 ```
 > .\sf-load-order.cmd
-sf-load-order 0.3.4 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
+sf-load-order 0.4.0 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
 RESULT: 0 problem(s), 2 caution(s), 5 note(s) (report: sf-load-order-report\report.txt)
 ```
 
@@ -111,12 +114,12 @@ Two details matter only if a script reads the output:
 1. Install Python 3.11 or newer from [python.org](https://www.python.org/downloads/). On the first screen of the
    installer, tick **Add python.exe to PATH**. To check that it worked, open a new Command Prompt and type
    `python --version`. It should print a version number. (The tool itself needs only Python 3.9 or newer.)
-2. Download `sf-load-order-0.3.4.zip` from the [GitHub releases](https://github.com/taosecurity/sf-load-order/releases).
-   If you like, check it against the `.sha256` file next to it with `certutil -hashfile sf-load-order-0.3.4.zip SHA256`.
+2. Download `sf-load-order-0.4.0.zip` from the [GitHub releases](https://github.com/taosecurity/sf-load-order/releases).
+   If you like, check it against the `.sha256` file next to it with `certutil -hashfile sf-load-order-0.4.0.zip SHA256`.
 3. Unzip it anywhere, for example into your Documents folder.
 4. Open the unzipped folder in File Explorer, click the address bar at the top, type `cmd` and press Enter. A Command
    Prompt window opens in that folder, ready for the commands in this README.
-5. Run `.\sf-load-order.cmd --version`. It should print the byline, starting `sf-load-order 0.3.4 by Richard Bejtlich`.
+5. Run `.\sf-load-order.cmd --version`. It should print the byline, starting `sf-load-order 0.4.0 by Richard Bejtlich`.
 
 `.\sf-load-order.cmd` works in both Command Prompt and PowerShell. It only starts `python -I sf-load-order.py` with
 the options you give it, so you can also run that line yourself (on Linux you must: see [Linux](#linux)).
@@ -506,7 +509,7 @@ its own (OldShipMod), so it is left out of the comparison:
 
 ```
 > .\sf-load-order.cmd candidate ShipMod-0.3.0.zip --mo2 mo2 --data game\Data --no-state --out out
-sf-load-order 0.3.4 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
+sf-load-order 0.4.0 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
 RESULT: 0 problem(s), 2 caution(s), 1 note(s) (report: out\report.txt)
 ```
 
@@ -603,7 +606,7 @@ after `ExampleArmor.esm`. Its second rule, that `ExampleQuests.esm` loads after 
 
 ```
 > .\sf-load-order.cmd sort --plugins-txt Plugins.txt --data Data --depth light --no-state --no-loot --rules my-rules.json
-sf-load-order 0.3.4 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
+sf-load-order 0.4.0 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
 RESULT: 0 problem(s), 1 caution(s), 1 note(s) (report: out\report.txt)
 ```
 
@@ -655,6 +658,143 @@ Rules about it that weren't used:
   come from the rules files.
 - It doesn't rate an order without record-conflict data: without sf-mod-check, the report says so and no record-based
   move is made.
+
+## Working from a save (`from-save`, `match-saves`, `keep`)
+
+A Starfield save lists the plugins it was made with, but not their order across the three lists (full, medium and
+light plugins), and not the mods that hold them. These three commands help when you have a save but have lost the load
+order that went with it, or want to know which of your saved orders a save belongs to. They only read: they write to
+the folders you name, and never change a save, the game, Vortex or MO2.
+
+They need **sf-save-reader**, which reads the save for them. Download `sf-save-reader.exe` from
+https://github.com/taosecurity/sf-save-reader/releases, unzip it, and either put its folder on PATH or give its full
+path with `--sf-save-reader`. A save version that sf-save-reader can't read gives a message and exit code 2.
+
+**Order files** are the load orders you saved over time, all in one folder (`--orders`). The tool reads:
+
+- copies of the game's `Plugins.txt` (any `.txt` in the folder whose lines are plugin names; `keep` makes these),
+- Vortex load order files (`.json`: a Load Order page export, or the `-loadorder-backup-` and `-loadorder-classic-`
+  files of Vortex's Modlist Backup extension; a modlist export is skipped with a note),
+- an MO2 profile's `plugins.txt`, copied into the folder (give the copy a name with a stamp, such as
+  `mo2-plugins-20260301-181500.txt`),
+- sf-log-collector zips (`StarfieldLogs-YYYYMMDD-HHMMSS.zip`): only the file `appdata\Plugins.txt` inside is read, and
+  nothing is unpacked to disk.
+
+The time of a file is the one in its name (`plugins-20260302-190000.txt`), else the file's modified time.
+
+### `keep`: save your order before each play session
+
+```
+.\sf-load-order.cmd keep --orders "C:\Example\orders"
+```
+
+`keep` copies the game's live `Plugins.txt` (or the file you give with `--plugins-txt`) into the folder as
+`plugins-YYYYMMDD-HHMMSS.txt`. With `--vortex-loadorder <file>` it also copies a Vortex Load Order export as
+`vortex-loadorder-YYYYMMDD-HHMMSS.json`. A file that equals the newest copy of its kind already there is skipped (the
+output says so), and it never overwrites or deletes a file. It makes the folder if it is missing, and refuses an
+`--orders` path that is a file. Run it before each play session, and the other two commands will have your own history
+to work from. Exit code 0 means it finished; 2 means it couldn't run.
+
+### `match-saves`: which saved order fits a save?
+
+```
+.\sf-load-order.cmd match-saves "<save folder or .sfs file>" --orders "C:\Example\orders"
+```
+
+For each save, `match-saves` scores every order file with two numbers:
+
+- **set %**: the share of the plugins (the game's own ones left out) that the save and the file have in common. 100%
+  means the same plugins; the lists of missing and extra plugins are shown.
+- **order %**: of the plugin pairs both have, the share that are in the same order, counted inside each of the save's
+  three lists. 100% when fewer than two plugins are shared.
+
+The best match has the highest set %, then the highest order %, then the file nearest before the save's time. A file
+made after the save is still listed, marked "after the save". A folder is searched with its subfolders for `.sfs` files;
+a save that can't be read is listed with the reason and doesn't stop the run. `--top N` sets how many files are listed
+per save (default 3), `--json` or `--csv` change the output.
+
+An example with made-up files (three order files kept on three days, one save):
+
+```
+> .\sf-load-order.cmd match-saves saves --orders "C:\Example\orders"
+Save saves\Quicksave0.sfs
+  Player Example Pilot, level 12, saved 2026-03-02T20:15:00Z; 5 plugins (official ones left out of the counts)
+  best match: C:\Example\orders\plugins-20260302-190000.txt
+      set 100.0%, order 100.0% (plugins-txt, 2026-03-02T19:00:00Z); 4 shared, 0 in the save only, 0 in the file only
+  #2: C:\Example\orders\plugins-20260301-181500.txt
+      set 75.0%, order 100.0% (plugins-txt, 2026-03-01T18:15:00Z); 3 shared, 1 in the save only, 0 in the file only
+  #3: C:\Example\orders\plugins-20260303-090000.txt
+      set 50.0%, order 100.0% (plugins-txt, 2026-03-03T09:00:00Z, after the save); 2 shared, 2 in the save only, 0 in the file only
+
+RESULT: 1 save(s) matched against 3 order file(s)
+```
+
+### `from-save`: a load order made from a save
+
+```
+.\sf-load-order.cmd from-save "<save.sfs>" --orders "C:\Example\orders" --data "<Data folder>"
+```
+
+`from-save` makes the plugin list of the save into a load order. The three lists in the save keep their order; how
+they mix is estimated, with each order file in `--orders` casting a vote, and with the plugins' masters from `--data`
+when it is given. It writes, to `--out` (default `sf-load-order-report`):
+
+- `plugins.txt`, in the game's format (CRLF, a `*` on every plugin, the game's own plugins left out), when `--format`
+  is `plugins-txt` or `both` (the default),
+- `vortex-loadorder-from-save.json`, for the Load Order page's Import button in Vortex, when `--format` is `vortex`
+  or `both`,
+- `from-save-report.txt`, and `from-save.json` with `--json`.
+
+The report says how sure each place is (`official`, `exact` and `masters` are fixed by the save and the game's rules,
+`votes` by your order files, `sort` was chosen to break a tie, `guessed` has no order file to go by) and ends with **What you need**: each plugin marked as installed (found in `--data`), a Creation (with its
+name: get it from the Creations menu in the game), or not found. With `--vortex-profile <name>` (and
+`--vortex-exports` when the exports aren't in the default folder), it also names the installed Vortex mod that holds a
+plugin that isn't enabled.
+
+An example with the same made-up files; no `--data` was given, so the installed check says so:
+
+```
+> .\sf-load-order.cmd from-save saves\Quicksave0.sfs --orders "C:\Example\orders" --out out
+from-save: saves\Quicksave0.sfs
+Player Example Pilot, level 12, saved 2026-03-02T20:15:00Z
+
+5 plugins in the save (3 full, 0 medium, 2 light).
+Order files: 3 read, 3 with plugins from two or more of the save's lists. No --data: masters were not used.
+
+How sure each place is:
+  official  1
+  votes     4
+
+What you need:
+  ExampleBase.esm: not checked
+  ExampleQuests.esm: not checked
+  ExampleAddon.esm: a Creation (Example Addon: get it from the Creations menu in the game)
+  ExampleLights.esm: not checked
+  Pass --data <the game's Data folder> to check which plugins are installed.
+
+Wrote out\plugins.txt
+Wrote out\vortex-loadorder-from-save.json
+Wrote out\from-save-report.txt
+RESULT: 5 plugins ordered, 0 guessed (out: out)
+```
+
+### A walk-through for a player with only these tools
+
+You have one save, and no Vortex export or MO2 profile that matches it:
+
+1. **Collect order files.** Put every load order you still have in one folder, for example `C:\Example\orders`: the live
+   `Plugins.txt`, a Vortex Load Order page Export, an MO2 profile's `plugins.txt`, and any sf-log-collector zips
+   (`StarfieldLogs-*.zip`) from earlier test runs. Old copies of `Plugins.txt` from backups count too.
+2. **From now on, run `keep` before each play session**, so the folder grows: `.\sf-load-order.cmd keep --orders
+   "C:\Example\orders"`.
+3. **Run `match-saves`** on the save, to see which file fits it best. A set % of 100% and an order % of 100% means
+   that file is the order the save was made with; use it as it is.
+4. **Run `from-save`** when no file fits well. Read `from-save-report.txt`: the "What you need" list says what to
+   install first (get the Creations from the game's Creations menu, the others from where you got them).
+5. **Apply the file.** Close the game and back up your Plugins.txt first. Either copy `plugins.txt` over
+   `%LOCALAPPDATA%\Starfield\Plugins.txt` by hand, or in Vortex use the Load Order page's Import button on
+   `vortex-loadorder-from-save.json`. Vortex imports an order only for the plugins it has installed, so install what
+   "What you need" lists, then import again.
 
 ## Your own ordering rules
 
@@ -727,7 +867,9 @@ stopped if `conflict` runs longer than 30 minutes; for a very large load order, 
 These are the options `.\sf-load-order.cmd --help` lists, and the ones marked `sort` or `rules`, which
 `.\sf-load-order.cmd sort --help` and `.\sf-load-order.cmd rules <command> --help` list. `.\sf-load-order.cmd candidate --help` lists the ones
 `candidate` takes: the zips, the load order and `--vortex-*` options, `--data`, `--depth`, `--sf-mod-check`,
-`--max-memory`, `--state`, `--no-state` and the output options, with the same meanings.
+`--max-memory`, `--state`, `--no-state` and the output options, with the same meanings. The options of `from-save`,
+`match-saves` and `keep` are in [Working from a save](#working-from-a-save-from-save-match-saves-keep) and in
+`.\sf-load-order.cmd from-save --help`, `match-saves --help` and `keep --help`.
 
 | Option | Meaning |
 |---|---|
@@ -842,8 +984,12 @@ before you post it.
 
 ## Known limits
 
-These are known and left as they are in 0.3.4, because they need an unusual setup or cause no harm:
+These are known and left as they are in 0.4.0, because they need an unusual setup or cause no harm:
 
+- `from-save`: the order of the three lists together (full, medium, light) isn't in a save; it is estimated from your order files and the plugins' masters. A place marked `sort` or `guessed` may be wrong; the report counts them.
+- A save holds only the plugins that were enabled. Disabled plugins, and the mods (and their files) that hold the plugins, aren't in it, so "What you need" can name a plugin but not always the mod.
+- Vortex's Load Order page imports an order only for plugins it has installed; the others are left out until you install them.
+- A save version that sf-save-reader can't read is reported with its reason (exit 2, or a note in `match-saves`).
 - A file with JSON nested very deep (thousands of levels) gives a RecursionError line instead of a message that names the file. Nothing is lost.
 - A sort that crashes after it wrote its order files says "No order was sorted", but the files stay in `--out`.
 - With another Vortex profile deployed, LOOT conditions on files that aren't plugins (three LOOT entries name SFSE DLLs) are judged against the files in Data, which belong to the deployed profile.

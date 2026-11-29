@@ -206,6 +206,22 @@ def prints(text):
     return check
 
 
+def keep_copied(r):
+    folder = r["subs"]["<orders folder>"]
+    new = [n for n in os.listdir(folder) if n.startswith("plugins-") and n not in ("plugins-20260301-181500.txt",
+                                                                                   "plugins-20260302-190000.txt")]
+    return None if new else f"keep copied no new plugins-*.txt into {folder}"
+
+
+def from_save_written(r):
+    for name in ("plugins.txt", "vortex-loadorder-from-save.json", "from-save-report.txt"):
+        if not os.path.isfile(os.path.join(r["out"], name)):
+            return f"{name} wasn't written to {r['out']}"
+    with open(os.path.join(r["out"], "from-save-report.txt"), encoding="utf-8") as f:
+        text = f.read()
+    return None if "What you need" in text else "from-save-report.txt has no \"What you need\" part"
+
+
 def version_lines_quoted(r):
     """AGENTS.md quotes the exact --version lines: the code block after "Expect exit code 0 and these ... lines" must
     hold the printed lines, in order, and nothing else."""
@@ -310,6 +326,15 @@ COMMANDS = [
     dict(text=C + ' rules accept "<rules-proposed.json>" --all --state "<folder>"', report=False,
          checks=[rules_added]),
     dict(text=C + ' rules propose --conflicts "<conflicts.json>" --out "<report folder>"', report=False, checks=[proposed_written]),
+    dict(text=C + ' keep --orders "<orders folder>"', report=False, checks=[keep_copied]),
+    dict(text=C + ' match-saves "<saves folder>" --orders "<orders folder>"'
+                  ' --sf-save-reader "<path to sf-save-reader.exe>"', report=False,
+         checks=[prints("best match:"), prints("set 100.0%")]),
+    dict(text=C + ' from-save "<save.sfs>" --orders "<orders folder>" --data "<Data folder>"'
+                  ' --sf-save-reader "<path to sf-save-reader.exe>"', report=False, checks=[from_save_written]),
+    dict(text=C + " from-save --help", expect=0, report=False, checks=[prints("--format")]),
+    dict(text=C + " match-saves --help", expect=0, report=False, checks=[prints("--top")]),
+    dict(text=C + " keep --help", expect=0, report=False, checks=[prints("--vortex-loadorder")]),
     dict(text=C + ' --state "<folder>"', checks=[state_written]),
     dict(text=C + " --no-state", checks=[no_state]),
     dict(text=C + ' --out "<report folder>"', checks=[]),
@@ -419,6 +444,28 @@ def build(t):
     fixtures.plugins_txt(os.path.join(ex, f"vortex-starfield-Example-Profile-plugins-{stamp}.txt"),
                          [(n, True) for n in OK_PLUGINS])
     fx["exports"] = ex
+
+    # from-save, match-saves, keep: a save, a fake sf-save-reader that dumps it, and a folder of order files
+    dump = {"schemaVersion": 1, "save": {
+        "PlayerName": "Example Pilot", "PlayerLevel": 12, "SaveTimeUtc": "2026-03-02T20:15:00Z",
+        "Plugins": [{"Name": "Starfield.esm", "Kind": "full"}, {"Name": "ExampleBase.esm", "Kind": "full"},
+                    {"Name": "ExampleRetexture.esm", "Kind": "medium"},
+                    {"Name": "ExampleAddon.esm", "Kind": "light", "CreationName": "Example Addon",
+                     "CreationId": "TM_example1"}]}}
+    fx["saves"] = os.path.join(t, "saves")
+    fx["save"] = write(os.path.join(fx["saves"], "Quicksave0.sfs"), "made-up save")
+    rd = os.path.join(t, "reader")
+    reader_py = write(os.path.join(rd, "reader.py"), "import sys\nsys.stdout.write(%r)\n" % json.dumps(dump))
+    if WIN:
+        fx["reader"] = write(os.path.join(rd, "sf-save-reader.cmd"), '@"%s" "%s" %%*\r\n' % (sys.executable, reader_py))
+    else:
+        fx["reader"] = write(os.path.join(rd, "sf-save-reader"),
+                             '#!/bin/sh\nexec "%s" "%s" "$@"\n' % (sys.executable, reader_py))
+        os.chmod(fx["reader"], 0o755)
+    fx["orders"] = os.path.join(t, "orders")
+    for stamp, names in (("20260301-181500", ["ExampleBase.esm", "ExampleRetexture.esm"]),
+                         ("20260302-190000", ["ExampleBase.esm", "ExampleRetexture.esm", "ExampleAddon.esm"])):
+        fixtures.plugins_txt(os.path.join(fx["orders"], f"plugins-{stamp}.txt"), [(n, True) for n in names])
 
     # --patch-sources: a manifest in the shape sf-mod-check patch writes
     fx["patch_sources"] = write(os.path.join(t, "patch-sources.json"), json.dumps({
@@ -565,7 +612,10 @@ def run_one(i, cmd, fx, t):
             "<report folder>": os.path.join(t, "report-" + str(i)), "<exports folder>": fx["exports"],
             "<patch-sources.json>": fx["patch_sources"], "<build zip>": fx["build_zip"],
             "<rules file>": fx["rules"], "<community rules file>": fx["community"],
-            "<rules-proposed.json>": fx["proposed"]}
+            "<rules-proposed.json>": fx["proposed"], "<saves folder>": fx["saves"], "<save.sfs>": fx["save"],
+            "<path to sf-save-reader.exe>": fx["reader"], "<orders folder>": os.path.join(t, "orders-" + str(i))}
+    if os.path.isdir(fx["orders"]):  # each command gets its own copy: keep writes into it
+        shutil.copytree(fx["orders"], subs["<orders folder>"])
     head, args = argv_for(text, subs)
     notes = []
     if cmd.get("report", True):

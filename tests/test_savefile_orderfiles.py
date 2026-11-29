@@ -1,0 +1,206 @@
+"""0.4.0 step 1: the save reader wrapper and the order file reader (made-up data only)."""
+import json
+import os
+import shutil
+import sys
+import tempfile
+import types
+import unittest
+import zipfile
+
+from sf_load_order import orderfiles, savefile
+
+DUMP = {"schemaVersion": 1, "save": {
+    "PlayerName": "Test Pilot", "PlayerLevel": 12, "SaveTimeUtc": "2026-01-02T03:04:05.1Z",
+    "Plugins": [
+        {"Name": "Starfield.esm", "Kind": "full", "CreationName": None, "CreationId": None},
+        {"Name": "Alpha.esm", "Kind": "full", "CreationName": "Alpha Mod", "CreationId": "TM_1"},
+        {"Name": "Beta.esm", "Kind": "light", "CreationName": None, "CreationId": None},
+        {"Name": "Gamma.esm", "Kind": "medium", "CreationName": "", "CreationId": ""},
+        {"Name": "Delta.esm", "Kind": "full"},
+    ]}}
+
+
+def write(path, text, mode="w"):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, mode, encoding=None if "b" in mode else "utf-8", newline="") as f:
+        f.write(text)
+    return path
+
+
+class SaveFileTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+
+    def fake_reader(self, body, code=0, err=""):
+        """A reader that is a Python script run through a .cmd/.sh shim; returns its full path."""
+        js = write(os.path.join(self.tmp, "bin", "reader.py"),
+                   "import sys\nsys.stdout.write(%r)\nsys.stderr.write(%r)\nsys.exit(%d)\n" % (body, err, code))
+        if os.name == "nt":
+            shim = write(os.path.join(self.tmp, "bin", "sf-save-reader.cmd"), '@"%s" "%s" %%*\r\n' % (sys.executable, js))
+        else:
+            shim = write(os.path.join(self.tmp, "bin", "sf-save-reader"), '#!/bin/sh\nexec "%s" "%s" "$@"\n' % (sys.executable, js))
+            os.chmod(shim, 0o755)
+        return shim
+
+    def save_file(self):
+        return write(os.path.join(self.tmp, "a.sfs"), "x")
+
+    def test_parse_three_lists_in_order(self):
+        s = savefile.parse(json.dumps(DUMP), "a.sfs")
+        self.assertEqual([p.name for p in s.full], ["Starfield.esm", "Alpha.esm", "Delta.esm"])
+        self.assertEqual([p.name for p in s.light], ["Beta.esm"])
+        self.assertEqual([p.name for p in s.medium], ["Gamma.esm"])
+        self.assertEqual((s.player, s.level, s.time), ("Test Pilot", 12, "2026-01-02T03:04:05.1Z"))
+        alpha = s.plugins[1]
+        self.assertEqual((alpha.creation_name, alpha.creation_id), ("Alpha Mod", "TM_1"))
+        self.assertIsNone(s.plugins[3].creation_name)  # empty text is no Creation
+
+    def test_parse_bad_output(self):
+        for text in ("not json", "[]", json.dumps({"save": {}}), json.dumps({"save": {"Plugins": [{"Kind": "full"}]}})):
+            with self.assertRaises(savefile.SaveError):
+                savefile.parse(text, "a.sfs")
+
+    def test_find_missing_names_releases(self):
+        got, err = savefile.find(types.SimpleNamespace(sf_save_reader=None), path=self.tmp)
+        self.assertIsNone(got)
+        self.assertIn("https://github.com/taosecurity/sf-save-reader/releases", err)
+
+    def test_find_given_and_missing_given(self):
+        shim = self.fake_reader("{}")
+        got, err = savefile.find(types.SimpleNamespace(sf_save_reader=shim))
+        self.assertEqual((os.path.normcase(got), err), (os.path.normcase(shim), None))
+        got, err = savefile.find(types.SimpleNamespace(sf_save_reader=os.path.join(self.tmp, "nope", "x.exe")))
+        self.assertIsNone(got)
+        self.assertIn("doesn't exist", err)
+
+    def test_find_on_path_not_current_folder(self):
+        shim = self.fake_reader("{}")
+        got, _ = savefile.find(types.SimpleNamespace(sf_save_reader=None), path=os.path.dirname(shim))
+        self.assertIsNotNone(got)
+        old = os.getcwd()
+        os.chdir(os.path.dirname(shim))
+        try:
+            got, _ = savefile.find(types.SimpleNamespace(sf_save_reader=None), path="." + os.pathsep + "")
+        finally:
+            os.chdir(old)
+        self.assertIsNone(got)
+
+    def test_read_runs_reader(self):
+        shim = self.fake_reader(json.dumps(DUMP))
+        s = savefile.read(shim, self.save_file())
+        self.assertEqual(len(s.plugins), 5)
+
+    def test_read_reader_error_and_bad_json(self):
+        with self.assertRaises(savefile.SaveError) as c:
+            savefile.read(self.fake_reader("", code=3, err="unsupported save version 99\n"), self.save_file())
+        self.assertIn("unsupported save version 99", str(c.exception))
+        with self.assertRaises(savefile.SaveError):
+            savefile.read(self.fake_reader("garbage"), self.save_file())
+        with self.assertRaises(savefile.SaveError):
+            savefile.read(self.fake_reader("{}"), os.path.join(self.tmp, "missing.sfs"))
+
+    def test_read_cannot_start(self):
+        with self.assertRaises(savefile.SaveError):
+            savefile.read(os.path.join(self.tmp, "no-such-reader.exe"), self.save_file())
+
+
+class OrderFileTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+
+    def test_three_kinds_and_stamp(self):
+        lo = [{"enabled": True, "id": n, "name": n, "locked": n == "Starfield.esm"} for n in ("Starfield.esm", "A.esm", "B.esp")]
+        write(os.path.join(self.tmp, "x", "vortex-starfield-P-loadorder-backup-20260102-030405.json"), json.dumps(lo))
+        write(os.path.join(self.tmp, "x", "vortex-starfield-P-loadorder-classic-backup-20260102-030406.json"), json.dumps(lo))
+        write(os.path.join(self.tmp, "plugins.txt"), "# c\r\nStarfield.esm\r\n*A.esm\r\n*B.esp\r\nC.esl\r\n")
+        files, notes = orderfiles.scan([self.tmp])
+        by = {os.path.basename(f.path): f for f in files}
+        self.assertEqual(notes, [])
+        v = by["vortex-starfield-P-loadorder-backup-20260102-030405.json"]
+        self.assertEqual((v.kind, v.time.isoformat(), v.time_from), ("vortex", "2026-01-02T03:04:05", "name"))
+        self.assertEqual(by["vortex-starfield-P-loadorder-classic-backup-20260102-030406.json"].kind, "vortex-classic")
+        p = by["plugins.txt"]
+        self.assertEqual((p.kind, p.time_from), ("plugins-txt", "modified"))
+        self.assertEqual(p.entries[-1], ("C.esl", False))
+        self.assertEqual(p.names, ["A.esm", "B.esp", "C.esl"])  # Starfield.esm is official: left out
+
+    def test_modlist_refused_with_reason_and_others_skipped(self):
+        write(os.path.join(self.tmp, "vortex-starfield-P-modlist-backup-20260102-030405.json"),
+              json.dumps([{"name": "Mod", "game": "starfield", "modId": 1, "vortexId": "Mod 1", "enabled": True}]))
+        write(os.path.join(self.tmp, "notes.txt"), "just some words\n")
+        write(os.path.join(self.tmp, "bad.json"), "{nope")
+        write(os.path.join(self.tmp, "empty.txt"), "")
+        write(os.path.join(self.tmp, "readme.md"), "ignored")
+        files, notes = orderfiles.scan([self.tmp, os.path.join(self.tmp, "missing")])
+        self.assertEqual(files, [])
+        text = "\n".join(notes)
+        self.assertIn("Vortex modlist", text)
+        self.assertIn("notes.txt", text)
+        self.assertIn("bad.json", text)
+        self.assertIn("empty.txt", text)
+        self.assertIn("not a folder", text)
+        self.assertNotIn("readme.md", text)
+
+    def test_same_file_read_once_across_folders(self):
+        write(os.path.join(self.tmp, "plugins.txt"), "*A.esm\n")
+        files, _ = orderfiles.scan([self.tmp, self.tmp])
+        self.assertEqual(len(files), 1)
+
+
+class LogCollectorZipTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+
+    def make(self, name, members):
+        path = os.path.join(self.tmp, name)
+        with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+            for m, data in members.items():
+                z.writestr(m, data)
+        return path
+
+    def test_reads_plugins_txt_member(self):
+        self.make("StarfieldLogs-20260102-030405.zip",
+                  {"appdata\Plugins.txt": "# c\r\n*A.esm\r\nB.esp\r\n", "logs/other.log": "x"})
+        files, notes = orderfiles.scan([self.tmp])
+        self.assertEqual(notes, [])
+        self.assertEqual(len(files), 1)
+        f = files[0]
+        self.assertEqual((f.kind, f.time.isoformat(), f.time_from), ("log-collector", "2026-01-02T03:04:05", "name"))
+        self.assertEqual(f.entries, [("A.esm", True), ("B.esp", False)])
+        self.assertEqual(f.to_dict()["kind"], "log-collector")
+
+    def test_forward_slash_member_and_modified_time(self):
+        self.make("logs.zip", {"AppData/plugins.txt": "*A.esm\n"})
+        files, _ = orderfiles.scan([self.tmp])
+        self.assertEqual((files[0].kind, files[0].time_from), ("log-collector", "modified"))
+
+    def test_member_outside_appdata_is_skipped(self):
+        self.make("a.zip", {"other/Plugins.txt": "*A.esm\n", "Plugins.txt": "*A.esm\n"})
+        files, notes = orderfiles.scan([self.tmp])
+        self.assertEqual(files, [])
+        self.assertEqual(len(notes), 1)
+        self.assertIn("no appdata/Plugins.txt", notes[0])
+
+    def test_too_big_member_is_skipped_and_not_extracted(self):
+        big = "*A.esm\n" + ("#" * 80 + "\n") * (orderfiles.ZIP_MAX_BYTES // 81 + 10)
+        self.make("big.zip", {"appdata/Plugins.txt": big})
+        files, notes = orderfiles.scan([self.tmp])
+        self.assertEqual(files, [])
+        self.assertIn("too big", notes[0])
+        self.assertEqual(sorted(os.listdir(self.tmp)), ["big.zip"])
+
+    def test_broken_zip_and_non_plugin_member(self):
+        write(os.path.join(self.tmp, "broken.zip"), "not a zip")
+        self.make("text.zip", {"appdata/Plugins.txt": "hello world\n"})
+        files, notes = orderfiles.scan([self.tmp])
+        self.assertEqual(files, [])
+        self.assertEqual(len(notes), 2)
+        self.assertTrue(any("not a readable zip" in n for n in notes))
+        self.assertTrue(any("isn't a plugins list" in n for n in notes))
+
+if __name__ == "__main__":
+    unittest.main()

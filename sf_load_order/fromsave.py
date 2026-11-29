@@ -1,0 +1,256 @@
+"""`sf-load-order from-save` (0.4.0): a plugins.txt and/or a Vortex load order file from a Starfield save.
+
+The save's three plugin lists are mixed into one estimated order (estimate.py, helped by the order files in --orders
+and, with --data, the plugins' masters). It writes the files, prints a short report (how sure each place is, the
+places that were guessed) and a "What you need" list: each plugin installed (found in --data), a Creation, in a
+Vortex mod (--vortex-profile) or not found.
+
+Exit codes: 0 done; 2 couldn't run (bad options, no sf-save-reader, unreadable save, nothing could be written).
+"""
+import argparse
+import json
+import os
+import sys
+import traceback
+
+from . import BYLINE, estimate, inputs, log, orderfiles, paths, savefile, writers
+
+SECTION = "from-save"
+FORMATS = ("plugins-txt", "vortex", "both")
+CREATIONS_HINT = "get it from the Creations menu in the game"
+PLUGINS_TXT = "plugins.txt"
+VORTEX_FILE = "vortex-loadorder-from-save.json"
+REPORT_TXT = "from-save-report.txt"
+REPORT_JSON = "from-save.json"
+MAX_LISTED = 40
+
+
+def parser():
+    from .cli import _Version
+    p = argparse.ArgumentParser(
+        prog="sf-load-order from-save",
+        description="Make a plugins.txt and/or a Vortex load order file from a Starfield save. The save lists its "
+                    "plugins in three lists (full, medium, light); the order of the three lists together is "
+                    "estimated, using the order files in --orders as votes. The report says how sure each place is, "
+                    "and lists what you need to install. Reads only; writes only to --out. Needs sf-save-reader.",
+        allow_abbrev=False)
+    p.add_argument("save", metavar="SAVE", help="the .sfs save file")
+    p.add_argument("--format", choices=FORMATS, default="both",
+                   help="plugins-txt, vortex (a load order file for Vortex's Load Order page Import) or both "
+                        "(default)")
+    p.add_argument("--orders", metavar="FOLDER", action="append",
+                   help="a folder of load order files (plugins.txt copies, Vortex load order exports, "
+                        "sf-log-collector zips) that vote on the order; may be given more than once")
+    p.add_argument("--data", metavar="FOLDER",
+                   help="the game's Data folder: finds which plugins are installed and reads their masters")
+    p.add_argument("--vortex-profile", metavar="NAME",
+                   help="a Vortex profile: names the installed Vortex mod that holds each plugin you need "
+                        "(its newest Modlist Backup export set)")
+    p.add_argument("--vortex-exports", metavar="FOLDER", action="append",
+                   help="where the extension's export sets are (default: the folder in its settings file)")
+    p.add_argument("--sf-save-reader", metavar="EXE", help="the sf-save-reader program (default: found on PATH)")
+    out = p.add_argument_group("output")
+    out.add_argument("--out", metavar="FOLDER", default="sf-load-order-report",
+                     help="where the files go (default: .\\sf-load-order-report)")
+    out.add_argument("--json", action="store_true", help=f"also write {REPORT_JSON} with the same facts")
+    out.add_argument("--quiet", action="store_true", help="print only the RESULT line")
+    out.add_argument("--verbose", action="store_true", help="write the troubleshooting log to the screen (stderr)")
+    out.add_argument("--log", metavar="FILE", help="write the troubleshooting log to this file")
+    out.add_argument("--version", action=_Version, help="show the version, author, license and credits, then stop")
+    return p
+
+
+def _vortex_mods(args, env=None):
+    """({lower plugin name: [(mod name, enabled)]}, note or None) from the profile's newest export set."""
+    if not args.vortex_profile:
+        return {}, None
+    try:
+        if args.vortex_exports:
+            folders = list(args.vortex_exports)
+        else:
+            folders, why = paths.default_vortex_exports(env)
+            if not folders:
+                return {}, f"Vortex mods not looked up: no Vortex export folder was found ({why})."
+        stamp, files = inputs.find_vortex_set(args.vortex_profile, folders)
+        modlist = inputs.read_vortex_modlist(files["modlist"], "--vortex-profile")
+    except inputs.InputError as e:
+        return {}, f"Vortex mods not looked up: {e}"
+    held = {}
+    for m in modlist:
+        pl = m.get("plugins")
+        for n in pl if isinstance(pl, list) else []:
+            if isinstance(n, str):
+                held.setdefault(n.lower(), []).append((str(m.get("name") or m.get("vortexId")), m.get("enabled") is True))
+    log.info(SECTION, f"vortex profile {args.vortex_profile} {stamp}: {len(modlist)} mods, {len(held)} plugins named")
+    return held, None
+
+
+def what_you_need(save, est, data, held):
+    """[{name, status, detail}] for every plugin of the save but the official ones, in the estimated order.
+    status: installed, creation, vortex, vortex-off, not-found or unknown (no --data and no Vortex answer)."""
+    by = {p.name.lower(): p for p in save.plugins}
+    present = inputs.listing(data) if data else None
+    rows = []
+    for n in est.order:
+        low = n.lower()
+        if est.label[low] == "official":
+            continue
+        sp = by[low]
+        mods = held.get(low, [])
+        row = {"name": n, "status": "unknown", "detail": ""}
+        if present is not None and low in present:
+            row["status"] = "installed"
+        elif sp.creation_name or sp.creation_id:
+            row["status"] = "creation"
+            row["detail"] = f"{sp.creation_name or sp.creation_id}: {CREATIONS_HINT}"
+        elif mods:
+            on = [m for m, e in mods if e]
+            row["status"] = "vortex" if on else "vortex-off"
+            row["detail"] = ("in the Vortex mod " + (on or [m for m, _ in mods])[0] +
+                             ("" if on else " (installed, not enabled in this profile)"))
+        elif present is not None:
+            row["status"] = "not-found"
+            row["detail"] = "not in the Data folder; install the mod that holds it"
+        rows.append(row)
+    return rows
+
+
+def plugins_txt_lines(est):
+    return writers.HEADER + ["*" + n for n in est.order if est.label[n.lower()] != "official"]
+
+
+def vortex_json(est):
+    out = []
+    for n in est.order:
+        if est.label[n.lower()] == "official":
+            out.append({"enabled": True, "id": n, "name": n, "locked": True})
+        else:
+            out.append({"enabled": True, "id": n.lower(), "name": n.lower(), "locked": False})
+    return out
+
+
+def report_lines(save, est, need, notes, written):
+    c = est.counts()
+    lines = [f"from-save: {save.path}",
+             f"Player {save.player or '?'}, level {save.level if save.level is not None else '?'}, saved "
+             f"{save.time or '?'}", "",
+             f"{len(est.order)} plugins in the save ({len(save.full)} full, {len(save.medium)} medium, "
+             f"{len(save.light)} light).",
+             f"Order files: {est.files} read, {est.files_used} with plugins from two or more of the save's lists. "
+             + ("Masters read from --data." if est.with_data else "No --data: masters were not used."), "",
+             "How sure each place is:"]
+    lines += [f"  {k:9} {c[k]}" for k in estimate.LABELS if c[k]]
+    g = est.guessed()
+    if g:
+        lines += ["", f"Places that were guessed ({len(g)}; the plugin's place among the other lists isn't fixed):"]
+        lines += ["  " + n for n in g[:MAX_LISTED]]
+        if len(g) > MAX_LISTED:
+            lines.append(f"  ... and {len(g) - MAX_LISTED} more (--json lists every plugin)")
+    lines += ["", "What you need:"]
+    kinds = {"installed": "installed", "creation": "a Creation", "vortex": "in a Vortex mod",
+             "vortex-off": "in a Vortex mod that is not enabled", "not-found": "not found", "unknown": "not checked"}
+    todo = [r for r in need if r["status"] != "installed"]
+    n_ok = len(need) - len(todo)
+    if n_ok:
+        lines.append(f"  {n_ok} plugin(s) installed in Data.")
+    if not need:
+        lines.append("  (no mod plugins in this save)")
+    for r in todo:
+        lines.append(f"  {r['name']}: {kinds[r['status']]}" + (f" ({r['detail']})" if r["detail"] else ""))
+    if any(r["status"] == "unknown" for r in need):
+        lines.append("  Pass --data <the game's Data folder> to check which plugins are installed.")
+    if notes:
+        lines += [""] + ["Note: " + n for n in notes]
+    lines += [""] + [f"Wrote {p}" for p in written]
+    return lines
+
+
+def _write(path, text):
+    with open(path, "w", encoding="utf-8", newline="\r\n") as f:
+        f.write(text)
+
+
+def run(args, env=None):
+    """Returns the exit code; prints the report."""
+    reader, err = savefile.find(args)
+    if reader is None:
+        print(f"RESULT: CANNOT CHECK: {err}")
+        return 2
+    try:
+        save = savefile.read(reader, args.save)
+    except savefile.SaveError as e:
+        print(f"RESULT: CANNOT CHECK: {e}")
+        return 2
+    files, notes = orderfiles.scan(args.orders or [])
+    headers = None
+    if args.data:
+        if not os.path.isdir(args.data):
+            print(f"RESULT: CANNOT CHECK: --data {args.data} is not a folder. Fix: give --data the game's Data "
+                  "folder (the one that holds Starfield.esm).")
+            return 2
+        names = [p.name for p in save.plugins if not inputs.is_official(p.name)]
+        headers = estimate.read_headers(args.data, names)
+    est = estimate.estimate(save, files, headers)
+    held, vnote = _vortex_mods(args, env)
+    if vnote:
+        notes.append(vnote)
+    need = what_you_need(save, est, args.data, held)
+    try:
+        os.makedirs(args.out, exist_ok=True)
+    except (OSError, ValueError) as e:
+        print(f"RESULT: CANNOT CHECK: can't create the output folder {args.out}: "
+              f"{getattr(e, 'strerror', None) or e}. Fix: give --out a folder you can write to.")
+        return 2
+    written, errors = [], []
+    jobs = []
+    if args.format in ("plugins-txt", "both"):
+        jobs.append((PLUGINS_TXT, "\n".join(plugins_txt_lines(est)) + "\n"))
+    if args.format in ("vortex", "both"):
+        jobs.append((VORTEX_FILE, json.dumps(vortex_json(est), indent=2) + "\n"))
+    if args.json:
+        d = est.to_dict()
+        d.update({"save": save.to_dict(), "what_you_need": need, "notes": notes})
+        jobs.append((REPORT_JSON, json.dumps(d, indent=2) + "\n"))
+    for name, text in jobs:
+        path = os.path.join(args.out, name)
+        try:
+            _write(path, text)
+            written.append(path)
+        except OSError as e:
+            errors.append(f"{path}: {e.strerror or e}")
+    lines = report_lines(save, est, need, notes, written)
+    try:
+        _write(os.path.join(args.out, REPORT_TXT), "\n".join(lines) + "\n")
+        written.append(os.path.join(args.out, REPORT_TXT))
+        lines.append(f"Wrote {written[-1]}")
+    except OSError as e:
+        errors.append(f"{REPORT_TXT}: {e.strerror or e}")
+    if not args.quiet:
+        print("\n".join(lines))
+    if errors or not written:
+        print(f"RESULT: CANNOT CHECK: couldn't write {'; '.join(errors) or 'any file'}. Fix: give --out a folder "
+              "you can write to, with room on its drive.")
+        return 2
+    print(f"RESULT: {len(est.order)} plugins ordered, {len(est.guessed())} guessed (out: {args.out})")
+    return 0
+
+
+def main(argv):
+    args = parser().parse_args(argv)
+    err = log.setup(args.verbose, args.log, args)
+    if err:
+        print(f"RESULT: CANNOT CHECK: {err}")
+        return 2
+    try:
+        if not args.quiet:
+            print(BYLINE, file=sys.stderr)
+        log.info("start", f"{BYLINE}; args {vars(args)}")
+        try:
+            return run(args)
+        except Exception as e:  # a bug: say so plainly, keep the traceback in the log
+            log.info(SECTION, "failed:\n" + traceback.format_exc())
+            print(f"RESULT: CANNOT CHECK: an internal error stopped from-save ({type(e).__name__}: {e}). Fix: run "
+                  "again with --log <file> and report the log.")
+            return 2
+    finally:
+        log.close()
