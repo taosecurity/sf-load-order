@@ -9,7 +9,7 @@ import json
 import os
 import subprocess
 
-from . import inputs, log, plugin_header, progfind
+from . import inputs, log, plugin_header, progfind, sfmodcheck
 
 SECTION = "save"
 NAME = "sf-save-reader"
@@ -95,9 +95,16 @@ def read(reader, save_path, timeout=TIMEOUT):
     if not os.path.isfile(save_path):
         raise SaveError(f"no save at {save_path}. Fix: pass the path of a .sfs save file.")
     cmd = [reader, "dump", save_path, "--json"]
+    # a .cmd/.bat reader runs through cmd.exe, which would read & | ^ % and the like in a save's name as commands
+    # (review round 6): refuse those names, and quote every part for the rest (sfmodcheck's wrapper rules)
+    refused = sfmodcheck.wrapper_refusal(cmd)
+    if refused:
+        raise SaveError(f"not run: {refused}. Fix: rename the save, or pass --sf-save-reader <full path of "
+                        "sf-save-reader.exe> instead of a .cmd/.bat wrapper.")
+    line = sfmodcheck.wrapper_command_line(cmd) if os.name == "nt" and sfmodcheck.is_wrapper(reader) else cmd
     log.info(SECTION, "running: " + " ".join(cmd))
     try:
-        p = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, timeout=timeout)
+        p = subprocess.run(line, stdin=subprocess.DEVNULL, capture_output=True, timeout=timeout)
     except subprocess.TimeoutExpired:
         raise SaveError(f"sf-save-reader took longer than {timeout} seconds on {save_path}.")
     except OSError as e:

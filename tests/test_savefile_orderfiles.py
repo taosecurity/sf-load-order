@@ -161,6 +161,19 @@ class SaveFileTests(unittest.TestCase):
         self.assertIn("error: no command", str(c.exception))
         self.assertNotIn("more usage", str(c.exception))
 
+    @unittest.skipUnless(os.name == "nt", "a .cmd reader runs through cmd.exe only on Windows")
+    def test_read_through_cmd_wrapper_refuses_cmd_characters(self):
+        # review round 6: with a .cmd/.bat reader, "&" in a save's name would start a second command in cmd.exe
+        shim = self.fake_reader(json.dumps(DUMP))
+        bad = write(os.path.join(self.tmp, "a&echo x&.sfs"), "x")
+        with self.assertRaises(savefile.SaveError) as c:
+            savefile.read(shim, bad)
+        self.assertIn(".cmd/.bat wrapper", str(c.exception))
+        self.assertIn("--sf-save-reader", str(c.exception))
+        # a folder with spaces and ( ) still works: every part is quoted
+        ok = write(os.path.join(self.tmp, "My Saves (old)", "b.sfs"), "x")
+        self.assertEqual(len(savefile.read(shim, ok).plugins), 5)
+
     def test_read_cannot_start(self):
         with self.assertRaises(savefile.SaveError):
             savefile.read(os.path.join(self.tmp, "no-such-reader.exe"), self.save_file())
