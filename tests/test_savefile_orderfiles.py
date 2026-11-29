@@ -71,6 +71,21 @@ class SaveFileTests(unittest.TestCase):
         self.assertNotIn("#Note.esm", [p.name for p in s.plugins])
         self.assertEqual(len(s.plugins), len(DUMP["save"]["Plugins"]))
 
+    def test_parse_escapes_terminal_controls_from_the_save(self):
+        # review round 3: a shared save's text can't rewrite the terminal or fake a line in the report
+        d = json.loads(json.dumps(DUMP))
+        d["save"]["PlayerName"] = "Pilot\x1b[2J\nRESULT: fake"
+        d["save"]["SaveTimeUtc"] = "2026‮"
+        d["save"]["Plugins"][1]["CreationName"] = "Alpha\x9b31m"
+        d["save"]["Plugins"].append({"Name": "Sneaky‮.esm", "Kind": "full"})
+        s = savefile.parse(json.dumps(d), "a.sfs")
+        self.assertEqual(s.player, "Pilot\\u001b[2J\\u000aRESULT: fake")
+        self.assertEqual(s.time, "2026\\u202e")
+        self.assertEqual(s.plugins[1].creation_name, "Alpha\\u009b31m")
+        self.assertEqual(s.dropped, ["Sneaky‮.esm"])
+        self.assertEqual(repr(s.dropped[0]), "'Sneaky\\u202e.esm'")  # how from-save shows it
+        self.assertEqual(len(s.plugins), len(DUMP["save"]["Plugins"]))
+
     def test_parse_bad_output(self):
         for text in ("not json", "[]", json.dumps({"save": {}}), json.dumps({"save": {"Plugins": [{"Kind": "full"}]}})):
             with self.assertRaises(savefile.SaveError):
@@ -120,6 +135,8 @@ class SaveFileTests(unittest.TestCase):
         shim = self.fake_reader(json.dumps(DUMP), code=1, err="warning: form names light plugin 9\n")
         s = savefile.read(shim, self.save_file())
         self.assertEqual(len(s.plugins), 5)
+        self.assertEqual(s.warnings, ["warning: form names light plugin 9"])  # review round 3: kept to show
+        self.assertEqual(savefile.read(self.fake_reader(json.dumps(DUMP)), self.save_file()).warnings, [])
         with self.assertRaises(savefile.SaveError) as c:
             savefile.read(self.fake_reader("", code=1, err="warning: cut short\n"), self.save_file())
         self.assertIn("cut short", str(c.exception))
@@ -188,6 +205,13 @@ class OrderFileTests(unittest.TestCase):
         files, notes = orderfiles.scan([self.tmp])
         self.assertEqual(files, [])
         self.assertIn("no plugins in it", notes[0])
+
+    def test_deeply_nested_json_is_a_note(self):
+        # review round 3: json.load raises RecursionError, which must not stop the run
+        write(os.path.join(self.tmp, "loadorder.json"), "[" * 100000)
+        files, notes = orderfiles.scan([self.tmp])
+        self.assertEqual(files, [])
+        self.assertTrue(any("not valid JSON" in n for n in notes), notes)
 
     def test_same_file_read_once_across_folders(self):
         write(os.path.join(self.tmp, "plugins.txt"), "*A.esm\n")

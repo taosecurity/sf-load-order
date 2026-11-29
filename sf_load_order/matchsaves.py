@@ -21,7 +21,7 @@ import re
 import sys
 import traceback
 
-from . import BYLINE, inputs, log, orderfiles, savefile
+from . import BYLINE, inputs, log, order, orderfiles, savefile
 
 SECTION = "match-saves"
 
@@ -117,10 +117,14 @@ def _pairs_in_order(ranks):
 
 def compare(save, of):
     """The match of one save against one order file (a dict)."""
-    pos, shown = {}, {}
-    for i, n in enumerate(of.enabled_names):
-        pos.setdefault(n.lower(), i)
-        shown.setdefault(n.lower(), n)
+    names, shown = [], {}
+    for n in of.enabled_names:
+        if n.lower() not in shown:
+            names.append(n.lower())
+            shown[n.lower()] = n
+    # the order the game would load the file in (master plugins first, by extension: no headers here), because the
+    # save's lists are in load order (estimate._tally does the same)
+    pos = order.load_keys(names, {})
     for p in save.plugins:
         shown[p.name.lower()] = p.name
     mine = {p.name.lower() for p in save.plugins if not inputs.is_official(p.name)}
@@ -179,6 +183,9 @@ def text_lines(results, top, notes):
             continue
         lines.append(f"  Player {r['player'] or '?'}, level {r['level'] if r['level'] is not None else '?'}, "
                      f"saved {r['time'] or '?'}; {r['plugins']} plugins besides the game's own")
+        if r.get("warnings"):
+            lines.append(f"  sf-save-reader gave {len(r['warnings'])} warning(s), so the plugin list may be "
+                         f"incomplete: {r['warnings'][0]}")
         if not r["matches"]:
             lines += ["  no order files to compare with", ""]
             continue
@@ -232,7 +239,8 @@ def run(args):
             results.append({"save": path, "error": str(e), "matches": []})
             continue
         results.append({"save": path, "player": save.player, "level": save.level, "time": save.time,
-                        "plugins": sum(1 for p in save.plugins if not inputs.is_official(p.name)), "error": None, "matches": rank(save, files)})
+                        "plugins": sum(1 for p in save.plugins if not inputs.is_official(p.name)), "error": None,
+                        "warnings": save.warnings, "matches": rank(save, files)})
     bad = sum(1 for r in results if r["error"])
     if args.json:
         top = [dict(r, matches=r["matches"][:args.top]) for r in results]

@@ -91,6 +91,31 @@ class MatchSavesTests(unittest.TestCase):
         self.assertEqual(m[2]["set_pct"], 80.0)
         self.assertEqual(m[2]["extra"], ["Zeta.esm"])
 
+    def test_order_is_compared_in_load_order(self):
+        # review round 3: the game loads master plugins first, and the save's lists are in that order, so a file
+        # that lists a .esp above a .esm is still the save's order
+        d = json.loads(json.dumps(DUMP))
+        d["save"]["Plugins"] = [{"Name": "Starfield.esm", "Kind": "full"}, {"Name": "Beta.esm", "Kind": "full"},
+                                {"Name": "Alpha.esp", "Kind": "full"}, {"Name": "Gamma.esp", "Kind": "full"}]
+        self.reader = self.fake_reader(json.dumps(d))
+        self.order("20260101-000000", "Alpha.esp", "Beta.esm", "Gamma.esp")
+        self.order("20260101-010000", "Gamma.esp", "Beta.esm", "Alpha.esp")
+        m = json.loads(self.go("--json")[1])["saves"][0]["matches"]
+        self.assertTrue(m[0]["path"].endswith("plugins-20260101-000000.txt"))
+        self.assertEqual(m[0]["order_pct"], 100.0)
+        self.assertLess(m[1]["order_pct"], 100.0)
+
+    def test_reader_warnings_are_shown(self):
+        # review round 3: sf-save-reader exit 1 reads the save but its warnings may mean the list is incomplete
+        self.reader = self.fake_reader(json.dumps(DUMP), code=1, err="warning: plugin list ended at 0x12\n")
+        self.order("20260101-000000", "Alpha.esm", "Beta.esm", "Gamma.esm", "Delta.esm")
+        code, out = self.go()
+        self.assertEqual(code, 0, out)
+        self.assertIn("1 warning(s)", out)
+        self.assertIn("plugin list ended at 0x12", out)
+        r = json.loads(self.go("--json")[1])["saves"][0]
+        self.assertEqual(r["warnings"], ["warning: plugin list ended at 0x12"])
+
     def test_disabled_plugins_in_an_order_file_dont_count(self):
         # review round 1: a save holds only loaded plugins, so a disabled line is not "in the file"
         write(os.path.join(self.orders, "plugins-20260101-000000.txt"),

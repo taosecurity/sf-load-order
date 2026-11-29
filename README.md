@@ -668,7 +668,9 @@ the folders you name, and never change a save, the game, Vortex or MO2.
 
 They need **sf-save-reader**, which reads the save for them. Download `sf-save-reader.exe` from
 https://github.com/taosecurity/sf-save-reader/releases, unzip it, and either put its folder on PATH or give its full
-path with `--sf-save-reader`. A save version that sf-save-reader can't read gives a message and exit code 2.
+path with `--sf-save-reader`. A save version that sf-save-reader can't read gives a message and exit code 2. When
+sf-save-reader reads a save but gives warnings, both commands say so (the first warning is shown), because the plugin
+list may then be incomplete.
 
 **Order files** are the load orders you saved over time, all in one folder (`--orders`). The tool reads:
 
@@ -706,7 +708,8 @@ For each save, `match-saves` scores every order file with two numbers:
 - **set %**: the share of the plugins (the game's own ones left out) that the save and the file have in common. 100%
   means the same plugins; the lists of missing and extra plugins are shown.
 - **order %**: of the plugin pairs both have, the share that are in the same order, counted inside each of the save's
-  three lists. 100% when fewer than two plugins are shared.
+  three lists. The file is read in the order the game would load it (`.esm` and `.esl` plugins first), as the save
+  is. 100% when fewer than two plugins are shared.
 
 The best match has the highest set %, then the highest order %, then the file nearest before the save's time. A file
 made after the save is still listed, marked "after the save". A folder is searched with its subfolders for `.sfs` files;

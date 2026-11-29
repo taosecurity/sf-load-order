@@ -185,11 +185,15 @@ def _write(path, text):
 def run(args, env=None):
     """Returns the exit code; prints the report."""
     for folder in args.orders or []:
-        if os.path.isdir(folder) and _inside(args.out, folder):
+        if _inside(args.out, folder):
             print(f"RESULT: CANNOT CHECK: --out {args.out} is inside the --orders folder {folder}, so this run's "
                   "files would be read as order files by later runs. Fix: give --out a folder outside every "
                   "--orders folder.")
             return 2
+    if args.data and not os.path.isdir(args.data):
+        print(f"RESULT: CANNOT CHECK: --data {args.data} is not a folder. Fix: give --data the game's Data "
+              "folder (the one that holds Starfield.esm).")
+        return 2
     reader, err = savefile.find(args)
     if reader is None:
         print(f"RESULT: CANNOT CHECK: {err}")
@@ -202,14 +206,14 @@ def run(args, env=None):
     files, notes = orderfiles.scan(args.orders or [])
     if save.dropped:
         notes.append(f"the save lists {len(save.dropped)} name(s) that can't be plugin file names or would change "
-                     "meaning in a plugins.txt (a line break, a / or \\, a first * or #), so they were left out: "
+                     "meaning in a plugins.txt (a line break or other control character, a / or \\, a first * or #), so they were left out: "
                      + ", ".join(repr(n) for n in save.dropped[:5]) + (" and more" if len(save.dropped) > 5 else ""))
+    if save.warnings:
+        notes.append(f"sf-save-reader read the save with {len(save.warnings)} warning(s), so its plugin list may "
+                     f"be incomplete or wrong: {save.warnings[0]}. Check: run sf-save-reader dump on the save and "
+                     "read its warnings before you use this order.")
     headers = None
     if args.data:
-        if not os.path.isdir(args.data):
-            print(f"RESULT: CANNOT CHECK: --data {args.data} is not a folder. Fix: give --data the game's Data "
-                  "folder (the one that holds Starfield.esm).")
-            return 2
         names = [p.name for p in save.plugins if not inputs.is_official(p.name)]
         headers = estimate.read_headers(args.data, names)
     est = estimate.estimate(save, files, headers)

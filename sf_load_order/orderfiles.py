@@ -5,6 +5,7 @@ export (`*-loadorder-backup-*.json`) and a Vortex "classic" load order export (`
 """
 import datetime
 import json
+import lzma
 import os
 import re
 import zipfile
@@ -70,7 +71,7 @@ def _sniff_json(path):
     try:
         with open(path, encoding="utf-8-sig") as f:
             d = json.load(f)
-    except (ValueError, UnicodeDecodeError):
+    except (ValueError, UnicodeDecodeError, RecursionError):
         return None, "not valid JSON"
     if not isinstance(d, list) or not d or not all(isinstance(e, dict) for e in d):
         return None, "not a list of entries"
@@ -136,7 +137,8 @@ def read_zip(path):
         of = OrderFile(path, "log-collector", entries, t)
         of.time_from = src
         return of, None
-    except (zipfile.BadZipFile, NotImplementedError, RuntimeError, EOFError, ValueError, zlib.error) as e:
+    except (zipfile.BadZipFile, NotImplementedError, RuntimeError, EOFError, ValueError, zlib.error,
+            lzma.LZMAError) as e:
         return None, f"not a readable zip ({type(e).__name__})"
     except OSError as e:
         return None, f"can't read it: {getattr(e, 'strerror', None) or e}"

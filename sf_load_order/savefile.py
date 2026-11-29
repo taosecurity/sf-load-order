@@ -9,7 +9,7 @@ import json
 import os
 import subprocess
 
-from . import inputs, log, progfind
+from . import inputs, log, plugin_header, progfind
 
 SECTION = "save"
 NAME = "sf-save-reader"
@@ -41,6 +41,7 @@ class Save:
         self.time = None                  # SaveTimeUtc as sf-save-reader wrote it (ISO text), or None
         self.plugins = []                 # [SavePlugin] in the save's order, all kinds
         self.dropped = []                 # names left out because no plugin file can have them (inputs.bad_name)
+        self.warnings = []                # sf-save-reader's warnings when it exited 1 (done with warnings)
 
     def of_kind(self, kind):
         return [p for p in self.plugins if p.kind == kind]
@@ -59,7 +60,15 @@ class Save:
 
     def to_dict(self):
         return {"path": self.path, "player": self.player, "level": self.level, "time": self.time,
-                "plugins": [p.to_dict() for p in self.plugins]}
+                "plugins": [p.to_dict() for p in self.plugins], "warnings": self.warnings}
+
+
+def _text(v):
+    """A value from the save made safe to print (plugin_header._printable): a string with its control and bidi
+    characters escaped, a number as is, anything else None."""
+    if isinstance(v, str):
+        return plugin_header._printable(v) or None
+    return v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
 
 
 def find(args, path=None):
@@ -103,9 +112,12 @@ def read(reader, save_path, timeout=TIMEOUT):
         for w in lines:
             log.info(SECTION, f"sf-save-reader: {w[:300]}")
         try:
-            return parse(out, save_path)
+            save = parse(out, save_path)
         except SaveError:
             raise SaveError(f"sf-save-reader couldn't read {save_path}: {why[:300]}")
+        save.warnings = [plugin_header._printable(w.strip()[:300]) for w in lines if w.strip()] or [
+            "sf-save-reader exited 1 (done with warnings)"]
+        return save
     return parse(out, save_path)
 
 
@@ -121,18 +133,19 @@ def parse(text, save_path):
         raise SaveError(f"sf-save-reader's output for {save_path} has no plugin list "
                         "(is sf-save-reader newer than this tool expects?).")
     save = Save(save_path)
-    save.player = s.get("PlayerName")
-    save.level = s.get("PlayerLevel")
-    save.time = s.get("SaveTimeUtc")
+    save.player = _text(s.get("PlayerName"))
+    save.level = _text(s.get("PlayerLevel"))
+    save.time = _text(s.get("SaveTimeUtc"))
     for e in plugins:
         name = e.get("Name") if isinstance(e, dict) else None
         if not isinstance(name, str) or not name:
             raise SaveError(f"sf-save-reader's plugin list for {save_path} has an entry with no name.")
-        if inputs.bad_name(name):  # a name that would add or change lines in a plugins.txt written from it
-            save.dropped.append(name)
+        # a name that would add or change lines in a plugins.txt written from it, or rewrite the terminal
+        if inputs.bad_name(name) or plugin_header._printable(name) != name:
+            save.dropped.append(name)  # raw; shown only through repr()
             continue
         kind = e.get("Kind") if e.get("Kind") in ("full", "light", "medium") else "full"
-        save.plugins.append(SavePlugin(name, kind, e.get("CreationName") or None, e.get("CreationId") or None))
+        save.plugins.append(SavePlugin(name, kind, _text(e.get("CreationName")), _text(e.get("CreationId"))))
     log.info(SECTION, f"{save_path}: {len(save.plugins)} plugins ({len(save.full)} full, {len(save.light)} light, "
                       f"{len(save.medium)} medium)"
                       + (f"; left out {len(save.dropped)} name(s) no plugin file can have" if save.dropped else ""))

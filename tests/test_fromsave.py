@@ -179,6 +179,25 @@ class FromSaveTests(unittest.TestCase):
         self.assertFalse(os.path.exists(self.out))
         self.out = os.path.join(self.tmp, "orders-out")  # a name that only starts like the folder is fine
         self.assertEqual(self.go("--orders", orders)[0], 0)
+        # review round 3: also when the --orders folder doesn't exist yet
+        later = os.path.join(self.tmp, "later")
+        self.out = os.path.join(later, "est")
+        code, out = self.go("--orders", later)
+        self.assertEqual(code, 2)
+        self.assertIn("inside the --orders folder", out)
+        self.assertFalse(os.path.exists(later))
+
+    def test_reader_warnings_are_a_note(self):
+        # review round 3: exit 1 is a read save, but the report says the list may be wrong
+        self.reader = self.fake_reader(json.dumps(DUMP), code=1, err="warning: plugin list ended at 0x12\n")
+        code, out = self.go("--json")
+        self.assertEqual(code, 0, out)
+        report = self.read("from-save-report.txt").decode("utf-8")
+        self.assertIn("1 warning(s)", report)
+        self.assertIn("plugin list ended at 0x12", report)
+        d = json.loads(self.read("from-save.json"))
+        self.assertEqual(d["save"]["warnings"], ["warning: plugin list ended at 0x12"])
+        self.assertTrue(any("warning(s)" in n for n in d["notes"]))
 
     def test_unwritable_out_exits_2(self):
         blocker = write(os.path.join(self.tmp, "file"), "x")
