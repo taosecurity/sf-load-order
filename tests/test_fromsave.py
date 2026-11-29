@@ -169,6 +169,17 @@ class FromSaveTests(unittest.TestCase):
         self.save = os.path.join(self.tmp, "missing.sfs")
         self.assertEqual(self.go()[0], 2)
 
+    def test_out_inside_an_orders_folder_is_refused(self):
+        self.order_file("ModA.esm")
+        orders = os.path.join(self.tmp, "orders")
+        self.out = os.path.join(orders, "est")
+        code, out = self.go("--orders", orders)
+        self.assertEqual(code, 2)
+        self.assertIn("inside the --orders folder", out)
+        self.assertFalse(os.path.exists(self.out))
+        self.out = os.path.join(self.tmp, "orders-out")  # a name that only starts like the folder is fine
+        self.assertEqual(self.go("--orders", orders)[0], 0)
+
     def test_unwritable_out_exits_2(self):
         blocker = write(os.path.join(self.tmp, "file"), "x")
         self.out = os.path.join(blocker, "sub")

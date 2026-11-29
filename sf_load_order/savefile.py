@@ -94,10 +94,18 @@ def read(reader, save_path, timeout=TIMEOUT):
     except OSError as e:
         raise SaveError(f"couldn't start sf-save-reader ({reader}): {e.strerror or e}.")
     out = p.stdout.decode("utf-8", errors="replace")
-    if p.returncode != 0:
-        lines = p.stderr.decode("utf-8", errors="replace").strip().splitlines()
-        why = lines[-1] if lines else f"exit code {p.returncode}"
+    lines = p.stderr.decode("utf-8", errors="replace").strip().splitlines()
+    why = lines[-1] if lines else f"exit code {p.returncode}"
+    # sf-save-reader's exit codes: 0 done, 1 done with warnings (the JSON is complete), 2 usage error, 3 error.
+    if p.returncode not in (0, 1):
         raise SaveError(f"sf-save-reader couldn't read {save_path}: {why[:300]}")
+    if p.returncode == 1:
+        for w in lines:
+            log.info(SECTION, f"sf-save-reader: {w[:300]}")
+        try:
+            return parse(out, save_path)
+        except SaveError:
+            raise SaveError(f"sf-save-reader couldn't read {save_path}: {why[:300]}")
     return parse(out, save_path)
 
 

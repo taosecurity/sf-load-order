@@ -115,6 +115,17 @@ class SaveFileTests(unittest.TestCase):
         with self.assertRaises(savefile.SaveError):
             savefile.read(self.fake_reader("{}"), os.path.join(self.tmp, "missing.sfs"))
 
+    def test_read_exit_1_with_json_is_a_save(self):
+        # sf-save-reader exits 1 when it read the save but printed warnings; the JSON is complete.
+        shim = self.fake_reader(json.dumps(DUMP), code=1, err="warning: form names light plugin 9\n")
+        s = savefile.read(shim, self.save_file())
+        self.assertEqual(len(s.plugins), 5)
+        with self.assertRaises(savefile.SaveError) as c:
+            savefile.read(self.fake_reader("", code=1, err="warning: cut short\n"), self.save_file())
+        self.assertIn("cut short", str(c.exception))
+        with self.assertRaises(savefile.SaveError):
+            savefile.read(self.fake_reader(json.dumps(DUMP), code=2, err="usage\n"), self.save_file())
+
     def test_read_cannot_start(self):
         with self.assertRaises(savefile.SaveError):
             savefile.read(os.path.join(self.tmp, "no-such-reader.exe"), self.save_file())
@@ -198,7 +209,7 @@ class LogCollectorZipTests(unittest.TestCase):
 
     def test_reads_plugins_txt_member(self):
         self.make("StarfieldLogs-20260102-030405.zip",
-                  {"appdata\Plugins.txt": "# c\r\n*A.esm\r\nB.esp\r\n", "logs/other.log": "x"})
+                  {r"appdata\Plugins.txt": "# c\r\n*A.esm\r\nB.esp\r\n", "logs/other.log": "x"})
         files, notes = orderfiles.scan([self.tmp])
         self.assertEqual(notes, [])
         self.assertEqual(len(files), 1)

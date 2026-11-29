@@ -745,6 +745,9 @@ when it is given. It writes, to `--out` (default `sf-load-order-from-save`, apar
   or `both`,
 - `from-save-report.txt`, and `from-save.json` with `--json`.
 
+`--out` can't be inside an `--orders` folder (from-save stops with exit 2 and says so): later runs would read this
+run's estimate back as one of your saved orders.
+
 The report says how sure each place is (`official`, `exact` and `masters` are fixed by the save and the game's rules,
 `votes` by your order files, `sort` was chosen to break a tie, `guessed` has no order file to go by) and ends with **What you need**: each plugin marked as installed (found in `--data`), a Creation (with its
 name: get it from the Creations menu in the game), or not found. With `--vortex-profile <name>` (and
@@ -990,6 +993,8 @@ These are known and left as they are in 0.4.0, because they need an unusual setu
 - A save holds only the plugins that were enabled. Disabled plugins, and the mods (and their files) that hold the plugins, aren't in it, so "What you need" can name a plugin but not always the mod.
 - Vortex's Load Order page imports an order only for plugins it has installed; the others are left out until you install them.
 - A save version that sf-save-reader can't read is reported with its reason (exit 2, or a note in `match-saves`).
+- sf-save-reader reads the whole save (for save version 153, every change record too), though only its plugin list is used, so `match-saves` on a folder of many late-game saves takes a while. A save whose body sf-save-reader stops on with an error is listed as unreadable even when its plugin list is fine.
+- Vortex's Modlist Backup extension writes a load order file and a plugins file with the same time; both are read, so that state counts twice in the votes and can take two places in the `match-saves` list.
 - A file with JSON nested very deep (thousands of levels) gives a RecursionError line instead of a message that names the file. Nothing is lost.
 - A sort that crashes after it wrote its order files says "No order was sorted", but the files stay in `--out`.
 - With another Vortex profile deployed, LOOT conditions on files that aren't plugins (three LOOT entries name SFSE DLLs) are judged against the files in Data, which belong to the deployed profile.

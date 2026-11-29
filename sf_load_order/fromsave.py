@@ -167,6 +167,16 @@ def report_lines(save, est, need, notes, written):
     return lines
 
 
+def _inside(path, folder):
+    """True when path is folder itself or somewhere under it (after links and case)."""
+    p = os.path.normcase(os.path.realpath(path))
+    f = os.path.normcase(os.path.realpath(folder))
+    try:
+        return os.path.commonpath([p, f]) == f
+    except ValueError:  # different drives
+        return False
+
+
 def _write(path, text):
     with open(path, "w", encoding="utf-8", newline="\r\n") as f:
         f.write(text)
@@ -174,6 +184,12 @@ def _write(path, text):
 
 def run(args, env=None):
     """Returns the exit code; prints the report."""
+    for folder in args.orders or []:
+        if os.path.isdir(folder) and _inside(args.out, folder):
+            print(f"RESULT: CANNOT CHECK: --out {args.out} is inside the --orders folder {folder}, so this run's "
+                  "files would be read as order files by later runs. Fix: give --out a folder outside every "
+                  "--orders folder.")
+            return 2
     reader, err = savefile.find(args)
     if reader is None:
         print(f"RESULT: CANNOT CHECK: {err}")
