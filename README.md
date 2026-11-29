@@ -668,9 +668,10 @@ the folders you name, and never change a save, the game, Vortex or MO2.
 
 They need **sf-save-reader**, which reads the save for them. Download `sf-save-reader.exe` from
 https://github.com/taosecurity/sf-save-reader/releases, unzip it, and either put its folder on PATH or give its full
-path with `--sf-save-reader`. A save version that sf-save-reader can't read gives a message and exit code 2. When
-sf-save-reader reads a save but gives warnings, both commands say so (the first warning is shown), because the plugin
-list may then be incomplete.
+path with `--sf-save-reader`. A save that sf-save-reader can't read gives its reason: `from-save` stops with exit
+code 2, and `match-saves` lists the save with the reason and goes on. When sf-save-reader reads a save but warns about
+its header or plugin list, both commands say so (the first warning is shown), because the plugin list may then be
+incomplete. Its warnings about the save's change records go only to the log (`--verbose` or `--log`).
 
 **Order files** are the load orders you saved over time, all in one folder (`--orders`). The tool reads:
 
@@ -996,7 +997,8 @@ These are known and left as they are in 0.4.0, because they need an unusual setu
 - A save holds only the plugins that were enabled. Disabled plugins, and the mods (and their files) that hold the plugins, aren't in it, so "What you need" can name a plugin but not always the mod.
 - Vortex's Load Order page imports an order only for plugins it has installed; the others are left out until you install them.
 - A save version that sf-save-reader can't read is reported with its reason (exit 2, or a note in `match-saves`).
-- sf-save-reader reads the whole save (for save version 153, every change record too), though only its plugin list is used, so `match-saves` on a folder of many late-game saves takes a while. A save whose body sf-save-reader stops on with an error is listed as unreadable even when its plugin list is fine.
+- sf-save-reader reads the whole save (for save version 153, every change record too), though only its plugin list is used, so `match-saves` on a folder of many late-game saves takes a while, and each read of a big late-game save needs about 2 GB of memory for a moment (a 46 MB save with about 700,000 change records took 24 seconds). A save whose body sf-save-reader stops on with an error is listed as unreadable even when its plugin list is fine.
+- `match-saves` puts an order file in load order by file name only (`.esm` and `.esl` before `.esp`), because it doesn't read plugin headers. An `.esp` with the master flag loads among the masters in the game and in the save, so a file that has one can show an order % below 100% even when it is the order the save was made with.
 - Vortex's Modlist Backup extension writes a load order file and a plugins file with the same time; both are read, so that state counts twice in the votes and can take two places in the `match-saves` list.
 - A file with JSON nested very deep (thousands of levels) gives a RecursionError line instead of a message that names the file. Nothing is lost.
 - A sort that crashes after it wrote its order files says "No order was sorted", but the files stay in `--out`.

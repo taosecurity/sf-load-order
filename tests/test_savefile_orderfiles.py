@@ -131,17 +131,35 @@ class SaveFileTests(unittest.TestCase):
             savefile.read(self.fake_reader("{}"), os.path.join(self.tmp, "missing.sfs"))
 
     def test_read_exit_1_with_json_is_a_save(self):
-        # sf-save-reader exits 1 when it read the save but printed warnings; the JSON is complete.
-        shim = self.fake_reader(json.dumps(DUMP), code=1, err="warning: form names light plugin 9\n")
-        s = savefile.read(shim, self.save_file())
+        # sf-save-reader exits 1 when it read the save with warnings; with --json they are in the JSON, not on
+        # stderr (review round 4): save.Warnings (header, plugin list) and body.warnings (change records).
+        d = json.loads(json.dumps(DUMP))
+        d["save"]["Warnings"] = ["plugin list ended at 0x12, expected 0x20 from PluginInfoSize"]
+        d["body"] = {"warnings": ["change records end at 0x99, slot [5] is 0x9A"], "records": []}
+        s = savefile.read(self.fake_reader(json.dumps(d), code=1), self.save_file())
         self.assertEqual(len(s.plugins), 5)
-        self.assertEqual(s.warnings, ["warning: form names light plugin 9"])  # review round 3: kept to show
+        self.assertEqual(s.warnings, ["plugin list ended at 0x12, expected 0x20 from PluginInfoSize"])
+        # change-record warnings alone don't make the plugin list doubtful
+        d["save"]["Warnings"] = []
+        self.assertEqual(savefile.read(self.fake_reader(json.dumps(d), code=1), self.save_file()).warnings, [])
         self.assertEqual(savefile.read(self.fake_reader(json.dumps(DUMP)), self.save_file()).warnings, [])
         with self.assertRaises(savefile.SaveError) as c:
             savefile.read(self.fake_reader("", code=1, err="warning: cut short\n"), self.save_file())
         self.assertIn("cut short", str(c.exception))
         with self.assertRaises(savefile.SaveError):
             savefile.read(self.fake_reader(json.dumps(DUMP), code=2, err="usage\n"), self.save_file())
+
+    def test_read_error_shows_the_reason_and_the_fix(self):
+        # review round 4: sf-save-reader prints "error: <save>: <reason>" and then "fix: ..."; the reason is kept
+        err = "error: a.sfs: unexpected end of data\nfix: run again with --verbose to see what was read\n"
+        with self.assertRaises(savefile.SaveError) as c:
+            savefile.read(self.fake_reader("", code=3, err=err), self.save_file())
+        self.assertIn("error: a.sfs: unexpected end of data fix: run again", str(c.exception))
+        usage = "error: no command\n\nusage: sf-save-reader dump <save>\n  more usage\n"
+        with self.assertRaises(savefile.SaveError) as c:
+            savefile.read(self.fake_reader("", code=2, err=usage), self.save_file())
+        self.assertIn("error: no command", str(c.exception))
+        self.assertNotIn("more usage", str(c.exception))
 
     def test_read_cannot_start(self):
         with self.assertRaises(savefile.SaveError):

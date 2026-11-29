@@ -107,14 +107,16 @@ class MatchSavesTests(unittest.TestCase):
 
     def test_reader_warnings_are_shown(self):
         # review round 3: sf-save-reader exit 1 reads the save but its warnings may mean the list is incomplete
-        self.reader = self.fake_reader(json.dumps(DUMP), code=1, err="warning: plugin list ended at 0x12\n")
+        d = json.loads(json.dumps(DUMP))
+        d["save"]["Warnings"] = ["plugin list ended at 0x12"]  # round 4: where sf-save-reader --json puts them
+        self.reader = self.fake_reader(json.dumps(d), code=1)
         self.order("20260101-000000", "Alpha.esm", "Beta.esm", "Gamma.esm", "Delta.esm")
         code, out = self.go()
         self.assertEqual(code, 0, out)
         self.assertIn("1 warning(s)", out)
         self.assertIn("plugin list ended at 0x12", out)
         r = json.loads(self.go("--json")[1])["saves"][0]
-        self.assertEqual(r["warnings"], ["warning: plugin list ended at 0x12"])
+        self.assertEqual(r["warnings"], ["plugin list ended at 0x12"])
 
     def test_disabled_plugins_in_an_order_file_dont_count(self):
         # review round 1: a save holds only loaded plugins, so a disabled line is not "in the file"

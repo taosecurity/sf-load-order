@@ -41,7 +41,7 @@ class Save:
         self.time = None                  # SaveTimeUtc as sf-save-reader wrote it (ISO text), or None
         self.plugins = []                 # [SavePlugin] in the save's order, all kinds
         self.dropped = []                 # names left out because no plugin file can have them (inputs.bad_name)
-        self.warnings = []                # sf-save-reader's warnings when it exited 1 (done with warnings)
+        self.warnings = []                # sf-save-reader's warnings about the header and plugin list (save.Warnings)
 
     def of_kind(self, kind):
         return [p for p in self.plugins if p.kind == kind]
@@ -103,22 +103,21 @@ def read(reader, save_path, timeout=TIMEOUT):
     except OSError as e:
         raise SaveError(f"couldn't start sf-save-reader ({reader}): {e.strerror or e}.")
     out = p.stdout.decode("utf-8", errors="replace")
-    lines = p.stderr.decode("utf-8", errors="replace").strip().splitlines()
-    why = lines[-1] if lines else f"exit code {p.returncode}"
-    # sf-save-reader's exit codes: 0 done, 1 done with warnings (the JSON is complete), 2 usage error, 3 error.
-    if p.returncode not in (0, 1):
-        raise SaveError(f"sf-save-reader couldn't read {save_path}: {why[:300]}")
-    if p.returncode == 1:
-        for w in lines:
-            log.info(SECTION, f"sf-save-reader: {w[:300]}")
+    lines = [w.strip() for w in p.stderr.decode("utf-8", errors="replace").splitlines() if w.strip()]
+    for w in lines:
+        log.info(SECTION, f"sf-save-reader: {plugin_header._printable(w[:300])}")
+    # sf-save-reader's exit codes: 0 done, 1 done with warnings (the JSON is complete and holds the warnings),
+    # 2 usage error, 3 error. On an error it prints "error: <save>: <reason>", then "fix: <what to do>".
+    if p.returncode == 0 or p.returncode == 1:
         try:
-            save = parse(out, save_path)
+            return parse(out, save_path)
         except SaveError:
-            raise SaveError(f"sf-save-reader couldn't read {save_path}: {why[:300]}")
-        save.warnings = [plugin_header._printable(w.strip()[:300]) for w in lines if w.strip()] or [
-            "sf-save-reader exited 1 (done with warnings)"]
-        return save
-    return parse(out, save_path)
+            if p.returncode == 0 or not lines:
+                raise
+    why = next((w for w in lines if w.startswith("error:")), None)
+    fix = next((w for w in lines if w.startswith("fix:")), None)
+    why = " ".join(w for w in (why, fix) if w) if why else (lines[-1] if lines else f"exit code {p.returncode}")
+    raise SaveError(f"sf-save-reader couldn't read {save_path}: {plugin_header._printable(why[:300])}")
 
 
 def parse(text, save_path):
@@ -136,6 +135,15 @@ def parse(text, save_path):
     save.player = _text(s.get("PlayerName"))
     save.level = _text(s.get("PlayerLevel"))
     save.time = _text(s.get("SaveTimeUtc"))
+    # Only the header's warnings (save.Warnings: the container, the header, the plugin list) bear on the plugin
+    # list; the change-record ones (body.warnings) go to the log.
+    hw = s.get("Warnings")
+    save.warnings = [_text(w[:300]) or "?" for w in (hw if isinstance(hw, list) else []) if isinstance(w, str)]
+    body = d.get("body")
+    bw = body.get("warnings") if isinstance(body, dict) else None
+    for w in (bw if isinstance(bw, list) else [])[:20]:
+        if isinstance(w, str):
+            log.info(SECTION, f"sf-save-reader (change records): {_text(w[:300])}")
     for e in plugins:
         name = e.get("Name") if isinstance(e, dict) else None
         if not isinstance(name, str) or not name:

@@ -262,8 +262,9 @@ All in `--out` (default `sf-load-order-report` in the current folder):
 - A `from-save` run writes `plugins.txt`, `vortex-loadorder-from-save.json` (by `--format`), `from-save-report.txt` and,
   with `--json`, `from-save.json` to `--out` (default `sf-load-order-from-save`), and prints one `RESULT:` line. `match-saves` prints its answer (text, JSON
   or CSV) and writes no file. `keep` writes `plugins-YYYYMMDD-HHMMSS.txt` (and `vortex-loadorder-YYYYMMDD-HHMMSS.json`)
-  into `--orders`. All three exit 0 when done and 2 when they couldn't run (no sf-save-reader, an unreadable save, a
-  folder that can't be written).
+  into `--orders`. All three exit 0 when done and 2 when they couldn't run (no sf-save-reader, a folder that can't be
+  written, and for `from-save` an unreadable save). `match-saves` lists a save it can't read with its reason and
+  still exits 0.
 - `work\`: sf-mod-check's input Plugins.txt and its `conflict\conflicts.json`, when it was run.
 
 Outside `--out`: the snapshot and cache in `--state` (default `%LOCALAPPDATA%\sf-load-order`, on Linux

@@ -13,7 +13,7 @@ import os
 import sys
 import traceback
 
-from . import BYLINE, estimate, inputs, log, orderfiles, paths, savefile, writers
+from . import BYLINE, estimate, inputs, log, orderfiles, paths, plugin_header, savefile, writers
 
 SECTION = "from-save"
 FORMATS = ("plugins-txt", "vortex", "both")
@@ -82,7 +82,8 @@ def _vortex_mods(args, env=None):
         pl = m.get("plugins")
         for n in pl if isinstance(pl, list) else []:
             if isinstance(n, str):
-                held.setdefault(n.lower(), []).append((str(m.get("name") or m.get("vortexId")), m.get("enabled") is True))
+                mod = plugin_header._printable(str(m.get("name") or m.get("vortexId")))  # printed as is: escape it
+                held.setdefault(n.lower(), []).append((mod, m.get("enabled") is True))
     log.info(SECTION, f"vortex profile {args.vortex_profile} {stamp}: {len(modlist)} mods, {len(held)} plugins named")
     return held, None
 

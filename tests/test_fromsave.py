@@ -134,7 +134,8 @@ class FromSaveTests(unittest.TestCase):
         ex = os.path.join(self.tmp, "ex")
         write(os.path.join(ex, "vortex-starfield-P1-modlist-20260101-000000.json"),
               json.dumps([{"name": "Beta Mod", "vortexId": "beta-1", "enabled": False, "plugins": ["beta.esm"]},
-                          {"name": "Delta Mod", "vortexId": "delta-1", "enabled": True, "plugins": ["Delta.esm"]}]))
+                          {"name": "Delta\x1b[2J Mod", "vortexId": "delta-1", "enabled": True,
+                           "plugins": ["Delta.esm"]}]))
         write(os.path.join(ex, "vortex-starfield-P1-loadorder-20260101-000000.json"), "[]")
         data = os.path.join(self.tmp, "Data")
         write(os.path.join(data, "Alpha.esm"), "")
@@ -143,6 +144,7 @@ class FromSaveTests(unittest.TestCase):
         self.assertEqual(need["Beta.esm"]["status"], "vortex-off")
         self.assertIn("Beta Mod", need["Beta.esm"]["detail"])
         self.assertEqual(need["Delta.esm"]["status"], "vortex")
+        self.assertIn("Delta\\u001b[2J Mod", need["Delta.esm"]["detail"])  # round 4: mod names are escaped
 
     def test_vortex_profile_without_export_is_a_note(self):
         code, _ = self.go("--vortex-profile", "Nope", "--vortex-exports", self.tmp)
@@ -188,15 +190,18 @@ class FromSaveTests(unittest.TestCase):
         self.assertFalse(os.path.exists(later))
 
     def test_reader_warnings_are_a_note(self):
-        # review round 3: exit 1 is a read save, but the report says the list may be wrong
-        self.reader = self.fake_reader(json.dumps(DUMP), code=1, err="warning: plugin list ended at 0x12\n")
+        # review round 3: exit 1 is a read save, but the report says the list may be wrong; round 4: the
+        # warnings are in the JSON's save.Warnings, as sf-save-reader writes them
+        d = json.loads(json.dumps(DUMP))
+        d["save"]["Warnings"] = ["plugin list ended at 0x12"]
+        self.reader = self.fake_reader(json.dumps(d), code=1)
         code, out = self.go("--json")
         self.assertEqual(code, 0, out)
         report = self.read("from-save-report.txt").decode("utf-8")
         self.assertIn("1 warning(s)", report)
         self.assertIn("plugin list ended at 0x12", report)
         d = json.loads(self.read("from-save.json"))
-        self.assertEqual(d["save"]["warnings"], ["warning: plugin list ended at 0x12"])
+        self.assertEqual(d["save"]["warnings"], ["plugin list ended at 0x12"])
         self.assertTrue(any("warning(s)" in n for n in d["notes"]))
 
     def test_unwritable_out_exits_2(self):
