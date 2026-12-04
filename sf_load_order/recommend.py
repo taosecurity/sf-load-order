@@ -84,6 +84,9 @@ PLAIN = [
 ]
 MAX_PASSES, MAX_RESTARTS = 50, 20
 NEAR_MIN, NEAR_SHARE = 10, 0.03  # near-tie rule: a saving under max(10, 3%) keeps the order
+# a pair kept because its saving rests on an estimate the settle rule couldn't check (the note says why)
+HELD_BACK_WHY = ("its saving rests on an estimated cost, which sf-mod-check couldn't check on the moved order "
+                 "(see the note on estimated costs)")
 
 
 def plain_field(f):
@@ -438,8 +441,13 @@ def plan(current, movable, fixed, edges, applied, rec, skip=None, blocked_why=BL
                         ed.append(e)
                         cur_order, best, changed = o, s, True
                         tried.pop(k, None)
-                    else:
+                    elif judge is score:
                         tried.setdefault(k, f"the whole order would lose as much or more (score {s} vs {best})")
+                    else:  # exact_only: give the data's own scores, and say when only the estimate held it back
+                        s_own = score(_full(current, o, fixed))[0]
+                        best_own = score(_full(current, cur_order, fixed))[0]
+                        tried.setdefault(k, HELD_BACK_WHY if s_own < best_own else
+                                         f"the whole order would lose as much or more (score {s_own} vs {best_own})")
                 if not changed:
                     break
             return cur_order, best

@@ -907,7 +907,7 @@ These are the options `.\sf-load-order.cmd --help` lists, and the ones marked `s
 | `--data FOLDER` | The game's Data folder (default: Steam's, then Game Pass's XboxGames folder on each drive). |
 | `--depth {light,medium,heavy}` | How much to check (see [Depth](#depth)). |
 | `--sf-mod-check EXE` | The sf-mod-check program (default: `sf-mod-check` on PATH, then `sfmodcheck`, its old name; the current folder is never searched, 0.3.3). |
-| `--conflicts FILE` | Reuse a conflicts.json from an earlier `sf-mod-check conflict` run (nothing is run). |
+| `--conflicts FILE` | Reuse a conflicts.json from an earlier `sf-mod-check conflict` run, so sf-mod-check isn't run for your current order. When the recommended moves rest on estimated costs and sf-mod-check is found, it still runs once on the recommended order to check them (see "Estimates and the check run" under [Suggested order](#suggested-order)). |
 | `--max-memory GB` | Passed to `sf-mod-check conflict`. |
 | `--loot-masterlist FILE` | LOOT's Starfield masterlist.yaml (default: `%LOCALAPPDATA%\LOOT\games\Starfield\masterlist.yaml`). |
 | `--loot-userlist FILE` | LOOT's userlist.yaml (default: next to the masterlist). |

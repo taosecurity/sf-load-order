@@ -109,6 +109,20 @@ class RealDataRegression(RealNear):
         self.assertIn("4 possible move(s) rest on estimated costs", note.text)
         self.assertIn("no Data folder", note.text)
 
+    def test_no_check_kept_pairs_say_the_estimate_held_them_back(self):
+        # 0.4.1 code-review round 2: with no check possible, a pair whose estimated saving was held back said "the
+        # whole order would lose as much or more", with the climb's guarded scores instead of the data's own
+        pl, _ = plan_040(self.lo, self.rec)
+        held = {(self.rec["pairs"][k]["loser"], self.rec["pairs"][k]["winner"]) for k in pl["climb_estimated"]}
+        ctx, st, r = self.run_rec(self.lo, self.rec)
+        why = {(x["loser"], x["winner"]): x["why"] for x in r["rejected"]}
+        for pair in held:
+            self.assertEqual(why[pair], recommend.HELD_BACK_WHY)
+        own = self.expect["score_current"]
+        for w in why.values():
+            if w.startswith("the whole order would lose"):
+                self.assertIn(f"vs {own})", w)  # the data's own score of the order the climb stood on
+
     def test_check_that_misses_the_threshold_keeps_the_order(self):
         # sf-mod-check on the moved order: the plugins moved below now lose the same changes the other way round
         moved_cj = copy.deepcopy(self.cj)
