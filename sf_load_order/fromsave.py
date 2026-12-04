@@ -2,7 +2,7 @@
 
 The save's three plugin lists are mixed into one estimated order (estimate.py, helped by the order files in --orders
 and, with --data, the plugins' masters). It writes the files, prints a short report (how sure each place is, the
-places that were guessed) and a "What you need" list: each plugin installed (found in --data), a Creation, in a
+unsure places, marked sort or guessed) and a "What you need" list: each plugin installed (found in --data), a Creation, in a
 Vortex mod (--vortex-profile) or not found.
 
 Exit codes: 0 done; 2 couldn't run (bad options, no sf-save-reader, unreadable save, nothing could be written).
@@ -145,7 +145,8 @@ def report_lines(save, est, need, notes, written):
     lines += [f"  {k:9} {c[k]}" for k in estimate.LABELS if c[k]]
     g = est.guessed()
     if g:
-        lines += ["", f"Places that were guessed ({len(g)}; the plugin's place among the other lists isn't fixed):"]
+        lines += ["", f"Unsure places ({len(g)}, marked sort or guessed; the plugin's place among the other lists "
+                      "isn't fixed):"]
         lines += ["  " + n for n in g[:MAX_LISTED]]
         if len(g) > MAX_LISTED:
             lines.append(f"  ... and {len(g) - MAX_LISTED} more (--json lists every plugin)")
@@ -168,14 +169,7 @@ def report_lines(save, est, need, notes, written):
     return lines
 
 
-def _inside(path, folder):
-    """True when path is folder itself or somewhere under it (after links and case)."""
-    p = os.path.normcase(os.path.realpath(path))
-    f = os.path.normcase(os.path.realpath(folder))
-    try:
-        return os.path.commonpath([p, f]) == f
-    except ValueError:  # different drives
-        return False
+_inside = log.inside
 
 
 def _write(path, text):
@@ -254,16 +248,25 @@ def run(args, env=None):
         errors.append(f"{REPORT_TXT}: {e.strerror or e}")
     if not args.quiet:
         print("\n".join(lines))
+    else:  # a mistyped --orders folder changes the whole estimate: say so on screen with --quiet too
+        for folder in args.orders or []:
+            if not os.path.isdir(folder):
+                print("Note: " + orderfiles.missing_folder_note(folder))
     if errors or not written:
         print(f"RESULT: CANNOT CHECK: couldn't write {'; '.join(errors) or 'any file'}. Fix: give --out a folder "
               "you can write to, with room on its drive.")
         return 2
-    print(f"RESULT: {len(est.order)} plugins ordered, {len(est.guessed())} guessed (out: {args.out})")
+    print(f"RESULT: {len(est.order)} plugins ordered, {len(est.guessed())} unsure (out: {args.out})")
     return 0
 
 
 def main(argv):
     args = parser().parse_args(argv)
+    if args.log and _inside(args.log, args.out) and not any(_inside(args.out, f) for f in args.orders or []):
+        try:  # first, so a --log file inside a new --out folder can be opened; run() reports a failure
+            os.makedirs(args.out, exist_ok=True)
+        except (OSError, ValueError):
+            pass
     err = log.setup(args.verbose, args.log, args)
     if err:
         print(f"RESULT: CANNOT CHECK: {err}")

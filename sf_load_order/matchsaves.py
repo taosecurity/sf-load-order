@@ -22,8 +22,10 @@ import sys
 import traceback
 
 from . import BYLINE, inputs, log, order, orderfiles, savefile
+from .plugin_header import _printable
 
 SECTION = "match-saves"
+NAMES_SHOWN = 5  # missing and extra plugins named per match in the text output; --json names every one
 
 
 def parser():
@@ -59,12 +61,12 @@ def find_saves(items):
                 dirs.sort()
                 found += [os.path.join(root, n) for n in sorted(names) if n.lower().endswith(".sfs")]
             if not found:
-                notes.append(f"{item}: no .sfs files found")
+                notes.append(f"{_printable(item)}: no .sfs files found")
             paths = found
         elif os.path.isfile(item):
             paths = [item]
         else:
-            notes.append(f"{item}: not a file or folder, skipped")
+            notes.append(f"{_printable(item)}: not a file or folder, skipped")
             continue
         for p in paths:
             a = os.path.abspath(p)
@@ -177,7 +179,7 @@ def text_lines(results, top, notes):
     lines = []
     for r in results:
         s = r["save"]
-        lines.append(f"Save {s}")
+        lines.append(f"Save {_printable(s)}")
         if r.get("error"):
             lines += [f"  can't read it: {r['error']}", ""]
             continue
@@ -192,10 +194,14 @@ def text_lines(results, top, notes):
         for i, m in enumerate(r["matches"][:top]):
             tag = "best match" if i == 0 else f"#{i + 1}"
             after = ", after the save" if m["after_save"] else ""
-            lines.append(f"  {tag}: {m['path']}")
+            lines.append(f"  {tag}: {_printable(m['path'])}")
             lines.append(f"      set {m['set_pct']}%, order {m['order_pct']}% ({m['kind']}, {m['time']}{after}); "
                          f"{m['shared']} shared, {len(m['missing'])} in the save only, {len(m['extra'])} in the "
                          "file only")
+            for label, names in (("in the save only", m["missing"]), ("in the file only", m["extra"])):
+                if names:
+                    more = f", and {len(names) - NAMES_SHOWN} more" if len(names) > NAMES_SHOWN else ""
+                    lines.append(f"      {label}: " + ", ".join(_printable(n) for n in names[:NAMES_SHOWN]) + more)
         lines.append("")
     lines += ["Note: " + n for n in notes]
     return lines
@@ -208,9 +214,9 @@ def csv_text(results):
                 "in_save_only", "in_file_only", "error"])
     for r in results:
         if r.get("error") or not r["matches"]:
-            w.writerow([r["save"], "", "", "", "", "", "", "", "", "", "", r.get("error") or "no order files"])
+            w.writerow([_printable(r["save"]), "", "", "", "", "", "", "", "", "", "", r.get("error") or "no order files"])
         for i, m in enumerate(r["matches"], 1):
-            w.writerow([r["save"], i, m["path"], m["kind"], m["time"], m["after_save"], m["set_pct"],
+            w.writerow([_printable(r["save"]), i, _printable(m["path"]), m["kind"], m["time"], m["after_save"], m["set_pct"],
                         m["order_pct"], m["shared"], len(m["missing"]), len(m["extra"]), ""])
     return buf.getvalue()
 

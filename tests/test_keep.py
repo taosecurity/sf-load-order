@@ -72,6 +72,20 @@ class KeepTests(unittest.TestCase):
         self.assertTrue(any(x.startswith("vortex-loadorder-") and x.endswith(".json") for x in n))
         self.assertIn("2 file(s) copied", out)
 
+    def test_log_refuses_a_kept_copy_anywhere(self):
+        # 0.4.1 (R1-REVIEW 7.3): a kept copy's name is refused even outside --orders (it may sit in another orders
+        # folder), and so is any file inside --orders
+        self.assertEqual(self.run_keep("--plugins-txt", self.src)[0], 0)
+        kept = os.path.join(self.out, self.names()[0])
+        moved = write(os.path.join(self.tmp, "other", os.path.basename(kept)), "*A.esm\r\n")
+        for target in (kept, moved, os.path.join(self.out, "keep.log")):
+            code, out = self.run_keep("--plugins-txt", self.src, "--log", target)
+            self.assertEqual(code, 2, target)
+            self.assertIn("RESULT: CANNOT CHECK: can't use", out)
+        with open(moved, "rb") as f:
+            self.assertEqual(f.read(), b"*A.esm\r\n")
+        self.assertEqual(len(self.names()), 1)
+
     def test_orders_path_is_a_file(self):
         code, out = self.run_keep("--plugins-txt", self.src, orders=self.src)
         self.assertEqual(code, 2)

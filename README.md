@@ -709,7 +709,7 @@ For each save, `match-saves` scores every order file with two numbers:
 
 - **set %**: the share of the plugins (the game's own ones and every `BlueprintShips-` file left out: the game places
   them itself) that the save and the file have in common. 100% means the same plugins. The text shows how many are in
-  the save only and in the file only; `--json` names them.
+  the save only and in the file only and names the first 5 of each; `--json` names them all.
 - **order %**: of the plugin pairs both have, the share that are in the same order, counted inside each of the save's
   three lists. The file is read in the order the game would load it (`.esm` and `.esl` plugins first), as the save
   is. 100% when fewer than two plugins are shared.
@@ -755,7 +755,8 @@ when it is given. It writes, to `--out` (default `sf-load-order-from-save`, apar
 run's estimate back as one of your saved orders.
 
 The report says how sure each place is (`official`, `exact` and `masters` are fixed by the save and the game's rules,
-`votes` by your order files, `sort` was chosen to break a tie, `guessed` has no order file to go by) and ends with **What you need**: each plugin marked as installed (found in `--data`), a Creation (with its
+`votes` by your order files, `sort` was chosen to break a tie, `guessed` has no order file to go by; the report lists the `sort` and `guessed` places together as **Unsure places**,
+and the RESULT line counts them as unsure) and ends with **What you need**: each plugin marked as installed (found in `--data`), a Creation (with its
 name: get it from the Creations menu in the game), or not found. With `--vortex-profile <name>` (and
 `--vortex-exports` when the exports aren't in the default folder), it also names the installed Vortex mod that holds
 each plugin not found in Data, and says when that mod isn't enabled in the profile.
@@ -784,7 +785,7 @@ What you need:
 Wrote out\plugins.txt
 Wrote out\vortex-loadorder-from-save.json
 Wrote out\from-save-report.txt
-RESULT: 5 plugins ordered, 0 guessed (out: out)
+RESULT: 5 plugins ordered, 0 unsure (out: out)
 ```
 
 ### A walk-through for a player with only these tools

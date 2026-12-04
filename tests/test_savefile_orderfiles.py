@@ -283,6 +283,33 @@ class OrderFileTests(unittest.TestCase):
         self.assertEqual(files, [])
         self.assertTrue(any("not valid JSON" in n for n in notes), notes)
 
+    def test_skipped_files_are_one_note_per_reason(self):
+        # 0.4.1 (R1-REVIEW 7.5): a Vortex export folder skips one modlist per export set (144 notes on a real folder)
+        ml = json.dumps([{"name": "Mod", "game": "starfield", "modId": 1, "vortexId": "Mod 1", "enabled": True}])
+        for i in range(6):
+            write(os.path.join(self.tmp, f"vortex-starfield-P-modlist-backup-2026010{i}-030405.json"), ml)
+        write(os.path.join(self.tmp, "notes.txt"), "just some words\n")
+        files, notes = orderfiles.scan([self.tmp])
+        self.assertEqual(files, [])
+        self.assertEqual(len(notes), 2, notes)
+        grouped = [n for n in notes if "Vortex modlist" in n][0]
+        self.assertTrue(grouped.startswith("6 files skipped, a Vortex modlist"), grouped)
+        self.assertIn("and 3 more (--log names each)", grouped)
+        self.assertIn("modlist-backup-20260100-030405.json", grouped)
+        self.assertTrue([n for n in notes if "notes.txt: skipped," in n], notes)
+
+    def test_paths_in_notes_are_escaped(self):
+        # 0.4.1 (R1-REVIEW 7.11): a bidi override in a file or folder name can't rewrite the terminal line
+        try:
+            write(os.path.join(self.tmp, "evil‮txt.json"), "{nope")
+        except OSError:
+            self.skipTest("this file system refuses the name")
+        _, notes = orderfiles.scan([self.tmp, os.path.join(self.tmp, "gone‮")])
+        text = "\n".join(notes)
+        self.assertNotIn("‮", text)
+        self.assertIn("evil\\u202etxt.json", text)
+        self.assertIn("gone\\u202e: not a folder", text)
+
     def test_same_file_read_once_across_folders(self):
         write(os.path.join(self.tmp, "plugins.txt"), "*A.esm\n")
         files, _ = orderfiles.scan([self.tmp, self.tmp])

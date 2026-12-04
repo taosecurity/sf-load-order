@@ -217,6 +217,20 @@ class Runs(Base):
         self.assertEqual((e["state"], e["level"], e["rebuild"], e["checked"]), ("not enabled", "note", False, False))
         self.assertEqual([f.level for f in self.mine(c)], ["note"])
 
+    def test_patch_off_exit_2(self):
+        # sf-mod-check 0.29.0 and later exit 2 for a patch that isn't active ("RESULT: NOT CHECKED")
+        j = check_json("not active", [finding("NOTE", "patch-off", "Patch.esm isn't in the load order.",
+                                              plugin="Patch.esm", records=())],
+                       "RESULT: NOT CHECKED (the patch isn't in the load order)")
+        exe = self.fake(patch={"patch.esm": {"exit": 2, "json": j}})
+        c = self.ctx(self.lo(names=("ModA.esm", "-Patch.esm")), sf_mod_check=exe)
+        entries, _ = merged.run(c)
+        e = entries[0]
+        self.assertEqual((e["state"], e["level"], e["rebuild"], e["checked"]), ("not enabled", "note", False, False))
+        fs = self.mine(c)
+        self.assertEqual([f.level for f in fs], ["note"])
+        self.assertFalse([f for f in fs if "Couldn't check" in f.text])
+
     def test_cannot_check(self):
         j = check_json("cannot check", [], "RESULT: CANNOT CHECK (schema 9 isn't known)", why="schema 9 isn't known")
         exe = self.fake(patch={"patch.esm": {"exit": 2, "json": j}})

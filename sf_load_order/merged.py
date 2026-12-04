@@ -124,11 +124,12 @@ EXIT1_NO_REASON = "sf-mod-check patch check exited 1 (something to rebuild or re
 
 
 def _state(code, findings):
-    if code == 2:
-        return "cannot check"
+    off = any(f["rule"] == "patch-off" for f in findings)
+    if code == 2:  # sf-mod-check 0.29.0 and later exit 2 for a patch that isn't active, with a patch-off finding
+        return "not enabled" if off else "cannot check"
     if any(f["level"] in ("problem", "caution") for f in findings):
         return "rebuild"
-    if any(f["rule"] == "patch-off" for f in findings):
+    if off:
         return "not enabled"
     if code == 1:  # sf-mod-check says there is something to rebuild or review, even with no problem or caution line
         return "rebuild"

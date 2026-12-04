@@ -12,6 +12,7 @@ import zipfile
 import zlib
 
 from . import inputs, log
+from .plugin_header import _printable
 
 SECTION = "orderfiles"
 # A YYYYMMDD-HHMMSS stamp anywhere in the name (the last one wins): plugins-20260302-190000.txt,
@@ -181,13 +182,36 @@ def read_file(path):
         return None, f"can't read it: {getattr(e, 'strerror', None) or e}"
 
 
+SKIPPED_SHOWN = 3  # paths named in a grouped note; --log names every skipped file
+
+
+def missing_folder_note(folder):
+    return f"{_printable(folder)}: not a folder, skipped"
+
+
+def _skipped_notes(skipped):
+    """One note per reason (in the order the reasons were first met): a Vortex export folder skips one modlist per
+    export set, so a note per file would flood the report."""
+    by = {}
+    for p, why in skipped:
+        by.setdefault(why, []).append(_printable(p))
+    notes = []
+    for why, ps in by.items():
+        if len(ps) == 1:
+            notes.append(f"{ps[0]}: skipped, {why}")
+            continue
+        more = f", and {len(ps) - SKIPPED_SHOWN} more (--log names each)" if len(ps) > SKIPPED_SHOWN else ""
+        notes.append(f"{len(ps)} files skipped, {why}: " + ", ".join(ps[:SKIPPED_SHOWN]) + more)
+    return notes
+
+
 def scan(folders):
     """Every order file under the folders (recursive; only .txt, .json and .zip files are looked at). A file that isn't an
-    order file, or a folder that doesn't exist, is a note, not an error."""
-    files, notes, seen = [], [], set()
+    order file, or a folder that doesn't exist, is a note, not an error. Skipped files give one note per reason."""
+    files, notes, seen, skipped = [], [], set(), []
     for folder in folders:
         if not os.path.isdir(folder):
-            notes.append(f"{folder}: not a folder, skipped")
+            notes.append(missing_folder_note(folder))
             continue
         for root, dirs, names in os.walk(folder):
             dirs.sort()
@@ -202,7 +226,7 @@ def scan(folders):
                 if of:
                     files.append(of)
                 else:
-                    notes.append(f"{p}: skipped, {why}")
-                    log.info(SECTION, f"{p}: skipped, {why}")
-    log.info(SECTION, f"{len(files)} order file(s), {len(notes)} skipped")
-    return files, notes
+                    skipped.append((p, why))
+                    log.info(SECTION, f"{_printable(p)}: skipped, {why}")
+    log.info(SECTION, f"{len(files)} order file(s), {len(skipped)} skipped")
+    return files, notes + _skipped_notes(skipped)
