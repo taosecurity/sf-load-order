@@ -1029,7 +1029,7 @@ These are known and left as they are in 0.4.1, because they need an unusual setu
 - Hoisting is one level, as in libloadorder, so a hoisted plain plugin's own plain master can still give a "loads before its master" problem. That is a real problem in game.
 - Plugins that the game loads early for the same master plugin keep the list's order, where the game reverses them, and in a chain of three master plugins listed in reverse the last one can be placed differently. The "loads before its master" problems are the same; only an archive or record winner between two such plugins could differ.
 - A master name in a plugin's header that holds a bidi embedding, override or isolate character is printed escaped, so it doesn't match a plugin file of that name, and the master is reported as not installed.
-- `--log` refuses the files the command line names, the load order file names and plugin, archive and save (`.sfs`) names, but not other files a run reads by default, such as LOOT's `userlist.yaml` or MO2's `ModOrganizer.ini`, or the files inside a folder the command line names, such as the dated copies `keep` writes in an `--orders` folder. Give `--log` a new file name, outside the `--orders` folders.
+- `--log` refuses the files the command line names, the load order file names (the dated copies `keep` writes included), plugin, archive and save (`.sfs`) names, and any file inside an `--orders` folder, but not other files a run reads by default, such as LOOT's `userlist.yaml` or MO2's `ModOrganizer.ini`. Give `--log` a new file name, outside the `--orders` folders.
 
 ## Traps
 
