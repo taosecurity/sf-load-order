@@ -121,11 +121,33 @@ class EstimateTests(unittest.TestCase):
         self.assertEqual(mods(est), ["Plain.esp", "Lima.esm"])
         self.assertEqual(est.conflicts["type_vs_save"], 0)
 
-    def test_without_data_no_type_rule(self):
-        s = save(full=["Plain.esp"], light=["Lima.esm"])
+    def test_without_data_master_extensions_load_first(self):
+        # 0.4.1: without --data, .esm and .esl files are master plugins by their extension, so a light .esm can't
+        # be written between two .esp plugins (0.4.0 had no type rule here and interleaved them by list share)
+        s = save(full=["Papa.esp", "Quebec.esp"], light=["Lima.esm"])
         est = estimate.estimate(s, [])
-        self.assertEqual(est.label["plain.esp"], "guessed")
+        self.assertEqual(mods(est), ["Lima.esm", "Papa.esp", "Quebec.esp"])
+        self.assertEqual(est.label["papa.esp"], "masters")
+        self.assertEqual(est.label["lima.esm"], "masters")
+        self.assertEqual(est.conflicts["type_vs_save"], 0)
         self.assertFalse(est.with_data)
+
+    def test_without_data_esp_the_save_loads_early_is_a_master(self):
+        # the save loads Early.esp before Alpha.esm in the full list, so the game loaded it with the master plugins
+        # (a master flag, or a master plugin needs it): it isn't pushed after the light .esm, and nothing is rejected
+        s = save(full=["Early.esp", "Alpha.esm", "Late.esp"], light=["Lima.esm"])
+        est = estimate.estimate(s, [ofile("Early.esp", "Alpha.esm", "Lima.esm", "Late.esp")])
+        m = mods(est)
+        self.assertEqual(m, ["Early.esp", "Alpha.esm", "Lima.esm", "Late.esp"])
+        self.assertEqual(est.conflicts["type_vs_save"], 0)
+        self.assertEqual(est.conflicts["votes_vs_rules"], 0)
+
+    def test_without_data_vote_against_the_extension_rule_loses(self):
+        # three files put the light .esm after a plain .esp: the game would load it first anyway, and so does the
+        # estimate (the files are read in the game's order, so their votes agree with the rule)
+        s = save(full=["Papa.esp"], light=["Lima.esm"])
+        est = estimate.estimate(s, [ofile("Papa.esp", "Lima.esm")] * 3)
+        self.assertEqual(mods(est), ["Lima.esm", "Papa.esp"])
 
     def test_plugin_in_no_file_is_guessed(self):
         s = save(full=["Alpha.esm", "Beta.esm"], light=["Lima.esm", "Lonely.esm"])
@@ -152,6 +174,26 @@ class EstimateTests(unittest.TestCase):
         self.assertEqual(est.order, ["Starfield.esm", "Constellation.esm", "ShatteredSpace.esm", "SFBGS050.esm",
                                      "Alpha.esm", "BlueprintShips-Starfield.esm"])
         self.assertEqual(est.label["sfbgs050.esm"], "official")
+
+    def test_official_not_on_the_list_keeps_the_save_order(self):
+        # 0.4.1: SFBGS0zz.esm and SFBGS00a.esm are official plugins newer than the official list; 0.4.0 put them
+        # after the listed ones, by name. They keep the save's own order and place now.
+        s = save(full=["Alpha.esm"], officials=("Starfield.esm", "SFBGS0zz.esm", "Constellation.esm",
+                                                 "SFBGS00a.esm", "ShatteredSpace.esm"))
+        est = estimate.estimate(s, [])
+        self.assertEqual(est.order, ["Starfield.esm", "SFBGS0zz.esm", "Constellation.esm", "SFBGS00a.esm",
+                                     "ShatteredSpace.esm", "Alpha.esm"])
+
+    def test_official_not_on_the_list_in_another_list(self):
+        # a light official plugin not on the list goes just before the official plugin the save loads after it in
+        # the light list; one with no other official plugin in its list goes after the listed ones
+        s = savefile.Save("made-up.sfs")
+        for n, k in (("Starfield.esm", "full"), ("Constellation.esm", "full"), ("SFBGS0yy.esm", "medium"),
+                     ("SFBGS0zz.esm", "light"), ("SFBGS050.esm", "light"), ("Alpha.esm", "full")):
+            s.plugins.append(savefile.SavePlugin(n, k))
+        est = estimate.estimate(s, [])
+        self.assertEqual(est.order, ["Starfield.esm", "Constellation.esm", "SFBGS0zz.esm", "SFBGS050.esm",
+                                     "SFBGS0yy.esm", "Alpha.esm"])
 
     def test_every_plugin_once_and_lists_in_order(self):
         full = [f"F{i:02d}.esm" for i in range(12)]

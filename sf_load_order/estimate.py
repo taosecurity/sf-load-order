@@ -6,7 +6,8 @@ doesn't say how the three lists mix. This module makes one order:
   1. Hard rule: each list keeps the save's order (rank 1 edges, never broken).
   2. With --data (headers given): each master before the plugin that lists it, and the game's rule that master
      plugins load before every plugin that isn't one (order.load_rules, graph.add_type_rule). A rule the save's own
-     order contradicts loses and is counted.
+     order contradicts loses and is counted. Without --data (0.4.1): the master-plugins rule alone, from the file
+     extensions (.esm and .esl), plus each plugin the save loads before a .esm or .esl in the same list.
   3. Pair votes from the order files: each file is cut down to the save's plugins and put in the order the game
      would load it (order.load_keys); for each plugin and each other list, the place among that list that most files
      agree with gives at most two edges (the nearest plugin before it and the nearest after it). Votes are added
@@ -14,8 +15,9 @@ doesn't say how the three lists mix. This module makes one order:
   4. What is left: a stable sort (graph.Graph.order) with each plugin's share of its own list as the key, so the
      lists interleave evenly where nothing else says how.
 
-Plugins the game places itself (inputs.placed_by_game) aren't mixed: the official ones go first in the game's own order,
-every BlueprintShips file last (none of them is written to plugins.txt).
+Plugins the game places itself (inputs.placed_by_game) aren't mixed: the official ones go first in the game's own order
+(one missing from inputs.OFFICIAL_ORDER keeps its place in the save's list, 0.4.1), every BlueprintShips file last
+(none of them is written to plugins.txt).
 
 Each plugin gets a label: "exact" (its own list alone fixes its place: no other list has plugins), "masters" (the
 save's lists and the master rules fix it), "votes" (the votes fix it too), "sort" (not fixed; it is in at least
@@ -86,9 +88,38 @@ def read_headers(data_folder, names):
     return out
 
 
-def _official_key(name):
-    low = name.lower()
-    return (0, inputs.OFFICIAL_ORDER.index(low), low) if low in inputs.OFFICIAL_ORDER else (1, 0, low)
+def _master_by_save(lists):
+    """Lower names of the plugins without a master extension that the save loads before a .esm or .esl in the same
+    list: the game loads those with the master plugins (a master flag, or a master plugin needs them)."""
+    out = set()
+    for k in KINDS:
+        lst = lists[k]
+        last = max((i for i, n in enumerate(lst) if n.lower().endswith(plugin_header.MASTER_EXTENSIONS)), default=0)
+        out.update(n.lower() for n in lst[:last] if not n.lower().endswith(plugin_header.MASTER_EXTENSIONS))
+    return out
+
+
+def _official_head(officials, kind):
+    """The official plugins other than BlueprintShips files, in load order. The ones on inputs.OFFICIAL_ORDER go in
+    that order. One that isn't on it (a newer official plugin) keeps its place in the save's own list: just after
+    the official plugin the save loads before it in the same list, else just before the one the save loads after it,
+    else after the listed ones."""
+    plain = [n for n in officials if not inputs.BLUEPRINT_RE.match(n)]
+    head = [n for low in inputs.OFFICIAL_ORDER for n in plain if n.lower() == low]
+    for n in plain:
+        if n.lower() in inputs.OFFICIAL_ORDER:
+            continue
+        same = [m for m in plain if kind.get(m.lower()) == kind.get(n.lower())]
+        at = same.index(n)
+        prev = next((m for m in reversed(same[:at]) if m in head), None)
+        nxt = next((m for m in same[at + 1:] if m in head), None)
+        if prev is not None:
+            head.insert(head.index(prev) + 1, n)
+        elif nxt is not None:
+            head.insert(head.index(nxt), n)
+        else:
+            head.append(n)
+    return head
 
 
 def _reach(g, bit):
@@ -216,11 +247,15 @@ def estimate(save, order_files, headers=None):
     bit = {n.lower(): 1 << i for i, n in enumerate(mods)}
     reach_save = _reach(g, bit)
 
-    # the game's rules, from the headers (--data)
+    # the game's rules, from the headers (--data), else from the file extensions and the save's own lists
     objs = []
-    for n in mods:
-        h = (headers or {}).get(n.lower())
-        objs.append(Plugin(n, True, masters=list(h[0]) if h else [], master=h[1] if h else None))
+    if headers is not None:
+        for n in mods:
+            h = headers.get(n.lower())
+            objs.append(Plugin(n, True, masters=list(h[0]) if h else [], master=h[1] if h else None))
+    else:
+        loads_early = _master_by_save(lists)
+        objs = [Plugin(n, True, masters=[], master=True if n.lower() in loads_early else None) for n in mods]
     rules = order.load_rules(objs)
     if headers is not None:
         for p in objs:
@@ -236,9 +271,16 @@ def estimate(save, order_files, headers=None):
         for n in hoisted_by:
             if n in known:
                 known[n] = True
-        before = len(g.rejected)
-        g.add_type_rule(known, hoisted_by)
-        est.conflicts["type_vs_save"] = sum(1 for r in g.rejected[before:] if r["edge"].source == "type")
+    else:
+        # Without --data, a .esm or .esl file is a master plugin (its extension says so), and so is a plugin the save
+        # loads before one of them in the same list (a master flag, or a master plugin needs it). Every other plugin
+        # is taken as plain: a master-flagged .esp that the save loads after its list's last .esm or .esl can't be
+        # told apart without its header.
+        known = {p.name: order.is_master_plugin(p) for p in objs}
+        hoisted_by = {}
+    before = len(g.rejected)
+    g.add_type_rule(known, hoisted_by)
+    est.conflicts["type_vs_save"] = sum(1 for r in g.rejected[before:] if r["edge"].source == "type")
     reach_game = _reach(g, bit)
 
     # pair votes from the order files
@@ -275,7 +317,7 @@ def estimate(save, order_files, headers=None):
     mid = g.order()
     if mid is None:  # can't happen: no edge is forced, so nothing closes a cycle
         mid = mods
-    head = sorted((n for n in officials if not inputs.BLUEPRINT_RE.match(n)), key=_official_key)
+    head = _official_head(officials, est.kind)
     tail = [n for n in officials if inputs.BLUEPRINT_RE.match(n)]
     est.order = head + mid + tail
     c = est.counts()

@@ -140,7 +140,8 @@ def report_lines(save, est, need, notes, written):
              f"{len(est.order)} plugins in the save ({len(save.full)} full, {len(save.medium)} medium, "
              f"{len(save.light)} light).",
              f"Order files: {est.files} read, {est.files_used} with plugins from two or more of the save's lists. "
-             + ("Masters read from --data." if est.with_data else "No --data: masters were not used."), "",
+             + ("Masters read from --data." if est.with_data else "No --data: masters were not read; .esm and .esl files were taken as "
+                                                            "master plugins."), "",
              "How sure each place is:"]
     lines += [f"  {k:9} {c[k]}" for k in estimate.LABELS if c[k]]
     g = est.guessed()

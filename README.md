@@ -769,7 +769,7 @@ from-save: saves\Quicksave0.sfs
 Player Example Pilot, level 12, saved 2026-03-03T01:15:00Z
 
 5 plugins in the save (3 full, 0 medium, 2 light).
-Order files: 3 read, 3 with plugins from two or more of the save's lists. No --data: masters were not used.
+Order files: 3 read, 3 with plugins from two or more of the save's lists. No --data: masters were not read; .esm and .esl files were taken as master plugins.
 
 How sure each place is:
   official  1
