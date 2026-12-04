@@ -132,7 +132,8 @@ class Vortex(unittest.TestCase):
 
     def test_round_trip_new_order(self):
         lost_ = [entry("1", "A.esm", "B.esm", [("Keywords", "Forwardable")])]
-        ctx = self.run_rec(rec_data(lost_, [pair("A.esm", "B.esm", [0], lost_)]))
+        # an exactly known saving (0.4.1: a move that rests on an estimate needs sf-mod-check's check first)
+        ctx = self.run_rec(rec_data(lost_, [pair("A.esm", "B.esm", [0], lost_, cost=0, complete=True)]))
         path = ctx.report.outputs["vortex_json"]
         self.assertEqual(os.path.basename(path), "vortex-loadorder-recommended.json")
         old = json.loads(read(self.export))

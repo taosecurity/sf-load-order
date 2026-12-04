@@ -22,12 +22,22 @@ changed the same field. Fields only the old winner changed aren't written, so a 
 bound (pair["cost_complete"] False) and the score of the recommended order is an ESTIMATE. With exact costs
 (cost_complete True), known_cost_if_flipped is the whole cost and a move can be rejected for raising the score.
 
+The settle rule (0.4.1, settle()): because a flipped pair's cost is only a lower bound, an applied recommendation
+could be undone by the next check (each check sees only its own order's losses). So a recommendation whose record
+moves rest on estimated costs is checked first: sf-mod-check conflict runs once on the recommended order, and the
+moves stand only when that run's exact score saves at least the near-tie threshold. When no check is possible
+(no sf-mod-check, no Data folder, MO2 mods outside Data) or the check run fails, an estimated saving never moves a
+plugin. An applied recommendation therefore has an exact score at least the threshold lower than the order it
+replaced, and a re-check of it says "keep" unless the plugins or their data changed. `sort` keeps 0.4.0's climb.
+
 With no records data (--depth light, sf-mod-check missing, or the section skipped) the order can't be rated beyond
 masters and archives: only master order and picks are applied, and no record-based move is suggested.
 
 ctx.results["recommend"]:
   {"order": [names in load order, official included], "moves": [{"plugin", "after", "reason"}],
    "score_current", "score_recommended" (None without records data), "estimate": bool, "same_as_current": bool,
+   "verified": True (the settle check confirmed the moves), False (it found them not worth it, so the order is
+   kept) or None (no check ran), "score_checked": the checked order's exact score or None,
    "rated": bool, "label": "your current order (LOOT's if you just sorted)", "flipped": [pair summaries],
    "rejected": [{"loser", "winner", "why"}], "picks": {"applied": [...], "not_applied": [{"pick", "why"}]},
    "archive_flips": [{"path", "before", "after"}], "remaining": [lost-change summaries for a merged patch],
@@ -38,7 +48,7 @@ import bisect
 import heapq
 import os
 
-from . import archives, inputs, log, records, writers
+from . import archives, inputs, log, records, sfmodcheck, writers
 from . import order as order_check
 from .graph import Edge, Graph, is_virtual
 from .model import Finding
@@ -191,11 +201,19 @@ def _entry_weight(x):
     return sum(f.get("weight") or 0 for f in x.get("fields") or [])
 
 
-def scorer(rec, rules=None):
+def threshold(score):
+    """The near-tie threshold T for an order scoring `score`: a record move must save at least T to be recommended
+    (the near-tie rule and the settle rule share it)."""
+    return max(NEAR_MIN, NEAR_SHARE * (score or 0))
+
+
+def scorer(rec, rules=None, pessimistic=None):
     """score(order) -> (score, flipped pair indexes). Pairs between two mods count their gain_if_flipped (what the
     loser loses now) while the loser loads first, and known_cost_if_flipped once it loads after the winner. Official
     changes a mod undoes (official_undone) count always: no order of mods brings them back. rules (order.load_rules):
-    "loads first" is judged in the order the game loads the list (master plugins first), not the list's own order."""
+    "loads first" is judged in the order the game loads the list (master plugins first), not the list's own order.
+    pessimistic(k) -> True: a flipped pair k whose cost isn't complete counts max(known_cost_if_flipped,
+    gain_if_flipped), so flipping it never looks like a saving (the settle rule when no check is possible)."""
     pairs = rec.get("pairs") or []
     fixed = sum(_entry_weight(rec["lost"][i]) for i in rec.get("official_undone") or [])
 
@@ -206,7 +224,10 @@ def scorer(rec, rules=None):
         for k, p in enumerate(pairs):
             lw, ll = p["winner"].lower(), p["loser"].lower()
             if ll in pos and lw in pos and pos[ll] > pos[lw]:
-                total += p.get("known_cost_if_flipped") or 0
+                cost = p.get("known_cost_if_flipped") or 0
+                if pessimistic is not None and not p.get("cost_complete") and pessimistic(k):
+                    cost = max(cost, p.get("gain_if_flipped") or 0)
+                total += cost
                 flipped.append(k)
             else:
                 total += p.get("gain_if_flipped") or 0
@@ -350,9 +371,13 @@ BLOCKED_WHY = ("it would put a plugin above its own master, put a master plugin 
                "of your picks")
 
 
-def plan(current, movable, fixed, edges, applied, rec, skip=None, blocked_why=BLOCKED_WHY, arranger=None, rules=None):
+def plan(current, movable, fixed, edges, applied, rec, skip=None, blocked_why=BLOCKED_WHY, arranger=None, rules=None,
+         exact_only=False, kept_why=None):
     """Arrange the movable plugins under the hard edges and picks, then run the score climb over the record-conflict
     pairs (the module docstring, steps 2 to 4, and the near-tie rule). The main run and `sort` share it.
+    exact_only: the settle rule with no check possible: a newly flipped pair whose cost isn't complete counts at
+    max(known cost, gain), so only exactly known savings move a plugin. kept_why: no climb (the settle rule's check
+    found the moves not worth it); every candidate pair is kept with this reason.
 
     current: the whole current enabled order; movable: its movable plugins in current order; fixed: lower-case names
     that keep their slots; edges: [(before, after)] hard edges among movable plugins (the climb adds to a copy);
@@ -365,21 +390,26 @@ def plan(current, movable, fixed, edges, applied, rec, skip=None, blocked_why=BL
     Returns {"order": movable order, "score_current", "score_recommended" (None unrated), "flipped": [pair index],
     "flipped0": {pair index flipped in the current order}, "rejected": [{"loser", "winner", "why"}],
     "estimate": bool, "candidates": [pair index], "flipped_start": {pair index already flipped by the arranged
-    order before the climb (masters, picks, rules edges)}}."""
+    order before the climb (masters, picks, rules edges)}, "start": the movable order before the climb (picks and
+    master fixes only), "score_start" (None unrated), "climb_estimated": [pair index the climb flipped whose cost
+    isn't complete]}."""
     arranger = arranger or arrange
     order = arranger(movable, edges, applied)
     if order is None:  # a master loop in the plugins themselves: leave the order alone
         order = list(movable)
         log.info(SECTION, "master loop among the plugins; order left as is")
 
-    score_cur = score_rec = None
+    score_cur = score_rec = start_score = None
     flipped, flipped0, rejected, cands, flipped_start = [], set(), [], [], set()
-    estimate = False
+    estimate, climb_est = False, []
+    start = list(order)  # the current order with picks and master fixes only
     if rec is not None:
         pairs = rec.get("pairs") or []
         score = scorer(rec, rules)
         score_cur, f0 = score(_full(current, movable, fixed))
         flipped0 = set(f0)
+        if exact_only:  # a pair already flipped in the current order keeps its cost as the data gives it
+            score = scorer(rec, rules, pessimistic=lambda k: k not in flipped0)
         best = score(_full(current, order, fixed))[0]
         pos0 = {n.lower(): i for i, n in enumerate(movable)}
         # records.acts_on is the one "acts on" rule (advice merge/conflict, not a BlueprintShips winner); an
@@ -412,17 +442,19 @@ def plan(current, movable, fixed, edges, applied, rec, skip=None, blocked_why=BL
                     break
             return cur_order, best
 
-        start = list(order)  # the current order with picks and master fixes only
         flipped_start = set(score(_full(current, start, fixed))[1])
-        for _ in range(MAX_RESTARTS):
+        for _ in range(MAX_RESTARTS if kept_why is None else 0):
             o, s = climb(order, best)
             if s >= best:
                 break
             order, best = o, s
+        if kept_why is not None:
+            for k in cands:
+                tried[k] = kept_why
         # Not worth another import: when the record moves save
         # less than 3% (at least 10 points), keep the start order. The search is local, so near-ties shift with it.
         start_score = score(_full(current, start, fixed))[0]
-        if order != start and start_score - best < max(NEAR_MIN, NEAR_SHARE * start_score):
+        if order != start and start_score - best < threshold(start_score):
             log.info(SECTION, f"near tie: moves would save {start_score - best} of {start_score}; keeping the order")
             dropped = set(score(_full(current, order, fixed))[1]) - set(score(_full(current, start, fixed))[1])
             for k in dropped:
@@ -431,6 +463,7 @@ def plan(current, movable, fixed, edges, applied, rec, skip=None, blocked_why=BL
         score_rec, flipped = score(_full(current, order, fixed))
         newly = [k for k in flipped if k not in flipped0]
         estimate = any(not pairs[k].get("cost_complete") for k in newly)
+        climb_est = [k for k in newly if k not in flipped_start and not pairs[k].get("cost_complete")]
         for k in cands:
             if k in flipped:
                 continue
@@ -439,7 +472,7 @@ def plan(current, movable, fixed, edges, applied, rec, skip=None, blocked_why=BL
             log.info(SECTION, f"kept {p['loser']} above {p['winner']}: {tried.get(k)}")
     return {"order": order, "score_current": score_cur, "score_recommended": score_rec, "flipped": flipped,
             "flipped0": flipped0, "rejected": rejected, "estimate": estimate, "candidates": cands,
-            "flipped_start": flipped_start}
+            "flipped_start": flipped_start, "start": start, "score_start": start_score, "climb_estimated": climb_est}
 
 
 def mo2_officials_caution(ctx, lo, add):
@@ -452,6 +485,102 @@ def mo2_officials_caution(ctx, lo, add):
             f"{'is' if len(off) == 1 else 'are'} still ticked, and tick {'it' if len(off) == 1 else 'them'} if not "
             "(the 2.5.3 betas pin them at the top).", off)
         ctx.report.findings[-1].data = {"kind": "mo2-officials", "plugins": off}
+
+
+# ---------- the settle rule ----------
+CHECK_DIR = "conflict-recommended"
+CHECK_PLUGINS = "sf-mod-check-plugins-recommended.txt"
+
+
+def check_order(ctx, lo, full):
+    """Run sf-mod-check conflict once on the order `full` (the settle rule's check), with the inputs records.py
+    uses for the current order (--data, --max-memory, --sf-mod-check-timeout), records only (--no-assets), into
+    work\\conflict-recommended. Returns (records data for that order, None, None) when it ran; (None, why, None)
+    when no check is possible here (the reason goes in the log and the note); (None, None, why) when the run
+    failed (a caution)."""
+    args = ctx.args
+    if (getattr(args, "depth", None) or "medium") == "light":
+        return None, "--depth light reads no records", None
+    if not lo.data:
+        return None, "no Data folder was found", None
+    if lo.source == "mo2" and records._not_visible(lo):
+        # sf-mod-check takes --mo2 or --plugins, not both, and --mo2 reads MO2's own order
+        return None, ("sf-mod-check can read MO2's mod folders only with --mo2, which checks MO2's own order, not a "
+                      "recommended one"), None
+    prog, err = sfmodcheck.find(args)
+    if err or prog is None:
+        return None, err or "sf-mod-check wasn't found", None
+    err = sfmodcheck.version(prog) or sfmodcheck.too_old(prog)
+    if err:
+        return None, err, None
+    os.makedirs(ctx.work, exist_ok=True)
+    ptxt = sfmodcheck.write_plugins_txt(os.path.join(ctx.work, CHECK_PLUGINS), lo, full)
+    r = sfmodcheck.run_conflict(prog, ptxt, lo.data, os.path.join(ctx.work, CHECK_DIR),
+                                getattr(args, "max_memory", None),
+                                timeout=getattr(args, "sf_mod_check_timeout", None) or sfmodcheck.CONFLICT_TIMEOUT,
+                                no_assets=True)
+    if r.start_error:
+        return None, None, f"sf-mod-check couldn't be started ({r.start_error})"
+    if r.timed_out:
+        return None, None, f"sf-mod-check conflict didn't finish within {int(r.seconds)} seconds and was stopped"
+    if r.exit != 0:
+        return None, None, f"sf-mod-check conflict ended with exit code {r.exit} ({r.result or 'no RESULT line'})"
+    if not r.conflicts:
+        return None, None, "sf-mod-check conflict said it finished but wrote no conflicts.json"
+    cj, err = records.load(r.conflicts)
+    if err:
+        return None, None, err
+    return records.analyse(cj, lo), None, None
+
+
+def settle(ctx, lo, current, movable, fixed, edges, applied, rec, rules, pl):
+    """The settle rule (0.4.1): a recommendation whose record moves rest on estimated costs (a newly flipped pair
+    with cost_complete False) is checked before it is given, so applying it and checking again can't lead back.
+      1. When sf-mod-check can run, check_order() runs conflict once on the recommended order. Its exact score is
+         the scorer on that run's own data. The moves stand only if exact <= score_start - threshold(score_start)
+         (score_start: the current order with picks and master fixes, score_current when there are none);
+         otherwise the order is kept (plan with kept_why) and one note gives both exact scores.
+      2. When no check is possible, or the check run fails, plan runs again with exact_only, so only exactly known
+         savings move a plugin; one note says how many moves rested on estimates, a failed run adds a caution.
+    Returns (plan result, verified True/False/None, score_checked or None, kept text or None)."""
+    if not (rec is not None and pl["climb_estimated"] and pl["order"] != pl["start"]):
+        return pl, None, None, None
+    est_full = _full(current, pl["order"], fixed)
+    n_est = len(moved(pl["order"], pl["start"]))
+    base = pl["score_start"]
+    t = threshold(base)
+    log.info(SECTION, f"settle: {n_est} move(s) rest on estimated costs (score {base} -> {pl['score_recommended']} "
+                      f"estimated); checking the recommended order with sf-mod-check")
+    rec2, why_not, failed = check_order(ctx, lo, est_full)
+    if rec2 is not None:
+        exact = scorer(rec2, rules)(est_full)[0]
+        saving = base - exact
+        log.info(SECTION, f"settle: sf-mod-check on the recommended order: exact score {exact} vs {base} now "
+                          f"(saving {saving}, threshold {t:g})")
+        if exact <= base - t:
+            return pl, True, exact, None
+        what = (f"they would save {saving}, under the near-tie threshold of {t:g}" if saving > 0 else
+                "they would save nothing" if saving == 0 else f"they would lose {-saving} more")
+        kept = (f"checked with sf-mod-check on the recommended order: {what} (loss score {base} now, {exact} after "
+                "the moves; lower is better)")
+        pl = plan(current, movable, fixed, edges, applied, rec, rules=rules, kept_why=kept)
+        return pl, False, exact, kept
+    if failed:
+        log.info(SECTION, f"settle: the check run failed: {failed}")
+        _add(ctx, "caution", f"The recommended order couldn't be checked: {failed}. Moves that rest on estimated "
+                             "costs aren't recommended.",
+             "Run again; if it fails again, run sf-mod-check conflict yourself with --log to see why.")
+    else:
+        log.info(SECTION, f"settle: no check possible ({why_not})")
+    pl = plan(current, movable, fixed, edges, applied, rec, rules=rules, exact_only=True)
+    mo2 = lo.source == "mo2" and why_not and "--mo2" in why_not
+    _add(ctx, "note", f"{n_est} possible move(s) rest on estimated costs, so they aren't recommended: sf-mod-check's "
+                      "conflict data lists only the losses of the order it checked, and the moved order couldn't be "
+                      f"checked ({failed or why_not}).",
+         "Start sf-load-order from MO2 (add it as an executable), so sf-mod-check can check the moved order."
+         if mo2 else "Run again at --depth medium with sf-mod-check 0.8.0 or later and the game's Data folder, so "
+                     "sf-mod-check can check the moved order.", estimated_moves=n_est)
+    return pl, None, None, None
 
 
 def run(ctx):
@@ -468,8 +597,11 @@ def run(ctx):
     mo2_officials_caution(ctx, lo, _add)
     rules = game_rules(lo)
     pl = plan(current, movable, fixed, edges, applied, rec if rated else None, rules=rules)
+    pl, verified, score_checked, kept = settle(ctx, lo, current, movable, fixed, edges, applied, rec, rules, pl)
     order, score_cur, score_rec = pl["order"], pl["score_current"], pl["score_recommended"]
     flipped, flipped0, rejected, estimate = pl["flipped"], pl["flipped0"], pl["rejected"], pl["estimate"]
+    if verified:
+        score_rec, estimate = score_checked, False
     full = _full(current, order, fixed)
     same = [n.lower() for n in full] == [n.lower() for n in current]
 
@@ -483,7 +615,9 @@ def run(ctx):
             p = pairs[k]
             flips_info.append({"loser": p["loser"], "winner": p["winner"], "records": len(p["records"]),
                                "what": _pair_text(p, rec["lost"]),"gain": p.get("gain_if_flipped"),
-                               "cost": p.get("known_cost_if_flipped"), "cost_complete": bool(p.get("cost_complete"))})
+                               "cost": p.get("known_cost_if_flipped"),
+                               # a checked recommendation's moves aren't estimates any more (the settle rule)
+                               "cost_complete": bool(p.get("cost_complete") or verified)})
     pick_of = {p["plugin"].lower(): p for p in applied}
     moves = []
     mv = moved(order, movable)
@@ -631,15 +765,23 @@ def run(ctx):
             text += f" {len(moves)} plugin(s) move only to fix master order or apply your picks."
         _add(ctx, "note", text, None if same else "Apply the files in the output folder (HOW-TO-APPLY.txt).",
              [m["plugin"] for m in moves])
+    elif same and kept:
+        _add(ctx, "note", f"Keep {LABEL_CURRENT}: the moves the estimate suggested were {kept}. The files written "
+                          "equal the current order.", verified=False, score_checked=score_checked)
     elif same:
         _add(ctx, "note", f"Keep {LABEL_CURRENT}: no move the data supports makes it lose less (loss score "
                           f"{score_cur}, lower is better). The files written equal the current order.")
     else:
         est = f" The new score is {ESTIMATE_WHY}." if estimate else ""
+        if verified:
+            est = " The recommended score was checked: sf-mod-check ran on the recommended order."
         _add(ctx, "note", f"The recommended order moves {len(moves)} plugin(s). Loss score (lower is better): "
                           f"{LABEL_CURRENT} {score_cur}, recommended {score_rec}.{est}",
              "Apply the files in the output folder (HOW-TO-APPLY.txt), after backing up your current order.",
              [m["plugin"] for m in moves], estimate=estimate)
+        if kept:
+            _add(ctx, "note", f"The record moves the estimate suggested were left out: they were {kept}.",
+                 verified=False, score_checked=score_checked)
     if rated and rec.get("differs"):
         if rec.get("source") == "file":
             fix = "Run again without --conflicts so sf-mod-check checks this order."
@@ -649,8 +791,9 @@ def run(ctx):
         _add(ctx, "caution", "The record-conflict data was made for a different load order than this one, so the "
                              "scores may be off.", fix)
 
-    res ={"order": full, "moves": moves, "score_current": score_cur, "score_recommended": score_rec,
-           "estimate": estimate, "same_as_current": same, "rated": rated, "label": LABEL_CURRENT,
+    res = {"order": full, "moves": moves, "score_current": score_cur, "score_recommended": score_rec,
+           "estimate": estimate, "verified": verified, "score_checked": score_checked,
+           "same_as_current": same, "rated": rated, "label": LABEL_CURRENT,
            "flipped": flips_info, "rejected": rejected,
            "picks": {"applied": applied, "not_applied": not_applied},
            "archive_flips": aflips, "remaining": remaining, "vs_loot": vs_loot}
@@ -662,4 +805,5 @@ def run(ctx):
     log.info(SECTION, f"{len(moves)} move(s), score {score_cur} -> {score_rec}{' (estimate)' if estimate else ''}, "
                       f"files {sorted(files)}")
     return {"status": "done", "moves": len(moves), "score_current": score_cur, "score_recommended": score_rec,
-            "estimate": estimate, "same_as_current": same, "rated": rated}
+            "estimate": estimate, "verified": verified, "score_checked": score_checked, "same_as_current": same,
+            "rated": rated}

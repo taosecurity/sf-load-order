@@ -5,10 +5,12 @@ Fixtures written here (not in tests\\fixtures.py): make_lo() (a LoadOrder with m
 pair()/entry() (hand-built ctx.results["records"] pairs and lost entries), field() and lost() (conflicts.json lost
 entries as sf-mod-check 0.8.0 writes them)."""
 import argparse
+import copy
 import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from sf_load_order import model, recommend, records  # noqa: E402
@@ -89,9 +91,22 @@ def tearDownModule():
     recommend.NEAR_MIN, recommend.NEAR_SHARE = _NEAR
 
 
+def confirm_estimate(ctx, lo, full):
+    """Stand-in for recommend.check_order (the settle rule's sf-mod-check run on the recommended order): sf-mod-check
+    finds the moved order exactly as estimated (every pair's cost complete), so moves that rest on estimates stand.
+    The tests of how moves are made (masters, mods, picks, archives) use it; Settle tests the rule itself."""
+    rec = copy.deepcopy(ctx.results["records"])
+    for p in rec.get("pairs") or []:
+        p["cost_complete"] = True
+    return rec, None, None
+
+
 class Base(unittest.TestCase):
     def setUp(self):
         self.t = tempfile.mkdtemp()
+        check = mock.patch.object(recommend, "check_order", side_effect=confirm_estimate)
+        self.check = check.start()
+        self.addCleanup(check.stop)
 
     def run_rec(self, lo, rec=None, **kw):
         ctx = ctx_for(self.t, lo, **kw.pop("opts", {}))
@@ -144,14 +159,17 @@ class Scoring(Base):
         ctx, st, r = self.run_rec(lo, records.analyse(cj, lo))
         self.assertEqual(mods_of(r["order"]), ["B.esm", "C.esm", "A.esm"])
         self.assertEqual((r["score_current"], r["score_recommended"]), (3, 0))
-        self.assertTrue(r["estimate"])          # cost of the flip is a lower bound
+        # the cost of the flip is a lower bound, so the settle rule checked the moved order (the stand-in says the
+        # estimate was right): the score is exact now
+        self.assertEqual(self.check.call_count, 1)
+        self.assertEqual((r["verified"], r["score_checked"], r["estimate"]), (True, 0, False))
         self.assertFalse(r["same_as_current"])
         self.assertEqual([m["plugin"] for m in r["moves"]], ["A.esm"])
         self.assertEqual(r["moves"][0]["after"], "C.esm")
         self.assertIn("keywords", r["moves"][0]["reason"])
-        self.assertIn("estimated", r["moves"][0]["reason"])
+        self.assertNotIn("estimated", r["moves"][0]["reason"])
         self.assertEqual(ctx.report.recommended, r["order"])
-        self.assertTrue(any("an estimate" in t for t in self.texts(ctx)))
+        self.assertTrue(any("was checked: sf-mod-check ran on the recommended order" in t for t in self.texts(ctx)))
         self.assertTrue(any(LABEL in t for t in self.texts(ctx)))
         self.assertEqual(r["remaining"], [])
 

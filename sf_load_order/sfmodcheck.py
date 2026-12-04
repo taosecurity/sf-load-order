@@ -241,11 +241,18 @@ def too_old(prog):
             f"you have yourself and pass its conflicts.json with --conflicts.")
 
 
-def plugins_txt_lines(lo):
+def plugins_txt_lines(lo, order=None):
     """What sf-mod-check conflict gets as --plugins: the enabled mod plugins in load order ('*' lines). Official
     masters are left out because sf-mod-check loads Bethesda's own files first by itself, as the game does; an
     official one turned off is written without '*' so it stays off. Names the game drops are left out: they never
-    load."""
+    load. order: plugin names in another order (recommend.py's check of a recommended order); the enabled mod
+    plugins are written in that order, in the slots lo.plugins gives them, and a plugin order doesn't name keeps
+    its place after the ones it names."""
+    mods = [p for p in lo.plugins if p.enabled and not p.official and not p.dropped]
+    if order is not None:
+        rank = {n.lower(): i for i, n in enumerate(order)}
+        mods.sort(key=lambda p: rank.get(p.name.lower(), len(rank)))  # stable: unnamed ones keep their order
+    it = iter(mods)
     out = ["# Written by sf-load-order for sf-mod-check conflict"]
     for p in lo.plugins:
         if p.dropped:
@@ -254,14 +261,14 @@ def plugins_txt_lines(lo):
             if not p.enabled:
                 out.append(p.name)
         elif p.enabled:
-            out.append("*" + p.name)
+            out.append("*" + next(it).name)
     return out
 
 
-def write_plugins_txt(path, lo):
+def write_plugins_txt(path, lo, order=None):
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\r\n") as f:
-        f.write("\n".join(plugins_txt_lines(lo)) + "\n")
+        f.write("\n".join(plugins_txt_lines(lo, order)) + "\n")
     return path
 
 

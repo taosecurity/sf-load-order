@@ -1,0 +1,7744 @@
+{
+ "about": "A made-up load order shaped on a real 150-plugin check where no order keeps every record: sf-load-order 0.4.0 recommended moves that the next check undid. Names, FormIDs and EditorIDs are made up; field names, labels and the order's shape are kept.",
+ "load_order": {
+  "source": "vortex",
+  "plugins": [
+   {
+    "name": "Starfield.esm",
+    "enabled": true,
+    "official": true,
+    "dropped": false,
+    "kind": "F",
+    "masters": [],
+    "master": true
+   },
+   {
+    "name": "ShatteredSpace.esm",
+    "enabled": true,
+    "official": true,
+    "dropped": false,
+    "kind": "F",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "SFBGS003.esm",
+    "enabled": true,
+    "official": true,
+    "dropped": false,
+    "kind": "M",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "SFBGS004.esm",
+    "enabled": true,
+    "official": true,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "SFBGS006.esm",
+    "enabled": true,
+    "official": true,
+    "dropped": false,
+    "kind": "M",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "SFBGS007.esm",
+    "enabled": true,
+    "official": true,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "SFBGS008.esm",
+    "enabled": true,
+    "official": true,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "SFBGS00D.esm",
+    "enabled": true,
+    "official": true,
+    "dropped": false,
+    "kind": "F",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "SFBGS047.esm",
+    "enabled": true,
+    "official": true,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS004.esm",
+     "SFBGS00D.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "SFBGS050.esm",
+    "enabled": true,
+    "official": true,
+    "dropped": false,
+    "kind": "F",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "sfta01.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "M",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS003.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "sfta02.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "M",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS003.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "sfta03.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "M",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS003.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "sfta04.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "M",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS003.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "sfta05.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "M",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS003.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "sfta06.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "M",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS003.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod016.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod017.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "F",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm",
+     "SFBGS004.esm",
+     "SFBGS007.esm",
+     "SFBGS008.esm",
+     "SFBGS047.esm",
+     "SFBGS003.esm",
+     "SFBGS006.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod018.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod019.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "F",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod020.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS004.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod021.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod022.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod023.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod024.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm",
+     "SFBGS008.esm",
+     "SFBGS004.esm",
+     "SFBGS007.esm",
+     "SFBGS047.esm",
+     "SFBGS003.esm",
+     "SFBGS006.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod025.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod026.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "F",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod027.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "Mod024.esm",
+     "Mod025.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod028.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS003.esm",
+     "sfta01.esm",
+     "Mod025.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod029.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "F",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm",
+     "SFBGS004.esm",
+     "SFBGS047.esm",
+     "SFBGS008.esm",
+     "SFBGS007.esm",
+     "SFBGS003.esm",
+     "SFBGS006.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod030.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm",
+     "Mod029.esm",
+     "SFBGS004.esm",
+     "SFBGS047.esm",
+     "SFBGS007.esm",
+     "SFBGS008.esm",
+     "SFBGS003.esm",
+     "SFBGS006.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod031.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "F",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod032.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "Mod031.esm",
+     "Mod025.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod033.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "Mod025.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod034.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "Mod031.esm",
+     "ShatteredSpace.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod035.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS050.esm",
+     "Mod031.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod036.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm",
+     "Mod019.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod037.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod038.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod039.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm",
+     "ShatteredSpace.esm",
+     "SFBGS003.esm",
+     "sfta01.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod040.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod041.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "Mod040.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod042.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod043.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod044.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod045.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "ShatteredSpace.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod046.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS050.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod047.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "F",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod048.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "F",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm",
+     "SFBGS004.esm",
+     "SFBGS047.esm",
+     "SFBGS007.esm",
+     "SFBGS008.esm",
+     "SFBGS003.esm",
+     "SFBGS006.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod049.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "Mod048.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod050.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod051.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod052.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod053.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod054.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "ShatteredSpace.esm",
+     "Mod053.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod055.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod056.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod057.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod058.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "ShatteredSpace.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod059.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS050.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod060.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "SFBGS003.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod061.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "Mod048.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod062.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod063.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "Mod026.esm",
+     "Mod062.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod064.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "Mod047.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod065.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm",
+     "Mod017.esm",
+     "SFBGS004.esm",
+     "SFBGS007.esm",
+     "SFBGS008.esm",
+     "SFBGS047.esm",
+     "Mod040.esm",
+     "SFBGS003.esm",
+     "SFBGS006.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod066.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod067.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod068.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod069.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS050.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod070.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod071.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod072.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod073.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod074.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod075.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod076.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod077.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "ShatteredSpace.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod078.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS050.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod079.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS003.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod080.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod081.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "Mod048.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod082.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod083.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod084.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod085.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod086.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "ShatteredSpace.esm",
+     "Mod085.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod087.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "F",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm",
+     "SFBGS003.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod088.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [],
+    "master": true
+   },
+   {
+    "name": "Mod089.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod090.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod091.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod092.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod093.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "F",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm",
+     "ShatteredSpace.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod094.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "F",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod095.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "ShatteredSpace.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod096.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm",
+     "SFBGS003.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod097.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "ShatteredSpace.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod098.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS050.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod099.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Mod048.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod100.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod101.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "F",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod102.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod103.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "ShatteredSpace.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod104.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "F",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod105.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "ShatteredSpace.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod106.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Mod048.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod107.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod108.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod109.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "ShatteredSpace.esm",
+     "Mod108.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod110.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS050.esm",
+     "Mod108.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod111.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "Mod048.esm",
+     "Mod108.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod112.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod113.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod114.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS007.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod115.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod116.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod117.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "ShatteredSpace.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod118.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS050.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod119.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "Mod048.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod120.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod121.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod122.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "Mod121.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod123.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod124.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "Mod123.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod125.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod126.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "ShatteredSpace.esm",
+     "Mod093.esm",
+     "Mod040.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod127.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "Mod093.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod128.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "ShatteredSpace.esm",
+     "Mod121.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod129.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod130.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod131.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS004.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod132.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm",
+     "Mod040.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod133.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "ShatteredSpace.esm",
+     "Mod040.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod134.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "Mod040.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod135.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm",
+     "Mod048.esm",
+     "Mod040.esm",
+     "SFBGS008.esm",
+     "SFBGS007.esm",
+     "SFBGS004.esm",
+     "SFBGS047.esm",
+     "SFBGS006.esm",
+     "SFBGS003.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod136.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm",
+     "Mod048.esm",
+     "Mod040.esm",
+     "SFBGS008.esm",
+     "SFBGS007.esm",
+     "SFBGS004.esm",
+     "SFBGS047.esm",
+     "SFBGS006.esm",
+     "SFBGS003.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod137.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod138.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod139.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod140.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "F",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod141.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod142.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod143.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod144.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS004.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod145.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod146.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod147.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod148.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod149.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS003.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod150.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm",
+     "SFBGS007.esm",
+     "SFBGS003.esm",
+     "SFBGS006.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod151.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod152.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "F",
+    "masters": [
+     "Starfield.esm",
+     "ShatteredSpace.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod153.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod154.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod155.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod156.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS007.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod157.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod158.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "Mod159.esm",
+    "enabled": true,
+    "official": false,
+    "dropped": false,
+    "kind": "L",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "BlueprintShips-Starfield.esm",
+    "enabled": true,
+    "official": true,
+    "dropped": false,
+    "kind": "F",
+    "masters": [
+     "Starfield.esm"
+    ],
+    "master": true
+   },
+   {
+    "name": "BlueprintShips-SFBGS050.esm",
+    "enabled": true,
+    "official": true,
+    "dropped": false,
+    "kind": "F",
+    "masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm",
+     "SFBGS050.esm"
+    ],
+    "master": true
+   }
+  ],
+  "mods": [
+   {
+    "name": "Mod pack 000",
+    "enabled": true,
+    "plugins": [
+     "sfta01.esm",
+     "sfta02.esm",
+     "sfta03.esm",
+     "sfta04.esm",
+     "sfta05.esm",
+     "sfta06.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 001",
+    "enabled": true,
+    "plugins": [
+     "Mod016.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 002",
+    "enabled": true,
+    "plugins": [
+     "Mod017.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 003",
+    "enabled": true,
+    "plugins": [
+     "Mod018.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 004",
+    "enabled": true,
+    "plugins": [
+     "Mod019.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 005",
+    "enabled": true,
+    "plugins": [
+     "Mod020.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 006",
+    "enabled": true,
+    "plugins": [
+     "Mod021.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 007",
+    "enabled": true,
+    "plugins": [
+     "Mod022.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 008",
+    "enabled": true,
+    "plugins": [
+     "Mod023.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 009",
+    "enabled": true,
+    "plugins": [
+     "Mod024.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 010",
+    "enabled": true,
+    "plugins": [
+     "Mod025.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 011",
+    "enabled": true,
+    "plugins": [
+     "Mod026.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 012",
+    "enabled": true,
+    "plugins": [
+     "Mod027.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 013",
+    "enabled": true,
+    "plugins": [
+     "Mod028.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 014",
+    "enabled": true,
+    "plugins": [
+     "Mod029.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 015",
+    "enabled": true,
+    "plugins": [
+     "Mod030.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 016",
+    "enabled": true,
+    "plugins": [
+     "Mod031.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 017",
+    "enabled": true,
+    "plugins": [
+     "Mod032.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 018",
+    "enabled": true,
+    "plugins": [
+     "Mod033.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 019",
+    "enabled": true,
+    "plugins": [
+     "Mod034.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 020",
+    "enabled": true,
+    "plugins": [
+     "Mod035.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 021",
+    "enabled": true,
+    "plugins": [
+     "Mod036.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 022",
+    "enabled": true,
+    "plugins": [
+     "Mod037.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 023",
+    "enabled": true,
+    "plugins": [
+     "Mod038.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 024",
+    "enabled": true,
+    "plugins": [
+     "Mod039.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 025",
+    "enabled": true,
+    "plugins": [
+     "Mod040.esm",
+     "Mod132.esm",
+     "Mod133.esm",
+     "Mod134.esm",
+     "Mod135.esm",
+     "Mod136.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 026",
+    "enabled": true,
+    "plugins": [
+     "Mod041.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 027",
+    "enabled": true,
+    "plugins": [
+     "Mod042.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 028",
+    "enabled": true,
+    "plugins": [
+     "Mod043.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 029",
+    "enabled": true,
+    "plugins": [
+     "Mod044.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 030",
+    "enabled": true,
+    "plugins": [
+     "Mod045.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 031",
+    "enabled": true,
+    "plugins": [
+     "Mod046.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 032",
+    "enabled": true,
+    "plugins": [
+     "Mod047.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 033",
+    "enabled": true,
+    "plugins": [
+     "Mod048.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 034",
+    "enabled": true,
+    "plugins": [
+     "Mod049.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 035",
+    "enabled": true,
+    "plugins": [
+     "Mod050.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 036",
+    "enabled": true,
+    "plugins": [
+     "Mod051.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 037",
+    "enabled": true,
+    "plugins": [
+     "Mod052.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 038",
+    "enabled": true,
+    "plugins": [
+     "Mod053.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 039",
+    "enabled": true,
+    "plugins": [
+     "Mod054.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 040",
+    "enabled": true,
+    "plugins": [
+     "Mod055.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 041",
+    "enabled": true,
+    "plugins": [
+     "Mod056.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 042",
+    "enabled": true,
+    "plugins": [
+     "Mod057.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 043",
+    "enabled": true,
+    "plugins": [
+     "Mod058.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 044",
+    "enabled": true,
+    "plugins": [
+     "Mod059.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 045",
+    "enabled": true,
+    "plugins": [
+     "Mod060.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 046",
+    "enabled": true,
+    "plugins": [
+     "Mod061.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 047",
+    "enabled": true,
+    "plugins": [
+     "Mod062.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 048",
+    "enabled": true,
+    "plugins": [
+     "Mod063.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 049",
+    "enabled": true,
+    "plugins": [
+     "Mod064.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 050",
+    "enabled": true,
+    "plugins": [
+     "Mod065.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 051",
+    "enabled": true,
+    "plugins": [
+     "Mod066.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 052",
+    "enabled": true,
+    "plugins": [
+     "Mod067.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 053",
+    "enabled": true,
+    "plugins": [
+     "Mod068.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 054",
+    "enabled": true,
+    "plugins": [
+     "Mod069.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 055",
+    "enabled": true,
+    "plugins": [
+     "Mod070.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 056",
+    "enabled": true,
+    "plugins": [
+     "Mod071.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 057",
+    "enabled": true,
+    "plugins": [
+     "Mod072.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 058",
+    "enabled": true,
+    "plugins": [
+     "Mod073.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 059",
+    "enabled": true,
+    "plugins": [
+     "Mod074.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 060",
+    "enabled": true,
+    "plugins": [
+     "Mod075.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 061",
+    "enabled": true,
+    "plugins": [
+     "Mod076.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 062",
+    "enabled": true,
+    "plugins": [
+     "Mod077.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 063",
+    "enabled": true,
+    "plugins": [
+     "Mod078.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 064",
+    "enabled": true,
+    "plugins": [
+     "Mod079.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 065",
+    "enabled": true,
+    "plugins": [
+     "Mod080.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 066",
+    "enabled": true,
+    "plugins": [
+     "Mod081.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 067",
+    "enabled": true,
+    "plugins": [
+     "Mod082.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 068",
+    "enabled": true,
+    "plugins": [
+     "Mod083.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 069",
+    "enabled": true,
+    "plugins": [
+     "Mod084.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 070",
+    "enabled": true,
+    "plugins": [
+     "Mod085.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 071",
+    "enabled": true,
+    "plugins": [
+     "Mod086.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 072",
+    "enabled": true,
+    "plugins": [
+     "Mod087.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 073",
+    "enabled": true,
+    "plugins": [
+     "Mod088.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 074",
+    "enabled": true,
+    "plugins": [
+     "Mod089.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 075",
+    "enabled": true,
+    "plugins": [
+     "Mod090.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 076",
+    "enabled": true,
+    "plugins": [
+     "Mod091.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 077",
+    "enabled": true,
+    "plugins": [
+     "Mod092.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 078",
+    "enabled": true,
+    "plugins": [
+     "Mod093.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 079",
+    "enabled": true,
+    "plugins": [
+     "Mod094.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 080",
+    "enabled": true,
+    "plugins": [
+     "Mod095.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 081",
+    "enabled": true,
+    "plugins": [
+     "Mod096.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 082",
+    "enabled": true,
+    "plugins": [
+     "Mod097.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 083",
+    "enabled": true,
+    "plugins": [
+     "Mod098.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 084",
+    "enabled": true,
+    "plugins": [
+     "Mod099.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 085",
+    "enabled": true,
+    "plugins": [
+     "Mod100.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 086",
+    "enabled": true,
+    "plugins": [
+     "Mod101.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 087",
+    "enabled": true,
+    "plugins": [
+     "Mod102.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 088",
+    "enabled": true,
+    "plugins": [
+     "Mod103.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 089",
+    "enabled": true,
+    "plugins": [
+     "Mod104.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 090",
+    "enabled": true,
+    "plugins": [
+     "Mod105.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 091",
+    "enabled": true,
+    "plugins": [
+     "Mod106.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 092",
+    "enabled": true,
+    "plugins": [
+     "Mod107.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 093",
+    "enabled": true,
+    "plugins": [
+     "Mod108.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 094",
+    "enabled": true,
+    "plugins": [
+     "Mod109.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 095",
+    "enabled": true,
+    "plugins": [
+     "Mod110.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 096",
+    "enabled": true,
+    "plugins": [
+     "Mod111.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 097",
+    "enabled": true,
+    "plugins": [
+     "Mod112.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 098",
+    "enabled": true,
+    "plugins": [
+     "Mod113.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 099",
+    "enabled": true,
+    "plugins": [
+     "Mod114.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 100",
+    "enabled": true,
+    "plugins": [
+     "Mod115.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 101",
+    "enabled": true,
+    "plugins": [
+     "Mod116.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 102",
+    "enabled": true,
+    "plugins": [
+     "Mod117.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 103",
+    "enabled": true,
+    "plugins": [
+     "Mod118.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 104",
+    "enabled": true,
+    "plugins": [
+     "Mod119.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 105",
+    "enabled": true,
+    "plugins": [
+     "Mod120.esm",
+     "Mod122.esm",
+     "Mod124.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 106",
+    "enabled": true,
+    "plugins": [
+     "Mod121.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 107",
+    "enabled": true,
+    "plugins": [
+     "Mod123.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 108",
+    "enabled": true,
+    "plugins": [
+     "Mod125.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 109",
+    "enabled": true,
+    "plugins": [
+     "Mod126.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 110",
+    "enabled": true,
+    "plugins": [
+     "Mod127.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 111",
+    "enabled": true,
+    "plugins": [
+     "Mod128.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 112",
+    "enabled": true,
+    "plugins": [
+     "Mod129.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 113",
+    "enabled": true,
+    "plugins": [
+     "Mod130.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 114",
+    "enabled": true,
+    "plugins": [
+     "Mod131.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 115",
+    "enabled": true,
+    "plugins": [
+     "Mod137.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 116",
+    "enabled": true,
+    "plugins": [
+     "Mod138.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 117",
+    "enabled": true,
+    "plugins": [
+     "Mod139.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 118",
+    "enabled": true,
+    "plugins": [
+     "Mod140.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 119",
+    "enabled": true,
+    "plugins": [
+     "Mod141.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 120",
+    "enabled": true,
+    "plugins": [
+     "Mod142.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 121",
+    "enabled": true,
+    "plugins": [
+     "Mod143.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 122",
+    "enabled": true,
+    "plugins": [
+     "Mod144.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 123",
+    "enabled": true,
+    "plugins": [
+     "Mod145.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 124",
+    "enabled": true,
+    "plugins": [
+     "Mod146.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 125",
+    "enabled": true,
+    "plugins": [
+     "Mod147.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 126",
+    "enabled": true,
+    "plugins": [
+     "Mod148.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 127",
+    "enabled": true,
+    "plugins": [
+     "Mod149.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 128",
+    "enabled": true,
+    "plugins": [
+     "Mod150.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 129",
+    "enabled": true,
+    "plugins": [
+     "Mod151.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 130",
+    "enabled": true,
+    "plugins": [
+     "Mod152.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 131",
+    "enabled": true,
+    "plugins": [
+     "Mod153.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 132",
+    "enabled": true,
+    "plugins": [
+     "Mod154.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 133",
+    "enabled": true,
+    "plugins": [
+     "Mod155.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 134",
+    "enabled": true,
+    "plugins": [
+     "Mod156.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 135",
+    "enabled": true,
+    "plugins": [
+     "Mod157.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 136",
+    "enabled": true,
+    "plugins": [
+     "Mod158.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 137",
+    "enabled": true,
+    "plugins": [
+     "Mod159.esm"
+    ]
+   },
+   {
+    "name": "Mod pack 138",
+    "enabled": true,
+    "plugins": []
+   },
+   {
+    "name": "Mod pack 139",
+    "enabled": true,
+    "plugins": []
+   },
+   {
+    "name": "Mod pack 140",
+    "enabled": true,
+    "plugins": []
+   },
+   {
+    "name": "Mod pack 141",
+    "enabled": true,
+    "plugins": []
+   },
+   {
+    "name": "Mod pack 142",
+    "enabled": true,
+    "plugins": []
+   },
+   {
+    "name": "Mod pack 143",
+    "enabled": true,
+    "plugins": []
+   },
+   {
+    "name": "Mod pack 144",
+    "enabled": true,
+    "plugins": []
+   },
+   {
+    "name": "Mod pack 145",
+    "enabled": true,
+    "plugins": []
+   },
+   {
+    "name": "Mod pack 146",
+    "enabled": true,
+    "plugins": []
+   },
+   {
+    "name": "Mod pack 147",
+    "enabled": true,
+    "plugins": []
+   },
+   {
+    "name": "Mod pack 148",
+    "enabled": true,
+    "plugins": []
+   },
+   {
+    "name": "Mod pack 149",
+    "enabled": true,
+    "plugins": []
+   },
+   {
+    "name": "Mod pack 150",
+    "enabled": true,
+    "plugins": []
+   },
+   {
+    "name": "Mod pack 151",
+    "enabled": true,
+    "plugins": []
+   },
+   {
+    "name": "Mod pack 152",
+    "enabled": true,
+    "plugins": []
+   },
+   {
+    "name": "Mod pack 153",
+    "enabled": true,
+    "plugins": []
+   },
+   {
+    "name": "Mod pack 154",
+    "enabled": true,
+    "plugins": []
+   },
+   {
+    "name": "Mod pack 155",
+    "enabled": true,
+    "plugins": []
+   }
+  ]
+ },
+ "conflicts": {
+  "generated": "2026-01-01T00:00:00Z",
+  "loadOrder": [
+   {
+    "FileName": "Starfield.esm",
+    "Official": true,
+    "Masters": []
+   },
+   {
+    "FileName": "SFBGS007.esm",
+    "Official": true,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "SFBGS008.esm",
+    "Official": true,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "SFBGS006.esm",
+    "Official": true,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "SFBGS003.esm",
+    "Official": true,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "SFBGS004.esm",
+    "Official": true,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "ShatteredSpace.esm",
+    "Official": true,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "sfta01.esm",
+    "Official": true,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS003.esm"
+    ]
+   },
+   {
+    "FileName": "sfta02.esm",
+    "Official": true,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS003.esm"
+    ]
+   },
+   {
+    "FileName": "sfta03.esm",
+    "Official": true,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS003.esm"
+    ]
+   },
+   {
+    "FileName": "sfta04.esm",
+    "Official": true,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS003.esm"
+    ]
+   },
+   {
+    "FileName": "sfta05.esm",
+    "Official": true,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS003.esm"
+    ]
+   },
+   {
+    "FileName": "sfta06.esm",
+    "Official": true,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS003.esm"
+    ]
+   },
+   {
+    "FileName": "SFBGS00D.esm",
+    "Official": true,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "SFBGS047.esm",
+    "Official": true,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS004.esm",
+     "SFBGS00D.esm"
+    ]
+   },
+   {
+    "FileName": "SFBGS050.esm",
+    "Official": true,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm"
+    ]
+   },
+   {
+    "FileName": "Mod016.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod017.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm",
+     "SFBGS004.esm",
+     "SFBGS007.esm",
+     "SFBGS008.esm",
+     "SFBGS047.esm",
+     "SFBGS003.esm",
+     "SFBGS006.esm"
+    ]
+   },
+   {
+    "FileName": "Mod018.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod019.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod020.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS004.esm"
+    ]
+   },
+   {
+    "FileName": "Mod021.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm"
+    ]
+   },
+   {
+    "FileName": "Mod022.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod023.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod024.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm",
+     "SFBGS008.esm",
+     "SFBGS004.esm",
+     "SFBGS007.esm",
+     "SFBGS047.esm",
+     "SFBGS003.esm",
+     "SFBGS006.esm"
+    ]
+   },
+   {
+    "FileName": "Mod025.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod026.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod027.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "Mod024.esm",
+     "Mod025.esm"
+    ]
+   },
+   {
+    "FileName": "Mod028.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS003.esm",
+     "sfta01.esm",
+     "Mod025.esm"
+    ]
+   },
+   {
+    "FileName": "Mod029.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm",
+     "SFBGS004.esm",
+     "SFBGS047.esm",
+     "SFBGS008.esm",
+     "SFBGS007.esm",
+     "SFBGS003.esm",
+     "SFBGS006.esm"
+    ]
+   },
+   {
+    "FileName": "Mod030.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm",
+     "Mod029.esm",
+     "SFBGS004.esm",
+     "SFBGS047.esm",
+     "SFBGS007.esm",
+     "SFBGS008.esm",
+     "SFBGS003.esm",
+     "SFBGS006.esm"
+    ]
+   },
+   {
+    "FileName": "Mod031.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm"
+    ]
+   },
+   {
+    "FileName": "Mod032.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "Mod031.esm",
+     "Mod025.esm"
+    ]
+   },
+   {
+    "FileName": "Mod033.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "Mod025.esm"
+    ]
+   },
+   {
+    "FileName": "Mod034.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "Mod031.esm",
+     "ShatteredSpace.esm"
+    ]
+   },
+   {
+    "FileName": "Mod035.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS050.esm",
+     "Mod031.esm"
+    ]
+   },
+   {
+    "FileName": "Mod036.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm",
+     "Mod019.esm"
+    ]
+   },
+   {
+    "FileName": "Mod037.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod038.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm"
+    ]
+   },
+   {
+    "FileName": "Mod039.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm",
+     "ShatteredSpace.esm",
+     "SFBGS003.esm",
+     "sfta01.esm"
+    ]
+   },
+   {
+    "FileName": "Mod040.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod041.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "Mod040.esm"
+    ]
+   },
+   {
+    "FileName": "Mod042.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm"
+    ]
+   },
+   {
+    "FileName": "Mod043.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod044.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod045.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "ShatteredSpace.esm"
+    ]
+   },
+   {
+    "FileName": "Mod046.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS050.esm"
+    ]
+   },
+   {
+    "FileName": "Mod047.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod048.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm",
+     "SFBGS004.esm",
+     "SFBGS047.esm",
+     "SFBGS007.esm",
+     "SFBGS008.esm",
+     "SFBGS003.esm",
+     "SFBGS006.esm"
+    ]
+   },
+   {
+    "FileName": "Mod049.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "Mod048.esm"
+    ]
+   },
+   {
+    "FileName": "Mod050.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod051.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod052.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod053.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod054.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "ShatteredSpace.esm",
+     "Mod053.esm"
+    ]
+   },
+   {
+    "FileName": "Mod055.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod056.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod057.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod058.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "ShatteredSpace.esm"
+    ]
+   },
+   {
+    "FileName": "Mod059.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS050.esm"
+    ]
+   },
+   {
+    "FileName": "Mod060.esm",
+    "Official": false,
+    "Masters": [
+     "SFBGS003.esm"
+    ]
+   },
+   {
+    "FileName": "Mod061.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "Mod048.esm"
+    ]
+   },
+   {
+    "FileName": "Mod062.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod063.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "Mod026.esm",
+     "Mod062.esm"
+    ]
+   },
+   {
+    "FileName": "Mod064.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "Mod047.esm"
+    ]
+   },
+   {
+    "FileName": "Mod065.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm",
+     "Mod017.esm",
+     "SFBGS004.esm",
+     "SFBGS007.esm",
+     "SFBGS008.esm",
+     "SFBGS047.esm",
+     "Mod040.esm",
+     "SFBGS003.esm",
+     "SFBGS006.esm"
+    ]
+   },
+   {
+    "FileName": "Mod066.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod067.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod068.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod069.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS050.esm"
+    ]
+   },
+   {
+    "FileName": "Mod070.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod071.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod072.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod073.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod074.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod075.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod076.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod077.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "ShatteredSpace.esm"
+    ]
+   },
+   {
+    "FileName": "Mod078.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS050.esm"
+    ]
+   },
+   {
+    "FileName": "Mod079.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS003.esm"
+    ]
+   },
+   {
+    "FileName": "Mod080.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod081.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "Mod048.esm"
+    ]
+   },
+   {
+    "FileName": "Mod082.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod083.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod084.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod085.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm"
+    ]
+   },
+   {
+    "FileName": "Mod086.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "ShatteredSpace.esm",
+     "Mod085.esm"
+    ]
+   },
+   {
+    "FileName": "Mod087.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm",
+     "SFBGS003.esm"
+    ]
+   },
+   {
+    "FileName": "Mod088.esm",
+    "Official": false,
+    "Masters": []
+   },
+   {
+    "FileName": "Mod089.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod090.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod091.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod092.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod093.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm",
+     "ShatteredSpace.esm"
+    ]
+   },
+   {
+    "FileName": "Mod094.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod095.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "ShatteredSpace.esm"
+    ]
+   },
+   {
+    "FileName": "Mod096.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm",
+     "SFBGS003.esm"
+    ]
+   },
+   {
+    "FileName": "Mod097.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "ShatteredSpace.esm"
+    ]
+   },
+   {
+    "FileName": "Mod098.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS050.esm"
+    ]
+   },
+   {
+    "FileName": "Mod099.esm",
+    "Official": false,
+    "Masters": [
+     "Mod048.esm"
+    ]
+   },
+   {
+    "FileName": "Mod100.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod101.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod102.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod103.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "ShatteredSpace.esm"
+    ]
+   },
+   {
+    "FileName": "Mod104.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod105.esm",
+    "Official": false,
+    "Masters": [
+     "ShatteredSpace.esm"
+    ]
+   },
+   {
+    "FileName": "Mod106.esm",
+    "Official": false,
+    "Masters": [
+     "Mod048.esm"
+    ]
+   },
+   {
+    "FileName": "Mod107.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod108.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod109.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "ShatteredSpace.esm",
+     "Mod108.esm"
+    ]
+   },
+   {
+    "FileName": "Mod110.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS050.esm",
+     "Mod108.esm"
+    ]
+   },
+   {
+    "FileName": "Mod111.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "Mod048.esm",
+     "Mod108.esm"
+    ]
+   },
+   {
+    "FileName": "Mod112.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod113.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod114.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS007.esm"
+    ]
+   },
+   {
+    "FileName": "Mod115.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod116.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod117.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "ShatteredSpace.esm"
+    ]
+   },
+   {
+    "FileName": "Mod118.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS050.esm"
+    ]
+   },
+   {
+    "FileName": "Mod119.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "Mod048.esm"
+    ]
+   },
+   {
+    "FileName": "Mod120.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod121.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod122.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "Mod121.esm"
+    ]
+   },
+   {
+    "FileName": "Mod123.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod124.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "Mod123.esm"
+    ]
+   },
+   {
+    "FileName": "Mod125.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod126.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "ShatteredSpace.esm",
+     "Mod093.esm",
+     "Mod040.esm"
+    ]
+   },
+   {
+    "FileName": "Mod127.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "Mod093.esm"
+    ]
+   },
+   {
+    "FileName": "Mod128.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "ShatteredSpace.esm",
+     "Mod121.esm"
+    ]
+   },
+   {
+    "FileName": "Mod129.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod130.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod131.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS004.esm"
+    ]
+   },
+   {
+    "FileName": "Mod132.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm",
+     "Mod040.esm"
+    ]
+   },
+   {
+    "FileName": "Mod133.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "ShatteredSpace.esm",
+     "Mod040.esm"
+    ]
+   },
+   {
+    "FileName": "Mod134.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "Mod040.esm"
+    ]
+   },
+   {
+    "FileName": "Mod135.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm",
+     "Mod048.esm",
+     "Mod040.esm",
+     "SFBGS008.esm",
+     "SFBGS007.esm",
+     "SFBGS004.esm",
+     "SFBGS047.esm",
+     "SFBGS006.esm",
+     "SFBGS003.esm"
+    ]
+   },
+   {
+    "FileName": "Mod136.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm",
+     "Mod048.esm",
+     "Mod040.esm",
+     "SFBGS008.esm",
+     "SFBGS007.esm",
+     "SFBGS004.esm",
+     "SFBGS047.esm",
+     "SFBGS006.esm",
+     "SFBGS003.esm"
+    ]
+   },
+   {
+    "FileName": "Mod137.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod138.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod139.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod140.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod141.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod142.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod143.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod144.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS004.esm"
+    ]
+   },
+   {
+    "FileName": "Mod145.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod146.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod147.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod148.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod149.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS003.esm"
+    ]
+   },
+   {
+    "FileName": "Mod150.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm",
+     "SFBGS007.esm",
+     "SFBGS003.esm",
+     "SFBGS006.esm"
+    ]
+   },
+   {
+    "FileName": "Mod151.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod152.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "ShatteredSpace.esm"
+    ]
+   },
+   {
+    "FileName": "Mod153.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod154.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod155.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod156.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS007.esm"
+    ]
+   },
+   {
+    "FileName": "Mod157.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod158.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "Mod159.esm",
+    "Official": false,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "BlueprintShips-Starfield.esm",
+    "Official": true,
+    "Masters": [
+     "Starfield.esm"
+    ]
+   },
+   {
+    "FileName": "BlueprintShips-SFBGS050.esm",
+    "Official": true,
+    "Masters": [
+     "Starfield.esm",
+     "SFBGS00D.esm",
+     "SFBGS050.esm"
+    ]
+   }
+  ],
+  "loadOrderProblems": [],
+  "lost": [
+   {
+    "formKey": "000800:Starfield.esm",
+    "RecordType": "NavigationMeshInfoMap",
+    "EditorID": null,
+    "Loser": "Mod016.esm",
+    "LoserOfficial": false,
+    "Winner": "BlueprintShips-SFBGS050.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "MapInfos",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000800:Starfield.esm",
+    "RecordType": "NavigationMeshInfoMap",
+    "EditorID": null,
+    "Loser": "Mod017.esm",
+    "LoserOfficial": false,
+    "Winner": "BlueprintShips-SFBGS050.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "MapInfos",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000800:Starfield.esm",
+    "RecordType": "NavigationMeshInfoMap",
+    "EditorID": null,
+    "Loser": "Mod029.esm",
+    "LoserOfficial": false,
+    "Winner": "BlueprintShips-SFBGS050.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "MapInfos",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000800:Starfield.esm",
+    "RecordType": "NavigationMeshInfoMap",
+    "EditorID": null,
+    "Loser": "Mod047.esm",
+    "LoserOfficial": false,
+    "Winner": "BlueprintShips-SFBGS050.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "MapInfos",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000800:Starfield.esm",
+    "RecordType": "NavigationMeshInfoMap",
+    "EditorID": null,
+    "Loser": "Mod048.esm",
+    "LoserOfficial": false,
+    "Winner": "BlueprintShips-SFBGS050.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "MapInfos",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000800:Starfield.esm",
+    "RecordType": "NavigationMeshInfoMap",
+    "EditorID": null,
+    "Loser": "Mod093.esm",
+    "LoserOfficial": false,
+    "Winner": "BlueprintShips-SFBGS050.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "MapInfos",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000800:Starfield.esm",
+    "RecordType": "NavigationMeshInfoMap",
+    "EditorID": null,
+    "Loser": "Mod094.esm",
+    "LoserOfficial": false,
+    "Winner": "BlueprintShips-SFBGS050.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "MapInfos",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000800:Starfield.esm",
+    "RecordType": "NavigationMeshInfoMap",
+    "EditorID": null,
+    "Loser": "Mod095.esm",
+    "LoserOfficial": false,
+    "Winner": "BlueprintShips-SFBGS050.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "MapInfos",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000801:Starfield.esm",
+    "RecordType": "Worldspace",
+    "EditorID": "Rec000",
+    "Loser": "Mod026.esm",
+    "LoserOfficial": false,
+    "Winner": "Mod031.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "WaterEnvironmentMap",
+      "WinnerChangedToo": false,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000802:Starfield.esm",
+    "RecordType": "AffinityEvent",
+    "EditorID": "Rec001",
+    "Loser": "Mod024.esm",
+    "LoserOfficial": false,
+    "Winner": "Mod031.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "ActorReactions",
+      "WinnerChangedToo": false,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000802:Starfield.esm",
+    "RecordType": "AffinityEvent",
+    "EditorID": "Rec001",
+    "Loser": "Mod030.esm",
+    "LoserOfficial": false,
+    "Winner": "Mod031.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "ActorReactions",
+      "WinnerChangedToo": false,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000803:Starfield.esm",
+    "RecordType": "AffinityEvent",
+    "EditorID": "Rec002",
+    "Loser": "Mod024.esm",
+    "LoserOfficial": false,
+    "Winner": "Mod032.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "ActorReactions",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000803:Starfield.esm",
+    "RecordType": "AffinityEvent",
+    "EditorID": "Rec002",
+    "Loser": "Mod027.esm",
+    "LoserOfficial": false,
+    "Winner": "Mod032.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "ActorReactions",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000803:Starfield.esm",
+    "RecordType": "AffinityEvent",
+    "EditorID": "Rec002",
+    "Loser": "Mod030.esm",
+    "LoserOfficial": false,
+    "Winner": "Mod032.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "ActorReactions",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000804:Starfield.esm",
+    "RecordType": "AffinityEvent",
+    "EditorID": "Rec003",
+    "Loser": "Mod024.esm",
+    "LoserOfficial": false,
+    "Winner": "Mod031.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "ActorReactions",
+      "WinnerChangedToo": false,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000805:Starfield.esm",
+    "RecordType": "AffinityEvent",
+    "EditorID": "Rec004",
+    "Loser": "Mod024.esm",
+    "LoserOfficial": false,
+    "Winner": "Mod031.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "ActorReactions",
+      "WinnerChangedToo": false,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000805:Starfield.esm",
+    "RecordType": "AffinityEvent",
+    "EditorID": "Rec004",
+    "Loser": "Mod030.esm",
+    "LoserOfficial": false,
+    "Winner": "Mod031.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "ActorReactions",
+      "WinnerChangedToo": false,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000806:Starfield.esm",
+    "RecordType": "AffinityEvent",
+    "EditorID": "Rec005",
+    "Loser": "Mod024.esm",
+    "LoserOfficial": false,
+    "Winner": "Mod032.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "ActorReactions",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000806:Starfield.esm",
+    "RecordType": "AffinityEvent",
+    "EditorID": "Rec005",
+    "Loser": "Mod027.esm",
+    "LoserOfficial": false,
+    "Winner": "Mod032.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "ActorReactions",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000806:Starfield.esm",
+    "RecordType": "AffinityEvent",
+    "EditorID": "Rec005",
+    "Loser": "Mod030.esm",
+    "LoserOfficial": false,
+    "Winner": "Mod032.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "ActorReactions",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000807:Starfield.esm",
+    "RecordType": "AffinityEvent",
+    "EditorID": "Rec006",
+    "Loser": "Mod024.esm",
+    "LoserOfficial": false,
+    "Winner": "Mod031.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "ActorReactions",
+      "WinnerChangedToo": false,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000807:Starfield.esm",
+    "RecordType": "AffinityEvent",
+    "EditorID": "Rec006",
+    "Loser": "Mod030.esm",
+    "LoserOfficial": false,
+    "Winner": "Mod031.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "ActorReactions",
+      "WinnerChangedToo": false,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000808:Starfield.esm",
+    "RecordType": "AffinityEvent",
+    "EditorID": "Rec007",
+    "Loser": "Mod024.esm",
+    "LoserOfficial": false,
+    "Winner": "Mod032.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "ActorReactions",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000808:Starfield.esm",
+    "RecordType": "AffinityEvent",
+    "EditorID": "Rec007",
+    "Loser": "Mod027.esm",
+    "LoserOfficial": false,
+    "Winner": "Mod032.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "ActorReactions",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000808:Starfield.esm",
+    "RecordType": "AffinityEvent",
+    "EditorID": "Rec007",
+    "Loser": "Mod030.esm",
+    "LoserOfficial": false,
+    "Winner": "Mod032.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "ActorReactions",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000809:Starfield.esm",
+    "RecordType": "AffinityEvent",
+    "EditorID": "Rec008",
+    "Loser": "Mod024.esm",
+    "LoserOfficial": false,
+    "Winner": "Mod031.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "ActorReactions",
+      "WinnerChangedToo": false,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "00080A:Starfield.esm",
+    "RecordType": "AffinityEvent",
+    "EditorID": "Rec009",
+    "Loser": "Mod024.esm",
+    "LoserOfficial": false,
+    "Winner": "Mod032.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "ActorReactions",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "00080A:Starfield.esm",
+    "RecordType": "AffinityEvent",
+    "EditorID": "Rec009",
+    "Loser": "Mod027.esm",
+    "LoserOfficial": false,
+    "Winner": "Mod032.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "ActorReactions",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "00080A:Starfield.esm",
+    "RecordType": "AffinityEvent",
+    "EditorID": "Rec009",
+    "Loser": "Mod030.esm",
+    "LoserOfficial": false,
+    "Winner": "Mod032.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "ActorReactions",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "00080B:Starfield.esm",
+    "RecordType": "AffinityEvent",
+    "EditorID": "Rec010",
+    "Loser": "Mod024.esm",
+    "LoserOfficial": false,
+    "Winner": "Mod031.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "ActorReactions",
+      "WinnerChangedToo": false,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "00080C:Starfield.esm",
+    "RecordType": "Location",
+    "EditorID": "Rec011",
+    "Loser": "sfta01.esm",
+    "LoserOfficial": true,
+    "Winner": "Mod024.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "AddedPersistLocationReferences",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     },
+     {
+      "Field": "AddedUniqueNpcs",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     },
+     {
+      "Field": "AddedSpecialReferences",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": true
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     },
+     {
+      "Field": "AddedInitiallyDisabledReferences",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     },
+     {
+      "Field": "AddedEnablePointReferences",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "00080C:Starfield.esm",
+    "RecordType": "Location",
+    "EditorID": "Rec011",
+    "Loser": "sfta05.esm",
+    "LoserOfficial": true,
+    "Winner": "Mod024.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "AddedPersistLocationReferences",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     },
+     {
+      "Field": "AddedUniqueNpcs",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     },
+     {
+      "Field": "AddedSpecialReferences",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": true
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     },
+     {
+      "Field": "AddedInitiallyDisabledReferences",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     },
+     {
+      "Field": "AddedEnablePointReferences",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "00080D:Starfield.esm",
+    "RecordType": "Worldspace",
+    "EditorID": "Rec012",
+    "Loser": "Mod026.esm",
+    "LoserOfficial": false,
+    "Winner": "Mod029.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "Water",
+      "WinnerChangedToo": false,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "00080E:Starfield.esm",
+    "RecordType": "Cell",
+    "EditorID": "Rec013",
+    "Loser": "sfta02.esm",
+    "LoserOfficial": true,
+    "Winner": "Mod026.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "Traversals",
+      "WinnerChangedToo": false,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     },
+     {
+      "Field": "NumTraversalFluffBytes",
+      "WinnerChangedToo": false,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "00080F:Starfield.esm",
+    "RecordType": "Cell",
+    "EditorID": "Rec014",
+    "Loser": "Mod029.esm",
+    "LoserOfficial": false,
+    "Winner": "Mod159.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "Components",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": true
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000810:Starfield.esm",
+    "RecordType": "Cell",
+    "EditorID": "Rec015",
+    "Loser": "SFBGS008.esm",
+    "LoserOfficial": true,
+    "Winner": "Mod159.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "Components",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": true
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000810:Starfield.esm",
+    "RecordType": "Cell",
+    "EditorID": "Rec015",
+    "Loser": "Mod026.esm",
+    "LoserOfficial": false,
+    "Winner": "Mod159.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "Components",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": true
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000811:Starfield.esm",
+    "RecordType": "Worldspace",
+    "EditorID": "Rec016",
+    "Loser": "Mod026.esm",
+    "LoserOfficial": false,
+    "Winner": "Mod029.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "Water",
+      "WinnerChangedToo": false,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000812:Starfield.esm",
+    "RecordType": "Location",
+    "EditorID": "Rec017",
+    "Loser": "sfta01.esm",
+    "LoserOfficial": true,
+    "Winner": "Mod029.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "AddedPersistLocationReferences",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     },
+     {
+      "Field": "AddedUniqueNpcs",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     },
+     {
+      "Field": "AddedSpecialReferences",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     },
+     {
+      "Field": "AddedInitiallyDisabledReferences",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     },
+     {
+      "Field": "AddedEnablePointReferences",
+      "WinnerChangedToo": false,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000812:Starfield.esm",
+    "RecordType": "Location",
+    "EditorID": "Rec017",
+    "Loser": "Mod028.esm",
+    "LoserOfficial": false,
+    "Winner": "Mod029.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "AddedPersistLocationReferences",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     },
+     {
+      "Field": "AddedUniqueNpcs",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000812:Starfield.esm",
+    "RecordType": "Location",
+    "EditorID": "Rec017",
+    "Loser": "SFBGS050.esm",
+    "LoserOfficial": true,
+    "Winner": "Mod029.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "AddedUniqueNpcs",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     },
+     {
+      "Field": "AddedSpecialReferences",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     },
+     {
+      "Field": "AddedInitiallyDisabledReferences",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000813:Starfield.esm",
+    "RecordType": "Cell",
+    "EditorID": "Rec018",
+    "Loser": "sfta01.esm",
+    "LoserOfficial": true,
+    "Winner": "Mod029.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "Traversals",
+      "WinnerChangedToo": false,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     },
+     {
+      "Field": "NumTraversalFluffBytes",
+      "WinnerChangedToo": false,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     },
+     {
+      "Field": "Flags",
+      "WinnerChangedToo": false,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000814:Starfield.esm",
+    "RecordType": "Cell",
+    "EditorID": "Rec019",
+    "Loser": "sfta02.esm",
+    "LoserOfficial": true,
+    "Winner": "Mod029.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "Traversals",
+      "WinnerChangedToo": false,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     },
+     {
+      "Field": "NumTraversalFluffBytes",
+      "WinnerChangedToo": false,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000815:Starfield.esm",
+    "RecordType": "Location",
+    "EditorID": "Rec020",
+    "Loser": "SFBGS050.esm",
+    "LoserOfficial": true,
+    "Winner": "Mod029.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "AddedUniqueNpcs",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     },
+     {
+      "Field": "AddedSpecialReferences",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     },
+     {
+      "Field": "AddedInitiallyDisabledReferences",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     },
+     {
+      "Field": "AddedEnablePointReferences",
+      "WinnerChangedToo": false,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000816:Starfield.esm",
+    "RecordType": "Location",
+    "EditorID": "Rec021",
+    "Loser": "sfta02.esm",
+    "LoserOfficial": true,
+    "Winner": "Mod029.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "AddedPersistLocationReferences",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     },
+     {
+      "Field": "AddedUniqueNpcs",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     },
+     {
+      "Field": "AddedSpecialReferences",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     },
+     {
+      "Field": "AddedInitiallyDisabledReferences",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     },
+     {
+      "Field": "AddedEnablePointReferences",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000816:Starfield.esm",
+    "RecordType": "Location",
+    "EditorID": "Rec021",
+    "Loser": "SFBGS050.esm",
+    "LoserOfficial": true,
+    "Winner": "Mod029.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "AddedUniqueNpcs",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     },
+     {
+      "Field": "AddedSpecialReferences",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     },
+     {
+      "Field": "AddedInitiallyDisabledReferences",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     },
+     {
+      "Field": "AddedEnablePointReferences",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000817:Starfield.esm",
+    "RecordType": "AffinityEvent",
+    "EditorID": "Rec022",
+    "Loser": "Mod030.esm",
+    "LoserOfficial": false,
+    "Winner": "Mod031.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "ActorReactions",
+      "WinnerChangedToo": false,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000818:Starfield.esm",
+    "RecordType": "Location",
+    "EditorID": "Rec023",
+    "Loser": "SFBGS050.esm",
+    "LoserOfficial": true,
+    "Winner": "Mod030.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "AddedUniqueNpcs",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     },
+     {
+      "Field": "AddedSpecialReferences",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     },
+     {
+      "Field": "AddedInitiallyDisabledReferences",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000819:Starfield.esm",
+    "RecordType": "Quest",
+    "EditorID": "Rec024",
+    "Loser": "ShatteredSpace.esm",
+    "LoserOfficial": true,
+    "Winner": "Mod031.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "VirtualMachineAdapter",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": true
+       },
+       {
+        "Text": "differs",
+        "Minor": true
+       },
+       {
+        "Text": "differs",
+        "Minor": true
+       },
+       {
+        "Text": "differs",
+        "Minor": true
+       },
+       {
+        "Text": "differs",
+        "Minor": true
+       },
+       {
+        "Text": "differs",
+        "Minor": true
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "000819:Starfield.esm",
+    "RecordType": "Quest",
+    "EditorID": "Rec024",
+    "Loser": "SFBGS050.esm",
+    "LoserOfficial": true,
+    "Winner": "Mod031.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "VirtualMachineAdapter",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": true
+       },
+       {
+        "Text": "differs",
+        "Minor": true
+       },
+       {
+        "Text": "differs",
+        "Minor": true
+       },
+       {
+        "Text": "differs",
+        "Minor": true
+       },
+       {
+        "Text": "differs",
+        "Minor": true
+       },
+       {
+        "Text": "differs",
+        "Minor": true
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "00081A:Starfield.esm",
+    "RecordType": "Quest",
+    "EditorID": "Rec025",
+    "Loser": "SFBGS050.esm",
+    "LoserOfficial": true,
+    "Winner": "Mod031.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "VirtualMachineAdapter",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": true
+       },
+       {
+        "Text": "differs",
+        "Minor": true
+       },
+       {
+        "Text": "differs",
+        "Minor": true
+       },
+       {
+        "Text": "differs",
+        "Minor": true
+       },
+       {
+        "Text": "differs",
+        "Minor": true
+       },
+       {
+        "Text": "differs",
+        "Minor": true
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": true
+       },
+       {
+        "Text": "changed",
+        "Minor": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "00081B:Starfield.esm",
+    "RecordType": "Quest",
+    "EditorID": "Rec026",
+    "Loser": "Mod031.esm",
+    "LoserOfficial": false,
+    "Winner": "Mod154.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "VirtualMachineAdapter",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": true
+       },
+       {
+        "Text": "differs",
+        "Minor": true
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": true
+       },
+       {
+        "Text": "changed",
+        "Minor": true
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "00081C:Starfield.esm",
+    "RecordType": "Quest",
+    "EditorID": "Rec027",
+    "Loser": "SFBGS050.esm",
+    "LoserOfficial": true,
+    "Winner": "Mod031.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "VirtualMachineAdapter",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": true
+       },
+       {
+        "Text": "differs",
+        "Minor": true
+       },
+       {
+        "Text": "differs",
+        "Minor": true
+       },
+       {
+        "Text": "differs",
+        "Minor": true
+       },
+       {
+        "Text": "differs",
+        "Minor": true
+       },
+       {
+        "Text": "differs",
+        "Minor": true
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "formKey": "00081D:Starfield.esm",
+    "RecordType": "Planet",
+    "EditorID": "Rec028",
+    "Loser": "Mod094.esm",
+    "LoserOfficial": false,
+    "Winner": "Mod116.esm",
+    "WinnerOfficial": false,
+    "Fields": [
+     {
+      "Field": "AddedWorldspaces",
+      "WinnerChangedToo": true,
+      "Differences": [
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       },
+       {
+        "Text": "differs",
+        "Minor": false
+       }
+      ],
+      "LoserChanges": [
+       {
+        "Text": "changed",
+        "Minor": false
+       },
+       {
+        "Text": "changed",
+        "Minor": false
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "itms": [],
+  "typeChanges": [],
+  "Errors": [],
+  "UnreadableFields": {}
+ },
+ "expect_040": {
+  "moves": [
+   "Mod025.esm",
+   "Mod028.esm",
+   "Mod029.esm",
+   "Mod031.esm"
+  ],
+  "score_current": 189,
+  "score_recommended": 156
+ }
+}

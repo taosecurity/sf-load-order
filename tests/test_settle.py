@@ -1,0 +1,252 @@
+"""Tests for the settle rule (recommend.settle, 0.4.1): a recommendation whose record moves rest on estimated costs
+is checked with one more sf-mod-check conflict run on the recommended order, or, when no check is possible, isn't
+given at all. So applying a recommendation and checking again says "keep your order".
+
+Fixtures: tests\\settle_case.json, a made-up 150-plugin load order shaped on a real check where no order keeps every
+record (companion reactions) and 0.4.0 recommended 4 moves that the next check undid. Its names, FormIDs and
+EditorIDs are made up. The fake sf-mod-check is the records tests' one (tests.test_candidate.FakeProgram)."""
+import copy
+import json
+import os
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from sf_load_order import model, recommend, records  # noqa: E402
+from tests.test_candidate import FakeProgram  # noqa: E402
+from tests.test_recommend import OFFICIAL, ctx_for, field, lost, make_lo, mods_of  # noqa: E402
+
+CASE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "settle_case.json")
+VERSION = "sf-mod-check 0.29.0 by someone - GPL-3.0"
+
+
+def load_case():
+    with open(CASE, encoding="utf-8") as f:
+        d = json.load(f)
+    lo = d["load_order"]
+    return d, model.LoadOrder(source=lo["source"], plugins=[model.Plugin(**p) for p in lo["plugins"]],
+                              mods=[model.Mod(**m) for m in lo["mods"]])
+
+
+def plan_040(lo, rec):
+    """plan() as 0.4.0's run called it: the climb on estimates, no settle check (sort still uses it this way)."""
+    current = lo.enabled()
+    fixed = {n.lower() for n in current if recommend._fixed(lo, n)}
+    movable = [n for n in current if n.lower() not in fixed]
+    edges, _ = recommend._edges(lo, movable)
+    pl = recommend.plan(current, movable, fixed, edges, [], rec, rules=recommend.game_rules(lo))
+    return pl, movable
+
+
+class RealNear(unittest.TestCase):
+    """The near-tie numbers are the real ones here (other test modules set them to 0 while they run)."""
+
+    def setUp(self):
+        self.t = tempfile.mkdtemp()
+        self.near = (recommend.NEAR_MIN, recommend.NEAR_SHARE)
+        recommend.NEAR_MIN, recommend.NEAR_SHARE = 10, 0.03
+        self.addCleanup(setattr, recommend, "NEAR_MIN", self.near[0])
+        self.addCleanup(setattr, recommend, "NEAR_SHARE", self.near[1])
+
+    def run_rec(self, lo, rec, fake=None, **opts):
+        out = os.path.join(self.t, "out")
+        if fake:
+            opts.update(sf_mod_check=fake, depth="medium")
+        ctx = ctx_for(out, lo, **opts)
+        ctx.results["records"] = rec
+        st = recommend.run(ctx)
+        return ctx, st, ctx.results["recommend"]
+
+    def texts(self, ctx, level=None):
+        return [f.text for f in ctx.report.findings if f.section == "recommend" and (level in (None, f.level))]
+
+
+class RealDataRegression(RealNear):
+    """The 2026-12-03 flip-flop (sf-load-order NOTES, "0.4.1"): 0.4.0 recommended 4 moves on an estimate (score 189
+    -> 156), and the check after applying them recommended moving back."""
+
+    def setUp(self):
+        super().setUp()
+        self.case, self.lo = load_case()
+        self.cj = self.case["conflicts"]
+        self.rec = records.analyse(self.cj, self.lo)
+        self.expect = self.case["expect_040"]
+
+    def flipped_entries(self):
+        """Indexes into conflicts.json's lost list of the pairs 0.4.0's climb flipped on an estimate."""
+        pl, _ = plan_040(self.lo, self.rec)
+        return sorted(i for k in pl["climb_estimated"] for i in self.rec["pairs"][k]["records"])
+
+    def fake(self, conflicts, **cfg):
+        self.lo.data = os.path.join(self.t, "Data")
+        os.makedirs(self.lo.data, exist_ok=True)
+        self.prog = FakeProgram(self.t)
+        return self.prog.write(conflicts=conflicts, version=VERSION, **cfg)
+
+    def test_040_climb_recommends_the_four_moves(self):
+        pl, movable = plan_040(self.lo, self.rec)
+        self.assertEqual(recommend.moved(pl["order"], movable), self.expect["moves"])
+        self.assertEqual((pl["score_current"], pl["score_recommended"]),
+                         (self.expect["score_current"], self.expect["score_recommended"]))
+        self.assertTrue(pl["estimate"])
+        self.assertTrue(pl["climb_estimated"])
+
+    def test_no_check_possible_keeps_the_order(self):
+        # no Data folder, so sf-mod-check can't check the moved order: an estimated saving never moves a plugin
+        self.assertIsNone(self.lo.data)
+        ctx, st, r = self.run_rec(self.lo, self.rec)
+        self.assertTrue(r["same_as_current"])
+        self.assertEqual(r["moves"], [])
+        self.assertEqual(ctx.report.recommended, self.lo.enabled())
+        self.assertIsNone(r["verified"])
+        self.assertEqual(r["score_recommended"], self.expect["score_current"])
+        [note] = [f for f in ctx.report.findings if f.data.get("estimated_moves")]
+        self.assertEqual(note.data["estimated_moves"], 4)
+        self.assertIn("4 possible move(s) rest on estimated costs", note.text)
+        self.assertIn("no Data folder", note.text)
+
+    def test_check_that_misses_the_threshold_keeps_the_order(self):
+        # sf-mod-check on the moved order: the plugins moved below now lose the same changes the other way round
+        moved_cj = copy.deepcopy(self.cj)
+        for i in self.flipped_entries():
+            e = moved_cj["lost"][i]
+            e["Loser"], e["Winner"] = e["Winner"], e["Loser"]
+        fake = self.fake(moved_cj)
+        ctx, st, r = self.run_rec(self.lo, self.rec, fake)
+        conflict_calls = [c for c in self.prog.calls() if c and c[0] == "conflict"]
+        self.assertEqual(len(conflict_calls), 1)
+        self.assertIn("--no-assets", conflict_calls[0])
+        self.assertTrue(conflict_calls[0][conflict_calls[0].index("--out") + 1].endswith("conflict-recommended"))
+        seen = [x[1:] for x in self.prog.plugins_seen() if x.startswith("*")]
+        self.assertEqual(recommend.moved(seen, mods_of_case(self.lo)), self.expect["moves"])  # the moved order
+        self.assertTrue(r["same_as_current"])
+        self.assertEqual(ctx.report.recommended, self.lo.enabled())
+        self.assertEqual((r["verified"], r["score_checked"]), (False, self.expect["score_current"]))
+        [t] = [x for x in self.texts(ctx) if x.startswith("Keep ")]
+        self.assertIn("checked with sf-mod-check on the recommended order: they would save nothing", t)
+        self.assertIn(f"loss score {self.expect['score_current']} now, {self.expect['score_current']} after", t)
+        self.assertTrue(all("too small" in x["why"] or "checked with sf-mod-check" in x["why"]
+                            for x in r["rejected"] if x["why"] != "not tried"))
+
+    def test_check_that_clears_the_threshold_recommends(self):
+        # sf-mod-check on the moved order: the flipped pairs' losses are gone (the moved plugins lose nothing there)
+        gone = set(self.flipped_entries())
+        moved_cj = copy.deepcopy(self.cj)
+        moved_cj["lost"] = [e for i, e in enumerate(moved_cj["lost"]) if i not in gone]
+        exact = recommend.scorer(records.analyse(moved_cj, self.lo))(self.lo.enabled())[0]  # no pair flipped
+        self.assertLessEqual(exact, self.expect["score_current"] - recommend.threshold(self.expect["score_current"]))
+        fake = self.fake(moved_cj)
+        ctx, st, r = self.run_rec(self.lo, self.rec, fake)
+        self.assertFalse(r["same_as_current"])
+        self.assertEqual([m["plugin"] for m in r["moves"]], self.expect["moves"])
+        self.assertEqual((r["verified"], r["score_checked"], r["score_recommended"], r["estimate"]),
+                         (True, exact, exact, False))
+        self.assertTrue(any("was checked: sf-mod-check ran on the recommended order" in x for x in self.texts(ctx)))
+        self.assertFalse(any("(estimated)" in m["reason"] for m in r["moves"]))
+
+    def test_failed_check_run_cautions_and_keeps_the_order(self):
+        fake = self.fake(None, exit=2, result="RESULT: CANNOT CHECK, a made-up reason")
+        ctx, st, r = self.run_rec(self.lo, self.rec, fake)
+        self.assertTrue(r["same_as_current"])
+        self.assertIsNone(r["verified"])
+        [c] = self.texts(ctx, "caution")
+        self.assertIn("couldn't be checked: sf-mod-check conflict ended with exit code 2", c)
+        self.assertTrue(any("4 possible move(s) rest on estimated costs" in x for x in self.texts(ctx, "note")))
+
+    def test_report_json_carries_the_check(self):
+        from sf_load_order import report
+        ctx, st, r = self.run_rec(self.lo, self.rec)
+        ctx.report.sections["recommend"] = st
+        d = report._results_summary(ctx)["recommend"]
+        self.assertEqual((d["verified"], d["score_checked"]), (None, None))
+
+
+def mods_of_case(lo):
+    return [p.name for p in lo.plugins if p.enabled and not p.official and not p.dropped]
+
+
+class TwoRounds(RealNear):
+    """Check A recommends B (sf-mod-check checks B exactly); checking B on B's own data keeps B. Made-up plugins."""
+
+    def lo(self, order):
+        lo = make_lo(order)
+        lo.data = os.path.join(self.t, "Data")
+        os.makedirs(lo.data, exist_ok=True)
+        return lo
+
+    def cj(self, lo, entries):
+        return {"generated": "x", "loadOrder": [{"FileName": n, "Official": n in OFFICIAL, "Masters": []}
+                                                for n in lo.enabled()], "lost": entries}
+
+    def test_applied_recommendation_is_kept_on_the_next_check(self):
+        four = [field(f) for f in ("Keywords", "Race", "Class", "Voice")]  # 4 functional fields: 12 points
+        a = self.lo(["Outpost.esm", "Hauler.esm", "Shipyard.esm"])
+        # order A: Outpost.esm loses 4 fields of one record to Hauler.esm, which didn't change them itself
+        cj_a = self.cj(a, [lost("000801:Starfield.esm", "Outpost.esm", "Hauler.esm", four, edid="RecA")])
+        b_order = ["Hauler.esm", "Outpost.esm", "Shipyard.esm"]  # Outpost.esm moves just below Hauler.esm
+        b = self.lo(b_order)
+        # order B (what sf-mod-check finds there): Hauler.esm loses only a name (1 point) to Outpost.esm
+        cj_b = self.cj(b, [lost("000801:Starfield.esm", "Hauler.esm", "Outpost.esm", [field("Name")],
+                                edid="RecA")])
+        prog = FakeProgram(self.t)
+        fake = prog.write(conflicts=cj_b, version=VERSION)
+        ctx, st, r = self.run_rec(a, records.analyse(cj_a, a), fake)
+        self.assertEqual(mods_of(r["order"]), b_order)
+        self.assertEqual((r["verified"], r["score_current"], r["score_recommended"]), (True, 12, 1))
+
+        # round 2: the applied order B, checked on its own data: keep it, and no extra run is needed
+        fake = prog.write(conflicts=cj_a, version=VERSION)
+        calls = len(prog.calls())
+        ctx, st, r = self.run_rec(b, records.analyse(cj_b, b), fake)
+        self.assertTrue(r["same_as_current"])
+        self.assertEqual(r["score_current"], 1)
+        self.assertEqual([c for c in prog.calls()[calls:] if c[0] == "conflict"], [])
+
+    def test_estimate_that_would_flip_back_is_checked_and_kept(self):
+        # 0.4.0's flip-flop: on order A the estimate says moving Outpost.esm below saves all 12 points, but on the
+        # moved order sf-mod-check finds Hauler.esm losing as much the other way round
+        four = [field(f) for f in ("Keywords", "Race", "Class", "Voice")]
+        a = self.lo(["Outpost.esm", "Hauler.esm"])
+        cj_a = self.cj(a, [lost("000801:Starfield.esm", "Outpost.esm", "Hauler.esm", four, edid="RecA")])
+        cj_b = self.cj(a, [lost("000801:Starfield.esm", "Hauler.esm", "Outpost.esm", four, edid="RecA")])
+        prog = FakeProgram(self.t)
+        fake = prog.write(conflicts=cj_b, version=VERSION)
+        ctx, st, r = self.run_rec(a, records.analyse(cj_a, a), fake)
+        self.assertTrue(r["same_as_current"])
+        self.assertEqual((r["verified"], r["score_checked"]), (False, 12))
+
+    def test_exact_saving_needs_no_check(self):
+        a = self.lo(["Outpost.esm", "Hauler.esm"])
+        rec = records.analyse(self.cj(a, [lost("000801:Starfield.esm", "Outpost.esm", "Hauler.esm",
+                                                [field(f) for f in ("Keywords", "Race", "Class", "Voice")])]), a)
+        for p in rec["pairs"]:
+            p["cost_complete"] = True  # a cost known in full (no sf-mod-check writes this yet)
+        prog = FakeProgram(self.t)
+        fake = prog.write(conflicts=None, version=VERSION)
+        ctx, st, r = self.run_rec(a, rec, fake)
+        self.assertEqual(mods_of(r["order"]), ["Hauler.esm", "Outpost.esm"])
+        self.assertIsNone(r["verified"])
+        self.assertFalse(r["estimate"])
+        self.assertEqual(prog.calls(), [])
+
+
+class Light(RealNear):
+    def test_light_depth_is_no_check(self):
+        lo = make_lo(["A.esm"])
+        lo.data = self.t
+        ctx = ctx_for(self.t, lo, depth="light")
+        self.assertEqual(recommend.check_order(ctx, lo, lo.enabled())[:2], (None, "--depth light reads no records"))
+
+    def test_mo2_mods_outside_data_is_no_check(self):
+        lo = make_lo(["A.esm"], source="mo2")
+        lo.data = self.t  # A.esm isn't in it
+        ctx = ctx_for(self.t, lo, depth="medium")
+        rec, why, failed = recommend.check_order(ctx, lo, lo.enabled())
+        self.assertIsNone(rec)
+        self.assertIn("--mo2", why)
+        self.assertIsNone(failed)
+
+
+if __name__ == "__main__":
+    unittest.main()
