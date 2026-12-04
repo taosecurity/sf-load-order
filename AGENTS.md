@@ -55,7 +55,7 @@ Run in the unzipped folder:
 Expect exit code 0 and these four lines (the byline, then three credit lines):
 
 ```
-sf-load-order 0.4.0 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
+sf-load-order 0.4.1 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
 Reads LOOT's Starfield masterlist (CC0 1.0) from your own LOOT install when it's there.
 Record conflicts come from sf-mod-check (https://github.com/taosecurity/sf-mod-check), when installed.
 This is free software: you may share and change it under the GPL-3.0. It comes with no warranty.
@@ -314,7 +314,7 @@ credits and writes nothing. Screen output keeps the console's character set and 
 - `from-save` estimates the order of a save's three plugin lists together; a save holds no disabled plugins and no mod
   names, so "What you need" can name a plugin without naming its mod. It can't read a save version that sf-save-reader
   can't read.
-- A suggested order with "estimate" in its score is based on partial data: the moved mods should be checked in game.
+- A suggested order with "estimate" in its score is based on partial data: the moved mods should be checked in game. Since 0.4.1 a move that rests on estimated costs is recommended only after one more `sf-mod-check conflict` run on the recommended order confirms it (`results.recommend.verified`, `score_checked`); with no check possible, only exactly known savings move a plugin, and a note says how many moves were left out.
 - When the suggested order saves less than 10 points or 3% (whichever is more), the current order is kept.
 - Don't use it while the game or the mod manager is changing the load order; run it after deploying.
 - Off Windows, a Vortex mod id ending in a dot (`Mod9.`) doesn't match a staging folder copied from Windows (`Mod9`).

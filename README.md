@@ -21,7 +21,7 @@ never loads.
 
 ```
 > .\sf-load-order.cmd --plugins-txt Plugins.txt --data Data --depth light --no-state
-sf-load-order 0.4.0 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
+sf-load-order 0.4.1 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
 RESULT: 1 problem(s), 2 caution(s), 1 note(s) (report: sf-load-order-report\report.txt)
 ```
 
@@ -88,7 +88,7 @@ RESULT line like the one below; the counts depend on your load order:
 
 ```
 > .\sf-load-order.cmd
-sf-load-order 0.4.0 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
+sf-load-order 0.4.1 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
 RESULT: 0 problem(s), 2 caution(s), 5 note(s) (report: sf-load-order-report\report.txt)
 ```
 
@@ -114,12 +114,12 @@ Two details matter only if a script reads the output:
 1. Install Python 3.11 or newer from [python.org](https://www.python.org/downloads/). On the first screen of the
    installer, tick **Add python.exe to PATH**. To check that it worked, open a new Command Prompt and type
    `python --version`. It should print a version number. (The tool itself needs only Python 3.9 or newer.)
-2. Download `sf-load-order-0.4.0.zip` from the [GitHub releases](https://github.com/taosecurity/sf-load-order/releases).
-   If you like, check it against the `.sha256` file next to it with `certutil -hashfile sf-load-order-0.4.0.zip SHA256`.
+2. Download `sf-load-order-0.4.1.zip` from the [GitHub releases](https://github.com/taosecurity/sf-load-order/releases).
+   If you like, check it against the `.sha256` file next to it with `certutil -hashfile sf-load-order-0.4.1.zip SHA256`.
 3. Unzip it anywhere, for example into your Documents folder.
 4. Open the unzipped folder in File Explorer, click the address bar at the top, type `cmd` and press Enter. A Command
    Prompt window opens in that folder, ready for the commands in this README.
-5. Run `.\sf-load-order.cmd --version`. It should print the byline, starting `sf-load-order 0.4.0 by Richard Bejtlich`.
+5. Run `.\sf-load-order.cmd --version`. It should print the byline, starting `sf-load-order 0.4.1 by Richard Bejtlich`.
 
 `.\sf-load-order.cmd` works in both Command Prompt and PowerShell. It only starts `python -I sf-load-order.py` with
 the options you give it, so you can also run that line yourself (on Linux you must: see [Linux](#linux)).
@@ -458,9 +458,19 @@ Moves that would change which copy of an archived file wins are pointed out.
 
 - **The near-tie rule**: when the moves would save less than 10 points, or less than 3% of your current score
   (whichever is more), your order is kept. Small differences aren't worth reshuffling a working setup.
-- **Estimates**: sf-mod-check's conflicts.json lists only the losses of the order it checked. When a pair is
-  flipped, the cost to the other plugin is known only for fields both changed, so the recommended order's score is
-  then marked as an estimate. Check the moved mods in game after applying it.
+- **Estimates and the check run** (0.4.1): sf-mod-check's conflicts.json lists only the losses of the order it
+  checked. When a pair is flipped, the cost to the other plugin is known only for fields both changed, so a saving
+  that rests on a flipped pair is only an estimate. An estimate alone never moves a plugin, because the next check,
+  which sees the moved order's own losses, could undo the move and the recommendation would flip back and forth.
+  Instead, when the moves rest on estimated costs and sf-mod-check can run, sf-load-order runs `sf-mod-check conflict`
+  once more on the recommended order. The moves stand only when that exact score is lower than your current one by
+  at least the near-tie threshold; the report then says the score was checked. Otherwise your order is kept, and a
+  note gives both exact scores. Because every recommended order has been checked, a re-check of one you applied says
+  there is nothing to change, unless your plugins or their data changed.
+- **No check possible** (depth light, no sf-mod-check, no Data folder, mods outside Data under MO2, or the check run
+  failed or timed out): a move is recommended only when its saving is known exactly. A note says how many possible
+  moves rest on estimated costs and that a run with sf-mod-check checks them; a failed check run adds a caution with
+  the reason. Check the moved mods in game after applying a recommendation.
 - **Without record data** (depth light, or no sf-mod-check), the order can't be rated: only master order and your
   picks are applied.
 - **`--loot-order <file>`**: give a Plugins.txt sorted by LOOT, and the report says how many plugins LOOT places
@@ -509,7 +519,7 @@ its own (OldShipMod), so it is left out of the comparison:
 
 ```
 > .\sf-load-order.cmd candidate ShipMod-0.3.0.zip --mo2 mo2 --data game\Data --no-state --out out
-sf-load-order 0.4.0 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
+sf-load-order 0.4.1 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
 RESULT: 0 problem(s), 2 caution(s), 1 note(s) (report: out\report.txt)
 ```
 
@@ -606,7 +616,7 @@ after `ExampleArmor.esm`. Its second rule, that `ExampleQuests.esm` loads after 
 
 ```
 > .\sf-load-order.cmd sort --plugins-txt Plugins.txt --data Data --depth light --no-state --no-loot --rules my-rules.json
-sf-load-order 0.4.0 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
+sf-load-order 0.4.1 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
 RESULT: 0 problem(s), 1 caution(s), 1 note(s) (report: out\report.txt)
 ```
 
@@ -862,7 +872,7 @@ already in your file and writes nothing. Each command takes `--json FILE` to wri
 | Depth | What runs | Time |
 |---|---|---|
 | `light` | Everything except record conflicts: inputs, masters and order, patches, clashes, archives, loose files and the suggested order (masters and picks only). | Seconds, plus the first read of large archives. |
-| `medium` | Adds record conflicts through `sf-mod-check conflict`. This is the default. Without sf-mod-check the record section is skipped with how to get it, which is the same as light. | A few minutes on a big load order (it reads every plugin). |
+| `medium` | Adds record conflicts through `sf-mod-check conflict`. This is the default. Without sf-mod-check the record section is skipped with how to get it, which is the same as light. | A few minutes on a big load order (it reads every plugin). A recommendation whose moves rest on estimated costs adds one more `sf-mod-check conflict` run to check them (about 2 more minutes on a 150-plugin order). |
 | `heavy` | Adds `sf-mod-check check` on each enabled mod plugin, for identical-to-master records (ITMs) and deleted references. | Several seconds per plugin. |
 
 For `candidate`, `light` compares file names only (seconds), `medium` compares file contents and runs one
@@ -952,7 +962,7 @@ Schema 1. Top-level keys:
 | `sections` | Per section (`inputs`, `order`, `patches`, `clashes`, `archives`, `loose`, `rules`, `records`, `recommend`; a `candidate` run has `inputs` and `candidate`): `status` (`done`, `skipped`, `failed` or `missing`), `why` when it didn't run, and a few counts (for example `patches.built_for_old`, the plugins still built for an older kind of a master). |
 | `recommended` | The suggested order as plugin names, or `null` when none was worked out. |
 | `outputs` | Each file written, by role (`txt`, `html`, `json`, `plugins_txt`, `loadorder_txt` for MO2, `vortex_json` for Vortex, `how_to`). |
-| `results` | A summary per section, counts only (for example `records.ratings`, `archives.pairs_by_advice`, `recommend.score_current` and `score_recommended`, `recommend.estimate`, `recommend.moves`). |
+| `results` | A summary per section, counts only (for example `records.ratings`, `archives.pairs_by_advice`, `recommend.score_current` and `score_recommended`, `recommend.estimate`, `recommend.moves`, and (0.4.1) `recommend.verified` (`true` when the check run confirmed the moves, `false` when it found them not worth it, `null` when no check ran) and `recommend.score_checked` (that run's exact score)). |
 | `left_out` | What the summary leaves out and where to find it (for example the lost records with their field values, which stay in sf-mod-check's conflicts.json and report.html). |
 
 New in 0.2.0 (nothing was renamed):
@@ -995,9 +1005,10 @@ before you post it.
 
 ## Known limits
 
-These are known and left as they are in 0.4.0, because they need an unusual setup or cause no harm:
+These are known and left as they are in 0.4.1, because they need an unusual setup or cause no harm:
 
 - `from-save`: the order of the three lists together (full, medium, light) isn't in a save; it is estimated from your order files and the plugins' masters. A place marked `sort` or `guessed` may be wrong; the report counts them.
+- `from-save` without `--data` takes `.esm` and `.esl` files, and plugins the save loads before one of them, as master plugins; a master-flagged `.esp` that the save loads after its list's last `.esm` or `.esl` can't be told apart without `--data`.
 - A save holds only the plugins that were enabled. Disabled plugins, and the mods (and their files) that hold the plugins, aren't in it, so "What you need" can name a plugin but not always the mod.
 - Vortex's Load Order page imports an order only for plugins it has installed; the others are left out until you install them.
 - A save version that sf-save-reader can't read is reported with its reason (exit 2, or a note in `match-saves`).
