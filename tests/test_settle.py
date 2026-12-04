@@ -19,6 +19,7 @@ from tests.test_recommend import OFFICIAL, ctx_for, field, lost, make_lo, mods_o
 
 CASE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "settle_case.json")
 VERSION = "sf-mod-check 0.29.0 by someone - GPL-3.0"
+PICKED = ["Outpost.esm", "Hauler.esm", "Shipyard.esm", "Dock.esm"]  # TwoRounds.picked with only the pick applied
 
 
 def load_case():
@@ -49,12 +50,14 @@ class RealNear(unittest.TestCase):
         self.addCleanup(setattr, recommend, "NEAR_MIN", self.near[0])
         self.addCleanup(setattr, recommend, "NEAR_SHARE", self.near[1])
 
-    def run_rec(self, lo, rec, fake=None, **opts):
+    def run_rec(self, lo, rec, fake=None, picks=None, **opts):
         out = os.path.join(self.t, "out")
         if fake:
             opts.update(sf_mod_check=fake, depth="medium")
         ctx = ctx_for(out, lo, **opts)
         ctx.results["records"] = rec
+        if picks:
+            ctx.results["picks"] = picks
         st = recommend.run(ctx)
         return ctx, st, ctx.results["recommend"]
 
@@ -164,6 +167,10 @@ class RealDataRegression(RealNear):
                          (True, exact, exact, False))
         self.assertTrue(any("was checked: sf-mod-check ran on the recommended order" in x for x in self.texts(ctx)))
         self.assertFalse(any("(estimated)" in m["reason"] for m in r["moves"]))
+        # 0.4.1 code-review round 1: the flipped pairs' costs are still the data's partial ones, so report.json
+        # keeps cost_complete as the data gives it and says "checked" instead
+        self.assertTrue(r["flipped"])
+        self.assertTrue(all(x["checked"] and not x["cost_complete"] for x in r["flipped"]))
 
     def test_failed_check_run_cautions_and_keeps_the_order(self):
         fake = self.fake(None, exit=2, result="RESULT: CANNOT CHECK, a made-up reason")
@@ -172,7 +179,11 @@ class RealDataRegression(RealNear):
         self.assertIsNone(r["verified"])
         [c] = self.texts(ctx, "caution")
         self.assertIn("couldn't be checked: sf-mod-check conflict ended with exit code 2", c)
-        self.assertTrue(any("4 possible move(s) rest on estimated costs" in x for x in self.texts(ctx, "note")))
+        [note] = [f for f in ctx.report.findings if f.data.get("estimated_moves")]
+        self.assertIn("4 possible move(s) rest on estimated costs", note.text)
+        # 0.4.1 code-review round 1: the fix pointed at --depth medium and sf-mod-check 0.8.0, which the run had
+        self.assertIn("See the caution about the check run", note.fix)
+        self.assertNotIn("--depth medium", note.fix)
 
     def test_report_json_carries_the_check(self):
         from sf_load_order import report
@@ -235,6 +246,56 @@ class TwoRounds(RealNear):
         ctx, st, r = self.run_rec(a, records.analyse(cj_a, a), fake)
         self.assertTrue(r["same_as_current"])
         self.assertEqual((r["verified"], r["score_checked"]), (False, 12))
+
+    def picked(self, lo_maker):
+        """Order Outpost, Hauler, Dock, Shipyard. Dock.esm loses 4 fields to Shipyard.esm and the user's pick puts
+        it after Shipyard.esm (an estimated flip: known cost 0, gain 12); Outpost.esm loses 4 fields to Hauler.esm,
+        which the climb would flip on an estimate."""
+        four = [field(f) for f in ("Keywords", "Race", "Class", "Voice")]
+        a = lo_maker(["Outpost.esm", "Hauler.esm", "Dock.esm", "Shipyard.esm"])
+        cj_a = self.cj(a, [lost("000801:Starfield.esm", "Outpost.esm", "Hauler.esm", four, edid="RecA"),
+                           lost("000802:Starfield.esm", "Dock.esm", "Shipyard.esm", four, edid="RecB")])
+        return a, cj_a, four, [{"entry": 1, "plugin": "Dock.esm", "after": "Shipyard.esm", "why": None,
+                                "date": None, "active": True}]
+
+    def test_kept_note_names_the_order_with_picks(self):
+        # 0.4.1 code-review round 1: the kept note said "loss score X now", but X is the order with the picks and
+        # master fixes applied, not the current order the line above it scores
+        a, cj_a, four, picks = self.picked(self.lo)
+        cj_b = self.cj(a, [lost("000801:Starfield.esm", "Hauler.esm", "Outpost.esm", four, edid="RecA")])
+        prog = FakeProgram(self.t)
+        ctx, st, r = self.run_rec(a, records.analyse(cj_a, a), prog.write(conflicts=cj_b, version=VERSION),
+                                  picks=picks)
+        self.assertEqual((r["verified"], r["score_current"], r["score_checked"]), (False, 24, 12))
+        self.assertEqual(mods_of(r["order"]), PICKED)  # the pick only
+        [t] = [x for x in self.texts(ctx) if "left out" in x]
+        self.assertIn("(loss score 12 with your picks and master fixes alone, 12 after the moves", t)
+        self.assertNotIn("12 now", t)
+
+    def test_no_check_scores_are_the_datas_own(self):
+        # 0.4.1 code-review round 1: with no check possible, the recommended score counted the pick's estimated
+        # flip at max(known cost, gain) (24), the climb's guard, instead of the data's own estimate (12)
+        a, cj_a, four, picks = self.picked(make_lo)
+        self.assertIsNone(a.data)
+        ctx, st, r = self.run_rec(a, records.analyse(cj_a, a), picks=picks)
+        self.assertEqual(mods_of(r["order"]), PICKED)
+        self.assertIsNone(r["verified"])
+        self.assertEqual((r["score_current"], r["score_recommended"]), (24, 12))
+        self.assertTrue(r["estimate"])
+
+    def test_conflicts_for_another_order_is_no_check(self):
+        # 0.4.1 code-review round 1: data made for another load order was compared with a new run's exact score
+        a = self.lo(["Outpost.esm", "Hauler.esm"])
+        four = [field(f) for f in ("Keywords", "Race", "Class", "Voice")]
+        rec = records.analyse(self.cj(a, [lost("000801:Starfield.esm", "Outpost.esm", "Hauler.esm", four)]), a)
+        rec["source"], rec["differs"] = "file", {"missing": [], "extra": [], "order": True}
+        prog = FakeProgram(self.t)
+        ctx, st, r = self.run_rec(a, rec, prog.write(conflicts=None, version=VERSION))
+        self.assertEqual([c for c in prog.calls() if c and c[0] == "conflict"], [])
+        self.assertTrue(r["same_as_current"])
+        [note] = [f for f in ctx.report.findings if f.data.get("estimated_moves")]
+        self.assertIn("made for a different load order", note.text)
+        self.assertIn("without --conflicts", note.fix)
 
     def test_exact_saving_needs_no_check(self):
         a = self.lo(["Outpost.esm", "Hauler.esm"])

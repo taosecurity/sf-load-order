@@ -463,15 +463,15 @@ Moves that would change which copy of an archived file wins are pointed out.
   that rests on a flipped pair is only an estimate. An estimate alone never moves a plugin, because the next check,
   which sees the moved order's own losses, could undo the move and the recommendation would flip back and forth.
   Instead, when the moves rest on estimated costs and sf-mod-check can run, sf-load-order runs `sf-mod-check conflict`
-  once more on the recommended order. The moves stand only when that exact score is lower than your current one by
-  at least the near-tie threshold; the report then says the score was checked. Otherwise your order is kept, and a
-  note gives both exact scores. Because every recommended move rests on an exact score, a re-check of an order you
-  applied never leads back to your earlier order, unless your plugins or their data changed; it says there is
-  nothing to change unless it finds a move that is better still.
-- **No check possible** (depth light, no sf-mod-check, no Data folder, mods outside Data under MO2, or the check run
-  failed or timed out): a move is recommended only when its saving is known exactly. A note says how many possible
-  moves rest on estimated costs and that a run with sf-mod-check checks them; a failed check run adds a caution with
-  the reason. Check the moved mods in game after applying a recommendation.
+  once more on the recommended order. The moves stand only when that exact score is lower than your current one
+  (with your picks and master fixes applied) by at least the near-tie threshold; the report then says the score was
+  checked. Otherwise your order is kept, and a note gives both exact scores. Because every recommended move rests on
+  an exact score, a re-check of an order you applied never leads back to your earlier order, unless your plugins or
+  their data changed; it says there is nothing to change unless it finds a move that is better still.
+- **No check possible** (depth light, no sf-mod-check, no Data folder, mods outside Data under MO2, a `--conflicts`
+  file made for another load order, or the check run failed or timed out): a move is recommended only when its
+  saving is known exactly. A note says how many possible moves rest on estimated costs and that a run with
+  sf-mod-check checks them; a failed check run adds a caution with the reason. Check the moved mods in game after applying a recommendation.
 - **Without record data** (depth light, or no sf-mod-check), the order can't be rated: only master order and your
   picks are applied.
 - **`--loot-order <file>`**: give a Plugins.txt sorted by LOOT, and the report says how many plugins LOOT places
