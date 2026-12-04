@@ -73,7 +73,7 @@ class KeepTests(unittest.TestCase):
         self.assertIn("2 file(s) copied", out)
 
     def test_log_refuses_a_kept_copy_anywhere(self):
-        # 0.4.1 (R1-REVIEW 7.3): a kept copy's name is refused even outside --orders (it may sit in another orders
+        # 0.4.1: a kept copy's name is refused even outside --orders (it may sit in another orders
         # folder), and so is any file inside --orders
         self.assertEqual(self.run_keep("--plugins-txt", self.src)[0], 0)
         kept = os.path.join(self.out, self.names()[0])

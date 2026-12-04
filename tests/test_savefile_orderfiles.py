@@ -284,7 +284,7 @@ class OrderFileTests(unittest.TestCase):
         self.assertTrue(any("not valid JSON" in n for n in notes), notes)
 
     def test_skipped_files_are_one_note_per_reason(self):
-        # 0.4.1 (R1-REVIEW 7.5): a Vortex export folder skips one modlist per export set (144 notes on a real folder)
+        # 0.4.1: a Vortex export folder skips one modlist per export set (144 notes on a real folder)
         ml = json.dumps([{"name": "Mod", "game": "starfield", "modId": 1, "vortexId": "Mod 1", "enabled": True}])
         for i in range(6):
             write(os.path.join(self.tmp, f"vortex-starfield-P-modlist-backup-2026010{i}-030405.json"), ml)
@@ -299,7 +299,7 @@ class OrderFileTests(unittest.TestCase):
         self.assertTrue([n for n in notes if "notes.txt: skipped," in n], notes)
 
     def test_paths_in_notes_are_escaped(self):
-        # 0.4.1 (R1-REVIEW 7.11): a bidi override in a file or folder name can't rewrite the terminal line
+        # 0.4.1: a bidi override in a file or folder name can't rewrite the terminal line
         try:
             write(os.path.join(self.tmp, "evil‮txt.json"), "{nope")
         except OSError:

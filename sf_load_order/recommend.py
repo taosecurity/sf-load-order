@@ -563,7 +563,11 @@ def settle(ctx, lo, current, movable, fixed, edges, applied, rec, rules, pl):
                 "they would save nothing" if saving == 0 else f"they would lose {-saving} more")
         kept = (f"checked with sf-mod-check on the recommended order: {what} (loss score {base} now, {exact} after "
                 "the moves; lower is better)")
+        # the check judged only the pairs the climb flipped: the others keep the climb's own reason
+        first = {(x["loser"], x["winner"]): x["why"] for x in pl["rejected"]}
         pl = plan(current, movable, fixed, edges, applied, rec, rules=rules, kept_why=kept)
+        for x in pl["rejected"]:
+            x["why"] = first.get((x["loser"], x["winner"]), x["why"])
         return pl, False, exact, kept
     if failed:
         log.info(SECTION, f"settle: the check run failed: {failed}")

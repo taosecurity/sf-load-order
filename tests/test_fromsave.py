@@ -223,14 +223,14 @@ class FromSaveTests(unittest.TestCase):
         self.assertTrue(any("warning(s)" in n for n in d["notes"]))
 
     def test_quiet_shows_a_mistyped_orders_folder(self):
-        # 0.4.1 (R1-REVIEW 7.13): the note was only in the report file
+        # 0.4.1: the note was only in the report file
         code, out = self.go("--orders", os.path.join(self.tmp, "ordres"))
         self.assertEqual(code, 0, out)
         self.assertIn("Note: " + os.path.join(self.tmp, "ordres") + ": not a folder, skipped", out)
         self.assertEqual(out.count("RESULT:"), 1)
 
     def test_unsure_is_one_word_in_heading_and_result(self):
-        # 0.4.1 (R1-REVIEW 7.15): the heading said "guessed" for sort and guessed places, the RESULT line too
+        # 0.4.1: the heading said "guessed" for sort and guessed places, the RESULT line too
         code, out = self.go()
         self.assertEqual(code, 0, out)
         self.assertRegex(out, r"RESULT: 5 plugins ordered, \d+ unsure \(out: ")
@@ -239,14 +239,14 @@ class FromSaveTests(unittest.TestCase):
         self.assertNotIn("Places that were guessed", report)
 
     def test_log_inside_a_new_out_folder(self):
-        # 0.4.1 (R1-REVIEW 7.4): --out is made before --log is opened, so the first run can log into it
+        # 0.4.1: --out is made before --log is opened, so the first run can log into it
         log_path = os.path.join(self.out, "run.log")
         code, out = self.go("--log", log_path)
         self.assertEqual(code, 0, out)
         self.assertGreater(os.path.getsize(log_path), 0)
 
     def test_log_inside_an_orders_folder_is_refused(self):
-        # 0.4.1 (R1-REVIEW 7.3)
+        # 0.4.1
         kept = self.order_file("Alpha.esm", "Beta.esm")
         notes = write(os.path.join(os.path.dirname(kept), "my-notes.txt"), "*Alpha.esm\n")
         code, out = self.go("--orders", os.path.dirname(kept), "--log", notes)

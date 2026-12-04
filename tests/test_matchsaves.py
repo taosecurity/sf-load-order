@@ -186,7 +186,7 @@ class MatchSavesTests(unittest.TestCase):
         self.assertIn("4 plugins besides the game's own", self.go()[1])
 
     def test_text_names_missing_and_extra_plugins(self):
-        # 0.4.1 (R1-REVIEW 7.12): the text output names the first few, not only --json
+        # 0.4.1: the text output names the first few, not only --json
         self.order("20260101-000000", "Alpha.esm", "Beta.esm", "Extra1.esm", "Extra2.esm", "Extra3.esm",
                    "Extra4.esm", "Extra5.esm", "Extra6.esm")
         code, out = self.go()
@@ -195,7 +195,7 @@ class MatchSavesTests(unittest.TestCase):
         self.assertIn("in the file only: Extra1.esm, Extra2.esm, Extra3.esm, Extra4.esm, Extra5.esm, and 1 more", out)
 
     def test_log_inside_an_orders_folder_is_refused(self):
-        # 0.4.1 (R1-REVIEW 7.3): a --log inside an --orders folder could empty a kept copy the run reads
+        # 0.4.1: a --log inside an --orders folder could empty a kept copy the run reads
         kept = self.order("20260101-000000", "Alpha.esm", "Beta.esm", "Gamma.esm", "Delta.esm")
         for target in (kept, os.path.join(self.orders, "run.log")):
             code, out = self.go("--log", target)

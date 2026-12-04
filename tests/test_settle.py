@@ -63,7 +63,7 @@ class RealNear(unittest.TestCase):
 
 
 class RealDataRegression(RealNear):
-    """The 2026-12-03 flip-flop (sf-load-order NOTES, "0.4.1"): 0.4.0 recommended 4 moves on an estimate (score 189
+    """The 2026-12-03 flip-flop on a real 150-plugin order: 0.4.0 recommended 4 moves on an estimate (score 189
     -> 156), and the check after applying them recommended moving back."""
 
     def setUp(self):
@@ -126,8 +126,28 @@ class RealDataRegression(RealNear):
         [t] = [x for x in self.texts(ctx) if x.startswith("Keep ")]
         self.assertIn("checked with sf-mod-check on the recommended order: they would save nothing", t)
         self.assertIn(f"loss score {self.expect['score_current']} now, {self.expect['score_current']} after", t)
-        self.assertTrue(all("too small" in x["why"] or "checked with sf-mod-check" in x["why"]
-                            for x in r["rejected"] if x["why"] != "not tried"))
+        self.assertTrue(any("checked with sf-mod-check" in x["why"] for x in r["rejected"]))
+
+    def test_check_names_only_the_pairs_it_checked(self):
+        # 0.4.1 bug hunt: a pair the climb had already kept for its own reason was reported as "checked with
+        # sf-mod-check" too, though the check judged only the pairs the climb flipped
+        pl, _ = plan_040(self.lo, self.rec)
+        first = {(x["loser"], x["winner"]): x["why"] for x in pl["rejected"]}
+        self.assertTrue(first)
+        moved_cj = copy.deepcopy(self.cj)
+        for i in self.flipped_entries():
+            e = moved_cj["lost"][i]
+            e["Loser"], e["Winner"] = e["Winner"], e["Loser"]
+        ctx, st, r = self.run_rec(self.lo, self.rec, self.fake(moved_cj))
+        self.assertFalse(r["verified"])
+        mine = [x for x in r["rejected"] if (x["loser"], x["winner"]) in first]
+        checked = [x for x in r["rejected"] if (x["loser"], x["winner"]) not in first]
+        self.assertTrue(mine and checked)
+        for x in mine:
+            self.assertEqual(x["why"], first[(x["loser"], x["winner"])])
+            self.assertNotIn("checked with sf-mod-check", x["why"])
+        for x in checked:
+            self.assertIn("checked with sf-mod-check", x["why"])
 
     def test_check_that_clears_the_threshold_recommends(self):
         # sf-mod-check on the moved order: the flipped pairs' losses are gone (the moved plugins lose nothing there)

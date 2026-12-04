@@ -465,8 +465,9 @@ Moves that would change which copy of an archived file wins are pointed out.
   Instead, when the moves rest on estimated costs and sf-mod-check can run, sf-load-order runs `sf-mod-check conflict`
   once more on the recommended order. The moves stand only when that exact score is lower than your current one by
   at least the near-tie threshold; the report then says the score was checked. Otherwise your order is kept, and a
-  note gives both exact scores. Because every recommended order has been checked, a re-check of one you applied says
-  there is nothing to change, unless your plugins or their data changed.
+  note gives both exact scores. Because every recommended move rests on an exact score, a re-check of an order you
+  applied never leads back to your earlier order, unless your plugins or their data changed; it says there is
+  nothing to change unless it finds a move that is better still.
 - **No check possible** (depth light, no sf-mod-check, no Data folder, mods outside Data under MO2, or the check run
   failed or timed out): a move is recommended only when its saving is known exactly. A note says how many possible
   moves rest on estimated costs and that a run with sf-mod-check checks them; a failed check run adds a caution with
