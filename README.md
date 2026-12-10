@@ -21,7 +21,7 @@ never loads.
 
 ```
 > .\sf-load-order.cmd --plugins-txt Plugins.txt --data Data --depth light --no-state
-sf-load-order 0.4.1 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
+sf-load-order 0.4.2 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
 RESULT: 1 problem(s), 2 caution(s), 1 note(s) (report: sf-load-order-report\report.txt)
 ```
 
@@ -88,7 +88,7 @@ RESULT line like the one below; the counts depend on your load order:
 
 ```
 > .\sf-load-order.cmd
-sf-load-order 0.4.1 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
+sf-load-order 0.4.2 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
 RESULT: 0 problem(s), 2 caution(s), 5 note(s) (report: sf-load-order-report\report.txt)
 ```
 
@@ -114,12 +114,12 @@ Two details matter only if a script reads the output:
 1. Install Python 3.11 or newer from [python.org](https://www.python.org/downloads/). On the first screen of the
    installer, tick **Add python.exe to PATH**. To check that it worked, open a new Command Prompt and type
    `python --version`. It should print a version number. (The tool itself needs only Python 3.9 or newer.)
-2. Download `sf-load-order-0.4.1.zip` from the [GitHub releases](https://github.com/taosecurity/sf-load-order/releases).
-   If you like, check it against the `.sha256` file next to it with `certutil -hashfile sf-load-order-0.4.1.zip SHA256`.
+2. Download `sf-load-order-0.4.2.zip` from the [GitHub releases](https://github.com/taosecurity/sf-load-order/releases).
+   If you like, check it against the `.sha256` file next to it with `certutil -hashfile sf-load-order-0.4.2.zip SHA256`.
 3. Unzip it anywhere, for example into your Documents folder.
 4. Open the unzipped folder in File Explorer, click the address bar at the top, type `cmd` and press Enter. A Command
    Prompt window opens in that folder, ready for the commands in this README.
-5. Run `.\sf-load-order.cmd --version`. It should print the byline, starting `sf-load-order 0.4.1 by Richard Bejtlich`.
+5. Run `.\sf-load-order.cmd --version`. It should print the byline, starting `sf-load-order 0.4.2 by Richard Bejtlich`.
 
 `.\sf-load-order.cmd` works in both Command Prompt and PowerShell. It only starts `python -I sf-load-order.py` with
 the options you give it, so you can also run that line yourself (on Linux you must: see [Linux](#linux)).
@@ -258,8 +258,9 @@ and manage the order through Plugins.txt or your mod manager.
 - `BlueprintShips-*.esm` files: the game always loads these after every other plugin, oldest file first, whatever
   the list says.
 
-Official files (the base game, the DLC and Bethesda's free Creations) load in the game's own fixed order and are not
-checked.
+Official files (the 12 files in the game's own Data folder: the base game and the DLC) load in the game's own fixed
+order and are not checked. Any other `SFBGS` file is a Bethesda Creation: the game lists it in `Plugins.txt` like a
+mod, so it is checked and ordered like one.
 
 ### Patches built for an older master
 
@@ -526,7 +527,7 @@ its own (OldShipMod), so it is left out of the comparison:
 
 ```
 > .\sf-load-order.cmd candidate ShipMod-0.3.0.zip --mo2 mo2 --data game\Data --no-state --out out
-sf-load-order 0.4.1 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
+sf-load-order 0.4.2 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
 RESULT: 0 problem(s), 2 caution(s), 1 note(s) (report: out\report.txt)
 ```
 
@@ -623,7 +624,7 @@ after `ExampleArmor.esm`. Its second rule, that `ExampleQuests.esm` loads after 
 
 ```
 > .\sf-load-order.cmd sort --plugins-txt Plugins.txt --data Data --depth light --no-state --no-loot --rules my-rules.json
-sf-load-order 0.4.1 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
+sf-load-order 0.4.2 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
 RESULT: 0 problem(s), 1 caution(s), 1 note(s) (report: out\report.txt)
 ```
 
@@ -682,6 +683,9 @@ A Starfield save lists the plugins it was made with, but not their order across 
 light plugins), and not the mods that hold them. These three commands help when you have a save but have lost the load
 order that went with it, or want to know which of your saved orders a save belongs to. They only read: they write to
 the folders you name, and never change a save, the game, Vortex or MO2.
+
+Your saves are in `Documents\My Games\Starfield\Saves` (the Documents folder Windows shows for your account; it can
+be on OneDrive).
 
 They need **sf-save-reader**, which reads the save for them. Download `sf-save-reader.exe` from
 https://github.com/taosecurity/sf-save-reader/releases, unzip it, and either put its folder on PATH or give its full
@@ -786,7 +790,7 @@ from-save: saves\Quicksave0.sfs
 Player Example Pilot, level 12, saved 2026-03-03T01:15:00Z
 
 5 plugins in the save (3 full, 0 medium, 2 light).
-Order files: 3 read, 3 with plugins from two or more of the save's lists. No --data: masters were not read; .esm and .esl files were taken as master plugins.
+Order files: 3 read, 3 with plugins from two or more of the save's lists. No --data: masters were not read; .esm and .esl files were taken as master plugins. The game may move a plugin whose master loads later, so pass --data for a safer order.
 
 How sure each place is:
   official  1
@@ -822,7 +826,11 @@ You have one save, and no Vortex export or MO2 profile that matches it:
 5. **Apply the file.** Close the game and back up your Plugins.txt first. Either copy `plugins.txt` over
    `%LOCALAPPDATA%\Starfield\Plugins.txt` by hand, or in Vortex use the Load Order page's Import button on
    `vortex-loadorder-from-save.json`. Vortex imports an order only for the plugins it has installed, so install what
-   "What you need" lists, then import again.
+   "What you need" lists, then import again. In Vortex the Import button is in the Load Order page's **Load Order...**
+   menu (Import and Export). Import sets the order and which plugins are on, and it skips a plugin that isn't
+   installed without any message, so check "What you need" before you import.
+   Without `--data`, the report can't see the plugins' masters, and the game may move a plugin whose master loads
+   later: pass `--data` (the game's Data folder) when you can.
 
 ## Your own ordering rules
 
@@ -1012,8 +1020,9 @@ before you post it.
 
 ## Known limits
 
-These are known and left as they are in 0.4.1, because they need an unusual setup or cause no harm:
+These are known and left as they are in 0.4.2, because they need an unusual setup or cause no harm:
 
+- A game update that adds an official master (a file in the game's own Data folder) needs a new release of this tool: until then it is treated as a mod. `from-save` marks every `BlueprintShips-` file and the official files with the same "official" place label.
 - `from-save`: the order of the three lists together (full, medium, light) isn't in a save; it is estimated from your order files and the plugins' masters. A place marked `sort` or `guessed` may be wrong; the report counts them.
 - `from-save` without `--data` takes `.esm` and `.esl` files, and plugins the save loads before one of them, as master plugins; a master-flagged `.esp` that the save loads after its list's last `.esm` or `.esl` can't be told apart without `--data`.
 - A save holds only the plugins that were enabled. Disabled plugins, and the mods (and their files) that hold the plugins, aren't in it, so "What you need" can name a plugin but not always the mod.

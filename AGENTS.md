@@ -55,7 +55,7 @@ Run in the unzipped folder:
 Expect exit code 0 and these four lines (the byline, then three credit lines):
 
 ```
-sf-load-order 0.4.1 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
+sf-load-order 0.4.2 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
 Reads LOOT's Starfield masterlist (CC0 1.0) from your own LOOT install when it's there.
 Record conflicts come from sf-mod-check (https://github.com/taosecurity/sf-mod-check), when installed.
 This is free software: you may share and change it under the GPL-3.0. It comes with no warranty.
@@ -204,7 +204,7 @@ there changes what "changed since the last run" reports.
   a Creation, or not found; `--format plugins-txt|vortex|both`, `--vortex-profile` to name the Vortex mod that holds a
   plugin, `--json` for `from-save.json`):
   `.\sf-load-order.cmd from-save "<save.sfs>" --orders "<orders folder>" --data "<Data folder>" --sf-save-reader "<path to sf-save-reader.exe>"`.
-  Show the person `from-save-report.txt` first: places marked `sort` or `guessed` are estimates. Never copy the files
+  Show the person `from-save-report.txt` first: places marked `sort` or `guessed` are estimates, and without `--data` the game may move a plugin whose master loads later. Saves are in `Documents\My Games\Starfield\Saves`. Never copy the files
   into place without the person agreeing (Plugins.txt by hand after a backup, or the Load Order page's Import button in
   Vortex, which orders only installed plugins).
 - The options of these three: `.\sf-load-order.cmd from-save --help`, `.\sf-load-order.cmd match-saves --help` and

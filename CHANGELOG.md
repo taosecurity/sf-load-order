@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.4.2 (unreleased)
+
+### What's new
+
+A fix-up release for 0.4.1. No command or option was removed or renamed, the exit codes are the same, and no report.json key was removed or renamed.
+
+- **Bethesda Creations are no longer left out of `from-save`'s plugins.txt.** Only the 12 files in the game's own Data folder (the base game and the DLC) count as official now; every other `SFBGS` file is a Creation that the game lists in `Plugins.txt` like a mod. A real save lost 11 of them from the written plugins.txt before. A game update that adds an official master needs a new release of this tool (see Known limits).
+- **Vortex's own Load Order Export is read.** The file that Vortex's Load Order page writes (a JSON object with `version`, `loadOrderId` and `entries`) is accepted by `--vortex-loadorder` and in an `--orders` folder, and `vortex-loadorder-recommended.json` keeps that shape. The README explains the Load Order page's **Load Order...** menu: Import sets the order and which plugins are on, and skips a plugin that isn't installed without a message.
+
+### Fixes
+
+- `from-save` tells you that without `--data` the game may move a plugin whose master loads later, and the README says where saves are kept. The main `--help` now lists `from-save`, `match-saves` and `keep`.
+- The "No check possible" text names a fix for each reason a check couldn't run; a check run that fails with an OS error is reported as a failed run; a flipped pair whose cost is only estimated is marked "estimated score"; `from-save --log` can't write into an `--orders` folder; `match-saves` prints file names safely.
+- `--out` and `rules --json` refuse to overwrite one of their own input files; a YAML file with a bad anchor gives a YamlError message instead of a traceback.
+- Known limits now name three cases left as they are: LOOT conditions with `..\` paths, memory use on a damaged `.ba2`, and the size of a `candidate` zip.
+
+### Example
+
+A made-up save that holds the Creation `SFBGS021.esm` (not one of the game's own files) and two mods. 0.4.1 left `SFBGS021.esm` out of plugins.txt; 0.4.2 keeps it, and the report adds the warning about `--data`:
+
+    > .\sf-load-order.cmd from-save saves\Quicksave0.sfs --orders "C:\Example\orders" --out out
+    4 plugins in the save (4 full, 0 medium, 0 light).
+    How sure each place is:
+      official  1
+      exact     3
+    What you need:
+      SFBGS021.esm: not checked
+      ExampleBase.esm: not checked
+      ExampleQuests.esm: not checked
+    RESULT: 4 plugins ordered, 0 unsure (out: out)
+
+The plugins.txt then lists `*SFBGS021.esm`, `*ExampleBase.esm` and `*ExampleQuests.esm`.
+
 ## 0.4.1 (2026-12-04)
 
 ### What's new

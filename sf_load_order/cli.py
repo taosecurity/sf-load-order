@@ -72,7 +72,10 @@ def parser():
                "rules: sf-load-order sort (sf-load-order sort --help). To check a new mod's zip against this load "
                "order before installing it: sf-load-order candidate <zip> [<zip> ...] (sf-load-order candidate "
                "--help shows its options). For your own ordering rules: sf-load-order rules "
-               "list|explain|check|accept|propose (sf-load-order rules --help).",
+               "list|explain|check|accept|propose (sf-load-order rules --help). To work from a save: sf-load-order "
+               "from-save <save.sfs> (a load order made from the save), sf-load-order match-saves <saves> "
+               "(which saved order fits it) and sf-load-order keep (save a dated copy of your Plugins.txt); "
+               "each has its own --help.",
         allow_abbrev=False)
     _source_options(p)
     _main_checks(p)

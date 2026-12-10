@@ -3,6 +3,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -75,6 +76,44 @@ class MatchSavesTests(unittest.TestCase):
         with contextlib.redirect_stdout(buf):
             code = cli.main(argv)
         return code, buf.getvalue()
+
+    def test_readme_and_changelog_example_matches_a_real_run(self):
+        """0.4.2: the match-saves Example in README.md and CHANGELOG.md (a made-up save and three order files) prints
+        the player line, each match's set %, order %, counts and the RESULT line a real run prints. File names,
+        paths and stamps differ by PC time zone and are left out of the comparison."""
+        d = {"schemaVersion": 1, "save": {"PlayerName": "Example Pilot", "PlayerLevel": 12,
+             "SaveTimeUtc": "2026-03-03T01:15:00Z", "Plugins": [
+                 {"Name": "Starfield.esm", "Kind": "full"}, {"Name": "ExampleBase.esm", "Kind": "full"},
+                 {"Name": "ExampleQuests.esm", "Kind": "full"}, {"Name": "ExampleAddon.esm", "Kind": "light"},
+                 {"Name": "ExampleLights.esm", "Kind": "light"}]}}
+        self.reader = self.fake_reader(json.dumps(d))
+        names = ["ExampleBase.esm", "ExampleQuests.esm", "ExampleAddon.esm", "ExampleLights.esm"]
+        self.order("20260302-190000", *names)
+        self.order("20260301-181500", *names[:3])
+        self.order("20260303-090000", names[0], names[3])
+        code, out = self.go()
+        self.assertEqual(code, 0, out)
+
+        def facts(text):
+            keep = []
+            for ln in text.splitlines():
+                ln = ln.strip()
+                if ln.startswith(("Player ", "set ", "RESULT:")):
+                    keep.append(re.sub(r"\((plugins-txt|vortex)[^)]*\)", "", ln).replace("  ", " ").strip())
+            return keep
+        want = facts(out)
+        self.assertEqual(len(want), 5, out)
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        for name in ("README.md", "CHANGELOG.md"):
+            with open(os.path.join(root, name), encoding="utf-8") as f:
+                text = f.read()
+            if name == "CHANGELOG.md":
+                text = re.split(r"^## ", text, flags=re.M)[1]
+            m = re.search(r"> \.\\sf-load-order\.cmd match-saves saves --orders.*?\n\n?(?:.*\n)*?.*RESULT: .*", text)
+            if not m and name == "CHANGELOG.md":  # the newest entry may show another command
+                continue
+            self.assertTrue(m, f"no match-saves Example in {name}")
+            self.assertEqual(facts(m.group(0)), want, f"the match-saves Example in {name} is out of date")
 
     def test_best_match_by_set_then_order(self):
         self.order("20260101-000000", "Alpha.esm", "Beta.esm", "Gamma.esm", "Delta.esm")          # perfect
