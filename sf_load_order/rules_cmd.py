@@ -694,6 +694,11 @@ def main(argv, env=None):
               "sf-load-order rules --help shows them all.")
         return 2
     args = p.parse_args(argv)
+    same = log.same_input(args.json, args, ("json",)) if args.json else None
+    if same:  # before the command runs, so nothing is printed and the input is never opened for writing
+        print(f"RESULT: CANNOT CHECK: can't use {args.json} for --json: it is the same file as the input {same}. "
+              "Fix: give --json a new file name such as rules.json.")
+        return 2
     err = log.setup(args.verbose, args.log, args)
     if err:
         print(f"RESULT: CANNOT CHECK: {err}")

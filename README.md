@@ -1025,7 +1025,10 @@ These are known and left as they are in 0.4.1, because they need an unusual setu
 - A file with JSON nested very deep (thousands of levels) gives a RecursionError line instead of a message that names the file. Nothing is lost.
 - A sort that crashes after it wrote its order files says "No order was sorted", but the files stay in `--out`.
 - With another Vortex profile deployed, LOOT conditions on files that aren't plugins (three LOOT entries name SFSE DLLs) are judged against the files in Data, which belong to the deployed profile.
-- A rules file or LOOT file with a value that can't be read in an unusual way (an integer of more than 4,300 digits, or a LOOT YAML value made of a bare `&` or `*`) gives a traceback instead of `CANNOT CHECK`. LOOT itself refuses such a LOOT file.
+- A rules file with an integer of more than 4,300 digits gives a traceback instead of `CANNOT CHECK`.
+- A LOOT condition that is a regular expression can use `..\` parts to look at a file outside the Data folder. It only decides whether a LOOT message or rule applies; nothing from that file is read or shown. The masterlist and userlist are files you chose to trust.
+- A damaged or crafted `.ba2` archive can make the archive check use a lot of memory when it unpacks a record. It runs no code and sends nothing; stop the run and remove the archive.
+- `candidate` copies a zip's top-level `.ba2` and plugin files into its work folder with no size limit, so a crafted zip can fill the disk. Use zips from sources you trust, and delete the work folder afterwards.
 - No caution is given when the `--mo2` order differs from the profile's files; that needs malformed MO2 files.
 - Drive-letter folder values in a `ModOrganizer.ini` copied to Linux are not refused.
 - A bare `--sf-mod-check sf-mod-check.exe` (a name, not a path) is looked up in the current folder, because you named it.

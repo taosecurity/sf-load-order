@@ -333,6 +333,11 @@ def main(argv=None):
         args = sort_parser().parse_args(argv[1:])
     else:
         args = parser().parse_args(argv)  # unknown option or a missing value: argparse prints why and exits 2
+    why = log.out_refusal(args)
+    if why:  # before anything is created or written: the output folder holds a load order the run reads
+        print(f"RESULT: CANNOT CHECK: can't use {args.out} for --out: {why}. "
+              "Fix: give --out a new folder such as sf-load-order-report.")
+        return 2
     out_err = None
     try:  # first, so a --log file inside --out can be opened
         os.makedirs(args.out, exist_ok=True)

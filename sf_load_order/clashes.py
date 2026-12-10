@@ -314,11 +314,15 @@ class _Yaml:
         c = t[p]
         if c == "&":
             m = _ANCHOR.match(t[p:])
+            if m is None:
+                raise YamlError(no, "an & anchor needs a name right after it")
             v, p = self.flow_value(t, p + m.end(), no, flow)
             self.anchors[m.group(1)] = v
             return v, p
         if c == "*":
             m = re.match(r"\*([^\s,\[\]{}]+)", t[p:])
+            if m is None:
+                raise YamlError(no, "a * alias needs a name right after it")
             name = m.group(1)
             if name not in self.anchors:
                 raise YamlError(no, f"the alias *{name} names no anchor defined above it")

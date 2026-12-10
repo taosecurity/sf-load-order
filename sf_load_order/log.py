@@ -34,11 +34,11 @@ def _orders_folders(args):
     return [v] if isinstance(v, str) else [x for x in v or [] if isinstance(x, str) and x]
 
 
-def _input_files(args):
-    """Every existing file the command line names (any option's value, or a list of them), except --log itself."""
+def _input_files(args, skip=("log",)):
+    """Every existing file the command line names (any option's value, or a list of them), except the options in skip."""
     found = []
     for key, value in (vars(args) if args is not None else {}).items():
-        if key == "log":
+        if key in skip:
             continue
         for v in value if isinstance(value, (list, tuple)) else [value]:
             try:
@@ -47,6 +47,53 @@ def _input_files(args):
             except (OSError, ValueError):
                 pass
     return found
+
+
+def same_input(path, args, skip):
+    """The input file `path` is the same file as (an output option such as --json must not overwrite a run's input),
+    else None. skip: the option names that are the output itself."""
+    try:
+        if os.path.exists(path):
+            for inp in _input_files(args, skip):
+                if os.path.samefile(path, inp):
+                    return inp
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+def out_refusal(args, env=None):
+    """Why --out must not be used (a file this run writes there is a load order file the run reads: the game's own
+    Plugins.txt, an MO2 profile's files or a file named on the command line), else None. Checked before anything is
+    written, so a live load order is never replaced."""
+    out = getattr(args, "out", None)
+    if not isinstance(out, str) or not out:
+        return None
+    # lazy import: paths.py is small, and log.py stays free of the other modules
+    from . import paths
+    inputs = _input_files(args, ("log", "out"))
+    default = paths.default_plugins_txt(env)
+    if default:
+        inputs.append(default)
+    mo2 = getattr(args, "mo2", None)
+    if isinstance(mo2, str) and mo2:
+        try:
+            profiles = os.path.join(mo2, "profiles")
+            for prof in os.listdir(profiles):
+                inputs += [os.path.join(profiles, prof, n) for n in ("plugins.txt", "loadorder.txt")]
+        except (OSError, ValueError):
+            pass
+    try:
+        for n in ("plugins.txt", "loadorder.txt", "vortex-loadorder-recommended.json"):
+            target = os.path.join(out, n)
+            if not os.path.exists(target):
+                continue
+            for inp in inputs:
+                if os.path.exists(inp) and os.path.samefile(target, inp):
+                    return f"this run writes {n} there, and that is the input file {inp}"
+    except (OSError, ValueError):
+        return None
+    return None
 
 
 def refusal(log_file, args=None):
