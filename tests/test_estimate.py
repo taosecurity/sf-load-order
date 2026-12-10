@@ -175,25 +175,15 @@ class EstimateTests(unittest.TestCase):
                                      "Alpha.esm", "BlueprintShips-Starfield.esm"])
         self.assertEqual(est.label["sfbgs050.esm"], "official")
 
-    def test_official_not_on_the_list_keeps_the_save_order(self):
-        # 0.4.1: SFBGS0zz.esm and SFBGS00a.esm are official plugins newer than the official list; 0.4.0 put them
-        # after the listed ones, by name. They keep the save's own order and place now.
-        s = save(full=["Alpha.esm"], officials=("Starfield.esm", "SFBGS0zz.esm", "Constellation.esm",
-                                                 "SFBGS00a.esm", "ShatteredSpace.esm"))
+    def test_a_creations_sfbgs_file_sorts_with_the_mods(self):
+        # 0.4.2: an SFBGS file that isn't on the official list (SFBGS009.esm) is a Creation the player added; the
+        # game lists it in Plugins.txt among the mods, so it keeps its place in the save's list there. 0.4.1 counted
+        # it official and put it with the official plugins.
+        s = save(full=["Alpha.esm", "SFBGS009.esm", "Beta.esm"], officials=("Starfield.esm", "SFBGS050.esm"))
         est = estimate.estimate(s, [])
-        self.assertEqual(est.order, ["Starfield.esm", "SFBGS0zz.esm", "Constellation.esm", "SFBGS00a.esm",
-                                     "ShatteredSpace.esm", "Alpha.esm"])
-
-    def test_official_not_on_the_list_in_another_list(self):
-        # a light official plugin not on the list goes just before the official plugin the save loads after it in
-        # the light list; one with no other official plugin in its list goes after the listed ones
-        s = savefile.Save("made-up.sfs")
-        for n, k in (("Starfield.esm", "full"), ("Constellation.esm", "full"), ("SFBGS0yy.esm", "medium"),
-                     ("SFBGS0zz.esm", "light"), ("SFBGS050.esm", "light"), ("Alpha.esm", "full")):
-            s.plugins.append(savefile.SavePlugin(n, k))
-        est = estimate.estimate(s, [])
-        self.assertEqual(est.order, ["Starfield.esm", "Constellation.esm", "SFBGS0zz.esm", "SFBGS050.esm",
-                                     "SFBGS0yy.esm", "Alpha.esm"])
+        self.assertEqual(est.order, ["Starfield.esm", "SFBGS050.esm", "Alpha.esm", "SFBGS009.esm", "Beta.esm"])
+        self.assertEqual(est.label["sfbgs009.esm"], "exact")
+        self.assertEqual(est.label["sfbgs050.esm"], "official")
 
     def test_every_plugin_once_and_lists_in_order(self):
         full = [f"F{i:02d}.esm" for i in range(12)]

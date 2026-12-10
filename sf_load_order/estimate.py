@@ -16,8 +16,8 @@ doesn't say how the three lists mix. This module makes one order:
      lists interleave evenly where nothing else says how.
 
 Plugins the game places itself (inputs.placed_by_game) aren't mixed: the official ones go first in the game's own order
-(one missing from inputs.OFFICIAL_ORDER keeps its place in the save's list, 0.4.1), every BlueprintShips file last
-(none of them is written to plugins.txt).
+(inputs.OFFICIAL_ORDER; a Creation's SFBGS file is not official and sorts with the mods, 0.4.2), every BlueprintShips
+file last (none of them is written to plugins.txt).
 
 Each plugin gets a label: "exact" (its own list alone fixes its place: no other list has plugins), "masters" (the
 save's lists and the master rules fix it), "votes" (the votes fix it too), "sort" (not fixed; it is in at least
@@ -99,27 +99,11 @@ def _master_by_save(lists):
     return out
 
 
-def _official_head(officials, kind):
-    """The official plugins other than BlueprintShips files, in load order. The ones on inputs.OFFICIAL_ORDER go in
-    that order. One that isn't on it (a newer official plugin) keeps its place in the save's own list: just after
-    the official plugin the save loads before it in the same list, else just before the one the save loads after it,
-    else after the listed ones."""
+def _official_head(officials):
+    """The official plugins other than BlueprintShips files, in the order of inputs.OFFICIAL_ORDER (every official
+    plugin is on it since 0.4.2; an SFBGS file that isn't is a Creation and sorts with the mods)."""
     plain = [n for n in officials if not inputs.BLUEPRINT_RE.match(n)]
-    head = [n for low in inputs.OFFICIAL_ORDER for n in plain if n.lower() == low]
-    for n in plain:
-        if n.lower() in inputs.OFFICIAL_ORDER:
-            continue
-        same = [m for m in plain if kind.get(m.lower()) == kind.get(n.lower())]
-        at = same.index(n)
-        prev = next((m for m in reversed(same[:at]) if m in head), None)
-        nxt = next((m for m in same[at + 1:] if m in head), None)
-        if prev is not None:
-            head.insert(head.index(prev) + 1, n)
-        elif nxt is not None:
-            head.insert(head.index(nxt), n)
-        else:
-            head.append(n)
-    return head
+    return [n for low in inputs.OFFICIAL_ORDER for n in plain if n.lower() == low]
 
 
 def _reach(g, bit):
@@ -317,7 +301,7 @@ def estimate(save, order_files, headers=None):
     mid = g.order()
     if mid is None:  # can't happen: no edge is forced, so nothing closes a cycle
         mid = mods
-    head = _official_head(officials, est.kind)
+    head = _official_head(officials)
     tail = [n for n in officials if inputs.BLUEPRINT_RE.match(n)]
     est.order = head + mid + tail
     c = est.counts()

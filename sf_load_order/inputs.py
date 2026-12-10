@@ -34,19 +34,22 @@ import re
 from . import log, paths, plugin_header, vortex_deploy
 from .model import Finding, LoadOrder, Mod, Plugin
 
-# Official masters in the order the game loads them. Other SFBGS*.esm files found in Data follow these by name.
-# Constellation.esm and OldMars.esm exist only for Premium Edition owners.
+# Official masters in the order the game loads them: the files that ship in the game's own Data folder, which the
+# game loads by itself and leaves out of Plugins.txt. Constellation.esm and OldMars.esm exist only for Premium
+# Edition owners. Every other SFBGS*.esm (and SFTA*.esm) is a Creation the player added: the game lists it in
+# Plugins.txt among the mods, so this tool treats it as one (0.4.2; 0.4.1 counted every SFBGS plus three
+# characters as official). A game update that ships a new official master needs a line here.
 OFFICIAL_ORDER = ["starfield.esm", "constellation.esm", "oldmars.esm", "shatteredspace.esm", "sfbgs003.esm",
                   "sfbgs004.esm", "sfbgs006.esm", "sfbgs007.esm", "sfbgs008.esm", "sfbgs00d.esm", "sfbgs047.esm",
                   "sfbgs050.esm"]
-OFFICIAL_RE = re.compile(r"^(starfield|constellation|oldmars|shatteredspace|sfbgs[0-9a-z]{3})\.esm$", re.I)
+OFFICIAL_NAMES = frozenset(OFFICIAL_ORDER)
 BLUEPRINT_RE = re.compile(r"^blueprintships-(.+\.esm)$", re.I)
 # The names sf-mod-check 0.12.0 counts official (src/ConflictLoadOrder.cs, tag v0.12.0): its OfficialOrder list
 # (the four names below; its SFBGS names are hex, so the pattern covers them) and OfficialPattern: SFBGS plus
 # 3 hex digits, sfta plus 2 digits, their BlueprintShips- files, and BlueprintShips-Starfield.esm. Other
 # BlueprintShips- files (say BlueprintShips-Constellation.esm) are not on its lists. It leaves such plugins out of
-# conflicts.json's mod list. is_official() doesn't use this: the sfta files are Creations that need a Plugins.txt
-# line. Only the comparison with a --conflicts file uses it (records._differs).
+# conflicts.json's mod list. is_official() doesn't use this: the sfta files and the SFBGS files not on
+# OFFICIAL_ORDER are Creations that need a Plugins.txt line. Only the comparison with a --conflicts file uses it (records._differs).
 MODCHECK_OFFICIAL_NAMES = frozenset({"starfield.esm", "constellation.esm", "oldmars.esm", "shatteredspace.esm"})
 MODCHECK_OFFICIAL_RE = re.compile(r"^(blueprintships-)?(sfbgs[0-9a-f]{3}|sfta[0-9]{2})\.esm\Z|^blueprintships-starfield\.esm\Z", re.I)
 
@@ -73,14 +76,14 @@ def dropped_name(name):
 
 
 def is_official(name):
-    """An official master the game loads by itself. BlueprintShips-X.esm counts only when X is official. This is
-    this tool's own rule (its SFBGS pattern is wider than sf-mod-check's); modcheck_official() is the narrower rule
-    that only the --conflicts comparison uses."""
-    n = name.lower()
-    if OFFICIAL_RE.match(n):
+    """An official master the game loads by itself (one on OFFICIAL_ORDER). BlueprintShips-X.esm counts only when X
+    is official. This is this tool's own rule; modcheck_official() is sf-mod-check's wider one (every SFBGS name),
+    which only the --conflicts comparison uses."""
+    n = (name or "").lower()
+    if n in OFFICIAL_NAMES:
         return True
     m = BLUEPRINT_RE.match(n)
-    return bool(m and OFFICIAL_RE.match(m.group(1)))
+    return bool(m and m.group(1) in OFFICIAL_NAMES)
 
 
 def placed_by_game(name):
@@ -164,8 +167,7 @@ def build_order(listed, present, where):
     present: {lower name: real name} of plugin files on disk; where(lower name) -> full path or None."""
     extra, seen, plugins = [], set(), []
     listed_low = {n.lower() for n, _ in listed}
-    officials = [n for n in present if is_official(n) and not BLUEPRINT_RE.match(n)]
-    head = [n for n in OFFICIAL_ORDER if n in present] + sorted(n for n in officials if n not in OFFICIAL_ORDER)
+    head = [n for n in OFFICIAL_ORDER if n in present]
     if OFFICIAL_ORDER[0] not in present:
         head.insert(0, OFFICIAL_ORDER[0])  # Starfield.esm always loads; findings() flags it when missing
     # Blueprint masters last: the game appends them after every other plugin, oldest file first (by the file's
@@ -440,7 +442,7 @@ def deployed_check(lo, modlist, plugins_export=None, live_plugins_txt=None):
     if lo.data:
         listed = {p.name.lower() for p in lo.plugins}
         here = listing(lo.data)
-        out["extra_plugins"] = sorted((real for low, real in here.items() if not is_official(low) and low not in listed),
+        out["extra_plugins"] = sorted((real for low, real in here.items() if not placed_by_game(low) and low not in listed),
                                       key=str.lower)
         dep = getattr(lo, "_vortex_deployment", None)
         if dep is not None:

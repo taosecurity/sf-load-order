@@ -108,6 +108,23 @@ class FromSaveTests(unittest.TestCase):
         self.assertNotIn("BlueprintShips-SFTA06.esm", self.read("from-save-report.txt").decode().split(
             "What you need")[-1])
 
+    def test_a_creations_sfbgs_file_is_in_plugins_txt(self):
+        # 0.4.2: the game's own Plugins.txt lists a Creation's SFBGS file (SFBGS009.esm) among the mods, so the one
+        # from-save writes must too; only the official list (SFBGS050.esm) and BlueprintShips files stay out
+        d = json.loads(json.dumps(DUMP))
+        d["save"]["Plugins"][2:2] = [{"Name": "SFBGS050.esm", "Kind": "full"}, {"Name": "SFBGS009.esm", "Kind": "full"},
+                                     {"Name": "BlueprintShips-SFBGS009.esm", "Kind": "full"}]
+        self.reader = self.fake_reader(json.dumps(d))
+        code, out = self.go()
+        self.assertEqual(code, 0, out)
+        lines = self.read("plugins.txt").decode().splitlines()
+        self.assertIn("*SFBGS009.esm", lines)
+        self.assertNotIn("*SFBGS050.esm", lines)
+        self.assertFalse(any("blueprintships" in l.lower() for l in lines), lines)
+        v = {e["name"]: e["locked"] for e in json.loads(self.read("vortex-loadorder-from-save.json"))}
+        self.assertEqual((v["sfbgs009.esm"], v["SFBGS050.esm"]), (False, True))  # mods go in lower case
+        self.assertIn("SFBGS009.esm", self.read("from-save-report.txt").decode().split("What you need")[-1])
+
     def test_default_out_is_not_the_main_report_folder(self):
         self.assertEqual(fromsave.parser().parse_args(["a.sfs"]).out, "sf-load-order-from-save")
 

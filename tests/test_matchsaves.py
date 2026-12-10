@@ -180,6 +180,19 @@ class MatchSavesTests(unittest.TestCase):
         self.assertEqual(m[1]["set_pct"], 75.0)
         self.assertEqual(m[1]["missing"], ["Beta.esm"])
 
+    def test_a_creations_sfbgs_file_counts(self):
+        # 0.4.2: a Creation's SFBGS file (SFBGS009.esm) is a Plugins.txt line like a mod's, so an order file without
+        # it misses it; the official SFBGS050.esm still doesn't count
+        d = json.loads(json.dumps(DUMP))
+        d["save"]["Plugins"] += [{"Name": "SFBGS050.esm", "Kind": "full"}, {"Name": "SFBGS009.esm", "Kind": "full"}]
+        self.reader = self.fake_reader(json.dumps(d))
+        self.order("20260101-000000", "Alpha.esm", "Beta.esm", "Gamma.esm", "Delta.esm")
+        code, out = self.go("--json")
+        self.assertEqual(code, 0, out)
+        r = json.loads(out)["saves"][0]
+        self.assertEqual(r["plugins"], 5)
+        self.assertEqual(r["matches"][0]["missing"], ["SFBGS009.esm"])
+
     def test_plugin_count_leaves_out_official_plugins(self):
         self.order("20260101-000000", "Alpha.esm", "Beta.esm", "Gamma.esm", "Delta.esm")
         self.assertEqual(json.loads(self.go("--json")[1])["saves"][0]["plugins"], 4)

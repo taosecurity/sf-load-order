@@ -194,6 +194,16 @@ class Deployed(Base):
         self.assertEqual((vp["extra_plugins"], vp["extra_mods"], vp["missing_plugins"]), ([], [], []))
         self.assertFalse(any("another profile" in f.text for f in inputs.findings(lo)))
 
+    def test_a_creations_blueprintships_file_isnt_a_stray_plugin(self):
+        # 0.4.2 (Round 4 C2): the game places every BlueprintShips- file itself, so a Creation's one in Data that the
+        # load order doesn't list doesn't make the profile "not deployed"
+        self.deployed_set()
+        fixtures.plugin(os.path.join(self.data, "BlueprintShips-SFTA06.esm"))
+        lo = self.ok("--vortex-profile", PROFILE, *self.common())
+        vp = lo._vortex_profile
+        self.assertEqual(vp["extra_plugins"], [])
+        self.assertIs(vp["deployed"], True)
+
     def test_other_profile_deployed_gives_one_caution(self):
         self.other_set()
         lo = self.ok("--vortex-profile", PROFILE, *self.common())

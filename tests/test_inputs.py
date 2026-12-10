@@ -73,7 +73,8 @@ class PluginsTxt(Base):
     def test_order_and_rules(self):
         lo = self.ok("--plugins-txt", self.pt, "--data", self.data)
         self.assertEqual(lo.source, "plugins.txt")
-        self.assertEqual(lo.enabled(), OFF + ["SFBGS099.esm", "ModA.esm", "ModB.esm", "Missing.esm",
+        # SFBGS099.esm is a Creation in Data that Plugins.txt doesn't list, so it doesn't load (0.4.2)
+        self.assertEqual(lo.enabled(), OFF + ["ModA.esm", "ModB.esm", "Missing.esm",
                                               "BlueprintShips-Starfield.esm"])
         self.assertEqual([p.name for p in lo.plugins if not p.enabled], ["Off.esm"])
         self.assertEqual(sorted(p.name for p in lo.plugins if p.dropped),
@@ -158,10 +159,28 @@ class Rules(unittest.TestCase):
                          [True, True, False, True, False, True])
 
     def test_official(self):
-        self.assertEqual([inputs.is_official(n) for n in ["OldMars.esm", "SFBGS0AB.esm",
-                                                          "BlueprintShips-SFBGS050.esm", "BlueprintShips-Mine.esm",
+        # 0.4.2: only the files on OFFICIAL_ORDER are official; any other SFBGS file is a Creation the player added,
+        # which the game lists in Plugins.txt (0.4.1 counted every SFBGS plus three characters)
+        self.assertEqual([inputs.is_official(n) for n in ["OldMars.esm", "SFBGS050.esm", "SFBGS0AB.esm",
+                                                          "SFBGS009.esm", "BlueprintShips-SFBGS050.esm",
+                                                          "BlueprintShips-SFBGS009.esm", "BlueprintShips-Mine.esm",
                                                           "sfta01.esm", "ModA.esm"]],
-                         [True, True, True, False, False, False])
+                         [True, True, False, False, True, False, False, False, False])
+        self.assertTrue(inputs.placed_by_game("BlueprintShips-SFBGS009.esm"))
+        self.assertFalse(inputs.placed_by_game("SFBGS009.esm"))
+
+    def test_a_creations_sfbgs_file_keeps_its_place_in_plugins_txt(self):
+        # 0.4.2: the game's own Plugins.txt lists a Creation's SFBGS file among the mods; it loads there, only when
+        # listed and enabled, and isn't counted official
+        with tempfile.TemporaryDirectory() as d:
+            for n in ["Starfield.esm", "SFBGS003.esm", "SFBGS009.esm", "SFBGS00B.esm", "ModA.esm"]:
+                fixtures.plugin(os.path.join(d, n))
+            present = inputs.listing(d)
+            plugins, _ = inputs.build_order([("ModA.esm", True), ("SFBGS009.esm", True)], present,
+                                            lambda n: os.path.join(d, present[n]))
+        self.assertEqual([(p.name, p.official) for p in plugins],
+                         [("Starfield.esm", True), ("SFBGS003.esm", True), ("ModA.esm", False),
+                          ("SFBGS009.esm", False)])
 
     def test_official_order(self):
         present = {n.lower(): n for n in ["SFBGS008.esm", "Constellation.esm", "Starfield.esm", "SFBGS0ZZ.esm",
@@ -171,7 +190,7 @@ class Rules(unittest.TestCase):
         # BlueprintShips files not found on disk: by name
         self.assertEqual([p.name for p in plugins],
                          ["Starfield.esm", "Constellation.esm", "OldMars.esm", "SFBGS003.esm", "SFBGS008.esm",
-                          "SFBGS0ZZ.esm", "BlueprintShips-SFBGS003.esm", "BlueprintShips-Starfield.esm"])
+                          "BlueprintShips-SFBGS003.esm", "BlueprintShips-Starfield.esm"])  # SFBGS0ZZ: a Creation
         self.assertTrue(all(p.official and not p.listed for p in plugins))
 
     def test_blueprint_oldest_file_first(self):
