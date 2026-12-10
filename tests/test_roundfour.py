@@ -36,6 +36,14 @@ class Base(unittest.TestCase):
 
 
 class OutRefusal(Base):
+    def setUp(self):
+        super().setUp()
+        # the run writes plugins.txt (lower case): on a case-sensitive disk (Linux) Plugins.txt is another file
+        low = os.path.join(os.path.dirname(self.ptxt), "plugins.txt")
+        os.replace(self.ptxt, low)
+        self.ptxt = low
+        self.src = ["--plugins-txt", self.ptxt, "--data", self.data]
+
     def read(self):
         with open(self.ptxt, "rb") as f:
             return f.read()
