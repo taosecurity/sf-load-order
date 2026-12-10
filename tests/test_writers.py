@@ -191,6 +191,14 @@ class Vortex(unittest.TestCase):
         new = writers.vortex_entries(entries, ["B.esm", "A.esm"])
         self.assertEqual([e["name"] for e in new], ["b.esm", "Starfield.esm", "a.esm"])
 
+    def test_a_creations_blueprint_entry_keeps_its_place(self):
+        # 0.4.2 review round 2: the game places every BlueprintShips file, so an unlocked one isn't moved with its
+        # neighbour (0.4.1 kept a Creation's because it counted the Creation official)
+        entries = [{"name": "a.esm", "locked": False}, {"name": "blueprintships-sfbgs021.esm", "locked": False},
+                   {"name": "b.esm", "locked": False}]
+        new = writers.vortex_entries(entries, ["B.esm", "A.esm"])
+        self.assertEqual([e["name"] for e in new], ["b.esm", "blueprintships-sfbgs021.esm", "a.esm"])
+
 
 class CreationsAndMo2Officials(unittest.TestCase):
     """G06 (the Creations-only part of HOW-TO-APPLY) and A5 (MO2 and the official plugins)."""

@@ -260,7 +260,9 @@ and manage the order through Plugins.txt or your mod manager.
 
 Official files (the 12 files in the game's own Data folder: the base game and the DLC) load in the game's own fixed
 order and are not checked. Any other `SFBGS` file is a Bethesda Creation: the game lists it in `Plugins.txt` like a
-mod, so it is checked and ordered like one.
+mod, so it is checked and ordered like one. The game keeps the Creations you get from its Creations menu in
+`Documents\My Games\Starfield\Data`, which this tool doesn't read: a Creation that isn't in the game's Data folder
+keeps its place in the order, and one note names it, but its file and masters aren't checked.
 
 ### Patches built for an older master
 
@@ -1065,7 +1067,7 @@ These are known and left as they are in 0.4.2, because they need an unusual setu
   the file).
 - **MO2's view also holds one folder this tool doesn't read.** MO2 builds the Data folder it shows the game from
   the real Data folder, each enabled mod and Overwrite, and also the real `Documents\My Games\Starfield\Data`
-  folder. sf-load-order doesn't read that last one (most setups keep nothing in it), so a file kept only there is
+  folder. sf-load-order doesn't read that last one (the game keeps its Creations there), so a file kept only there is
   missing from its loose-file and record checks.
 - **MO2 record checks need sf-mod-check 0.16.0 or newer** (0.3.2). MO2 keeps each mod in its own folder and shows
   them to the programs it starts through a virtual Data folder. With `--mo2` and sf-mod-check 0.16.0 or newer,

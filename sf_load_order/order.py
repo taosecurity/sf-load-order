@@ -14,7 +14,7 @@ ctx.results["order"] gets the effective order (what the game loads: lo.plugins w
 """
 import math
 
-from . import log, plugin_header
+from . import inputs, log, plugin_header
 from .model import Finding
 
 SECTION = "order"
@@ -187,7 +187,7 @@ def run(ctx):
                              f"No load order fixes this. Ask the author of {p.name} for a version whose master "
                              f"{q.name} is a master plugin, or disable {first}.", [p.name, q.name, first],
                              master=q.name, hoisted_by=first)
-                elif q.path is None:
+                elif q.path is None and not inputs.CREATION_RE.match(q.name):  # a Creation: the inputs note
                     _add(ctx, "problem", f"{p.name} needs {q.name}, which is enabled but its file isn't in the Data "
                                          "folder.", f"Reinstall the mod that provides {q.name}, or disable {p.name}.",
                          [p.name, q.name], master=q.name)

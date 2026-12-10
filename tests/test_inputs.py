@@ -201,6 +201,25 @@ class Rules(unittest.TestCase):
                           ("sfta06.esm", True, False), ("SFBGS00B.esm", False, False),
                           ("BlueprintShips-sfta06.esm", True, True), ("BlueprintShips-SFBGS009.esm", True, True)])
 
+    def test_a_creation_listed_twice_uses_its_first_line(self):
+        # 0.4.2 review round 2: the first line counts, so a Creation first listed disabled keeps its BlueprintShips
+        # file out of the load order
+        present = {n.lower(): n for n in ["Starfield.esm", "SFBGS021.esm", "BlueprintShips-SFBGS021.esm"]}
+        plugins, _ = inputs.build_order([("SFBGS021.esm", False), ("SFBGS021.esm", True)], present, lambda n: None)
+        self.assertEqual([(p.name, p.enabled) for p in plugins], [("Starfield.esm", True), ("SFBGS021.esm", False)])
+
+    def test_a_creation_outside_data_is_a_note_not_a_problem(self):
+        # 0.4.2 review round 2: the game keeps Creations from its Creations menu in My Games\Starfield\Data, which
+        # this tool doesn't read, so a Creation missing from Data is one note; a mod missing from Data stays a problem
+        from sf_load_order.model import LoadOrder, Plugin
+        lo = LoadOrder("plugins.txt", data="Data", plugins=[
+            Plugin("Starfield.esm", True, official=True, path="Data/Starfield.esm"), Plugin("SFBGS021.esm", True),
+            Plugin("sfta06.esm", True), Plugin("SFBGS022.esm", False), Plugin("Gone.esm", True)])
+        fs = inputs.findings(lo)
+        self.assertEqual([(f.level, f.plugins) for f in fs],
+                         [("problem", ["Gone.esm"]), ("note", ["SFBGS021.esm", "sfta06.esm"])])
+        self.assertIn("My Games\\Starfield\\Data", fs[1].text)
+
     def test_official_order(self):
         present = {n.lower(): n for n in ["SFBGS008.esm", "Constellation.esm", "Starfield.esm", "SFBGS0ZZ.esm",
                                           "BlueprintShips-SFBGS003.esm", "BlueprintShips-Starfield.esm",

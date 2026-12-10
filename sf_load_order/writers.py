@@ -94,7 +94,7 @@ def vortex_entries(entries, order):
         return str(e.get("name") or e.get("id") or "")
 
     def fixed(e):
-        return bool(e.get("locked")) or inputs.is_official(key(e))
+        return bool(e.get("locked")) or inputs.placed_by_game(key(e))  # BlueprintShips files: the game places them
     return reorder(entries, key, order, fixed)
 
 

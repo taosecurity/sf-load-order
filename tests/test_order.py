@@ -84,6 +84,13 @@ class OrderTests(unittest.TestCase):
         self.assertEqual(len(f), 1)
         self.assertIn("isn't in the Data", f[0].text)
 
+    def test_master_creation_outside_data_not_flagged(self):
+        # 0.4.2 review round 2: a Creation can live in My Games\Starfield\Data (the inputs section notes it)
+        ctx = make_ctx(self.tmp, self.base() + [Plugin("SFBGS021.esm", True),
+                                                self.p("Z.esm", masters=["SFBGS021.esm"])])
+        order.run(ctx)
+        self.assertEqual(self.findings(ctx, "problem"), [])
+
     def test_official_not_flagged(self):
         # an official file with an odd master order is the game's business
         ctx = make_ctx(self.tmp, self.base() + [self.p("SFBGS050.esm", official=True,

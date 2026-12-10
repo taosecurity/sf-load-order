@@ -176,8 +176,11 @@ def build_order(listed, present, where):
         head.insert(0, OFFICIAL_ORDER[0])  # Starfield.esm always loads; findings() flags it when missing
     # Blueprint masters last: the game appends them after every other plugin, oldest file first (by the file's
     # modified time when it is found, then by name). This is the one place that rule lives; order.py reuses it.
-    # A Creation's BlueprintShips file goes there too when the Creation is listed and enabled.
-    on_creations = {n.lower() for n, on in listed if on and CREATION_RE.match(n)}
+    # A Creation's BlueprintShips file goes there too when the Creation is listed and enabled (its first line counts).
+    first = {}
+    for n, on in listed:
+        first.setdefault(n.lower(), on)
+    on_creations = {n for n, on in first.items() if on and CREATION_RE.match(n)}
     tail = sorted((n for n in present if BLUEPRINT_RE.match(n) and (is_official(n) or
                                                                      BLUEPRINT_RE.match(n).group(1) in on_creations)),
                   key=lambda n: _age(where(n), n))
@@ -472,8 +475,8 @@ def deployed_check(lo, modlist, plugins_export=None, live_plugins_txt=None):
             on = _enabled_mod_ids(modlist)
             out["extra_mods"] = sorted({mid.strip() for mid in dep.by_mod() if mid.strip().lower() not in on},
                                        key=str.lower)
-        out["missing_plugins"] = [p.name for p in lo.plugins
-                                  if p.enabled and not p.official and not p.dropped and p.path is None]
+        out["missing_plugins"] = [p.name for p in lo.plugins if p.enabled and not p.official and not p.dropped
+                                  and p.path is None and not CREATION_RE.match(p.name)]
         out["deployed"] = not out["extra_plugins"] and not out["extra_mods"]
     if plugins_export and live_plugins_txt and os.path.isfile(live_plugins_txt):
         try:
@@ -840,10 +843,12 @@ def mo2_unpinned_officials(lo):
 
 def findings(lo):
     """[Finding] for section "inputs": names the game drops, enabled plugins whose file is missing (only when the
-    Data folder is known), plus what read() noticed on the way."""
+    Data folder is known; one note for Creations, which the game may keep in My Games\\Starfield\\Data), plus what
+    read() noticed on the way."""
     out = []
     vp = getattr(lo, "_vortex_profile", None)
     other_deployed = bool(vp) and vp.get("deployed") is False  # one caution from read() covers missing files
+    elsewhere = []  # Creations not in Data: the game keeps those from its Creations menu in My Games\Starfield\Data
     for p in lo.plugins:
         if p.dropped:
             # a PROBLEM only when it is meant to load; a disabled one is a note (it will be dropped if turned on)
@@ -853,6 +858,8 @@ def findings(lo):
                                + ("." if p.enabled else ", even if you enable it."),
                                fix=f"Rename it so it doesn't, for example {_addon_name(p.name)}, and update any "
                                "plugin that has it as a master.", plugins=[p.name]))
+        elif p.enabled and p.path is None and lo.data and CREATION_RE.match(p.name):
+            elsewhere.append(p.name)
         elif p.enabled and p.path is None and lo.data and not other_deployed:
             if lo.source == "vortex":
                 fix = "Deploy in Vortex (it may be installed but not deployed), or reinstall the mod."
@@ -863,6 +870,11 @@ def findings(lo):
             out.append(Finding("problem", SECTION, f"{p.name} is enabled but its file wasn't found"
                                + (" in any enabled mod folder or the Data folder." if lo.source == "mo2"
                                   else " in the Data folder."), fix=fix, plugins=[p.name]))
+    if elsewhere:
+        out.append(Finding("note", SECTION, f"{len(elsewhere)} enabled Creation(s) aren't in the Data folder "
+                           f"({', '.join(elsewhere)}). The game keeps the Creations you get from its Creations menu "
+                           "in Documents\\My Games\\Starfield\\Data, which this tool doesn't read, so their files and "
+                           "masters aren't checked; they keep their place in the load order.", plugins=elsewhere))
     return out + list(getattr(lo, "_inputs_extra", []))
 
 
