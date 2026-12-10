@@ -6,7 +6,7 @@
 
 A fix-up release for 0.4.1. No command or option was removed or renamed, the exit codes are the same, and no report.json key was removed or renamed.
 
-- **Bethesda Creations are no longer left out of `from-save`'s plugins.txt.** Only the 12 files in the game's own Data folder (the base game and the DLC) count as official now; every other `SFBGS` file is a Creation that the game lists in `Plugins.txt` like a mod. A real save lost 11 of them from the written plugins.txt before. A game update that adds an official master needs a new release of this tool (see Known limits).
+- **Bethesda Creations are no longer left out of `from-save`'s plugins.txt.** Only the 12 files in the game's own Data folder (the base game and the DLC) count as official now; every other `SFBGS` file is a Creation that the game lists in `Plugins.txt` like a mod. A real save lost 11 of them from the written plugins.txt before. An enabled Creation's `BlueprintShips-` file still loads last, with the official ones. A game update that adds an official master needs a new release of this tool (see Known limits).
 - **Vortex's own Load Order Export is read.** The file that Vortex's Load Order page writes (a JSON object with `version`, `loadOrderId` and `entries`) is accepted by `--vortex-loadorder` and in an `--orders` folder, and `vortex-loadorder-recommended.json` keeps that shape. The README explains the Load Order page's **Load Order...** menu: Import sets the order and which plugins are on, and skips a plugin that isn't installed without a message.
 
 ### Fixes

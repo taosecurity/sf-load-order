@@ -182,6 +182,25 @@ class Rules(unittest.TestCase):
                          [("Starfield.esm", True), ("SFBGS003.esm", True), ("ModA.esm", False),
                           ("SFBGS009.esm", False)])
 
+    def test_a_listed_creations_blueprint_file_loads_last(self):
+        # 0.4.2 review round 1: a listed, enabled Creation's BlueprintShips file goes last with the official ones
+        # (the game removes its Plugins.txt line, so a listed line for it is ignored); a disabled Creation's doesn't load
+        with tempfile.TemporaryDirectory() as d:
+            names = ["Starfield.esm", "SFBGS009.esm", "BlueprintShips-SFBGS009.esm", "sfta06.esm",
+                     "BlueprintShips-sfta06.esm", "SFBGS00B.esm", "BlueprintShips-SFBGS00B.esm", "ModA.esm"]
+            for n in names:
+                fixtures.plugin(os.path.join(d, n))
+            for i, n in enumerate(["BlueprintShips-sfta06.esm", "BlueprintShips-SFBGS009.esm"]):
+                os.utime(os.path.join(d, n), (1_000_000 + i, 1_000_000 + i))
+            present = inputs.listing(d)
+            plugins, _ = inputs.build_order([("SFBGS009.esm", True), ("BlueprintShips-SFBGS009.esm", True),
+                                             ("ModA.esm", True), ("sfta06.esm", True), ("SFBGS00B.esm", False)],
+                                            present, lambda n: os.path.join(d, present[n]))
+        self.assertEqual([(p.name, p.enabled, p.official) for p in plugins],
+                         [("Starfield.esm", True, True), ("SFBGS009.esm", True, False), ("ModA.esm", True, False),
+                          ("sfta06.esm", True, False), ("SFBGS00B.esm", False, False),
+                          ("BlueprintShips-sfta06.esm", True, True), ("BlueprintShips-SFBGS009.esm", True, True)])
+
     def test_official_order(self):
         present = {n.lower(): n for n in ["SFBGS008.esm", "Constellation.esm", "Starfield.esm", "SFBGS0ZZ.esm",
                                           "BlueprintShips-SFBGS003.esm", "BlueprintShips-Starfield.esm",

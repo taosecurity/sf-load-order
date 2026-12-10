@@ -17,9 +17,10 @@ Source choice (one source; --vortex-profile refuses any other):
   --plugins-txt FILE              a Plugins.txt
   (none)                          the game's own %LOCALAPPDATA%\\Starfield\\Plugins.txt
 
-Order rules (Starfield): official masters first in the game's fixed order (other SFBGS*.esm in Data follow by
-name), then the listed plugins in file order, then the official BlueprintShips-*.esm last, oldest file first (by
-modified time, then name; a listed BlueprintShips line is ignored, as the game ignores it). In Plugins.txt a line
+Order rules (Starfield): official masters (OFFICIAL_ORDER) first in the game's fixed order, then the listed plugins
+in file order (a Creation's SFBGS*.esm or SFTA*.esm loads only where Plugins.txt lists it), then the BlueprintShips-
+*.esm of the official masters and of the listed, enabled Creations last, oldest file first (by modified time, then
+name; a listed line for one of those BlueprintShips files is ignored, as the game ignores it). In Plugins.txt a line
 starting with * is enabled, # starts a comment, any other line is a disabled plugin. Official masters are placed by
 the game whether listed or not. A name ending in an official plugin's name, or starting with BlueprintShips-, is
 removed from Plugins.txt by the game, so it never loads ("dropped").
@@ -44,6 +45,9 @@ OFFICIAL_ORDER = ["starfield.esm", "constellation.esm", "oldmars.esm", "shattere
                   "sfbgs050.esm"]
 OFFICIAL_NAMES = frozenset(OFFICIAL_ORDER)
 BLUEPRINT_RE = re.compile(r"^blueprintships-(.+\.esm)$", re.I)
+# A Bethesda Creation's plugin name (0.4.1 counted the SFBGS ones official). Its BlueprintShips- file is placed by the
+# game, last, like an official one's, when the Creation itself is listed and enabled (build_order).
+CREATION_RE = re.compile(r"^(sfbgs[0-9a-z]{3}|sfta[0-9]{2})\.esm\Z", re.I)
 # The names sf-mod-check 0.12.0 counts official (src/ConflictLoadOrder.cs, tag v0.12.0): its OfficialOrder list
 # (the four names below; its SFBGS names are hex, so the pattern covers them) and OfficialPattern: SFBGS plus
 # 3 hex digits, sfta plus 2 digits, their BlueprintShips- files, and BlueprintShips-Starfield.esm. Other
@@ -172,7 +176,12 @@ def build_order(listed, present, where):
         head.insert(0, OFFICIAL_ORDER[0])  # Starfield.esm always loads; findings() flags it when missing
     # Blueprint masters last: the game appends them after every other plugin, oldest file first (by the file's
     # modified time when it is found, then by name). This is the one place that rule lives; order.py reuses it.
-    tail = sorted((n for n in present if is_official(n) and BLUEPRINT_RE.match(n)), key=lambda n: _age(where(n), n))
+    # A Creation's BlueprintShips file goes there too when the Creation is listed and enabled.
+    on_creations = {n.lower() for n, on in listed if on and CREATION_RE.match(n)}
+    tail = sorted((n for n in present if BLUEPRINT_RE.match(n) and (is_official(n) or
+                                                                     BLUEPRINT_RE.match(n).group(1) in on_creations)),
+                  key=lambda n: _age(where(n), n))
+    tail_set = set(tail)
     for n in head:
         plugins.append(Plugin(present.get(n, "Starfield.esm" if n == OFFICIAL_ORDER[0] else n), True, official=True,
                               listed=n in listed_low, path=where(n)))
@@ -184,7 +193,7 @@ def build_order(listed, present, where):
                 extra.append(Finding("caution", SECTION, f"{name} is listed twice in the load order; the first "
                                      "entry counts.", fix="Remove the second line.", plugins=[name]))
             continue
-        if is_official(low):
+        if is_official(low) or low in tail_set:
             continue  # placed by the game, listed or not (Blueprint masters go at the end)
         seen.add(low)
         plugins.append(Plugin(present.get(low, name), on, path=where(low), dropped=dropped_name(name)))
