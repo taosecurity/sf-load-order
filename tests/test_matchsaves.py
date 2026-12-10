@@ -280,6 +280,27 @@ class MatchSavesTests(unittest.TestCase):
         self.assertIn("can't read it", out)
         self.assertIn("2 couldn't be read", out)
 
+    def test_read_error_text_is_printable(self):
+        # 0.4.2: the "can't read it" line and the CSV error column printed sf-save-reader's text as it came, so a
+        # control or bidi character in it could fake a line or rewrite the terminal
+        from sf_load_order import savefile
+        self.order("20260101-000000", "Alpha.esm", "Beta.esm")
+
+        def bad(reader, path):
+            raise savefile.SaveError("bad save\x1b[2J‮version")
+        old, savefile.read = savefile.read, bad
+        self.addCleanup(setattr, savefile, "read", old)
+        code, out = self.go()
+        self.assertEqual(code, 0, out)
+        self.assertIn("can't read it:", out)
+        self.assertNotIn("\x1b", out)
+        self.assertNotIn("‮", out)
+        self.assertIn("\\u001b[2J\\u202eversion", out)
+        code, out = self.go("--csv")
+        self.assertNotIn("\x1b", out)
+        self.assertNotIn("‮", out)
+        self.assertIn("\\u202eversion", out)
+
     def test_errors_exit_2(self):
         code, out = self.go(target=os.path.join(self.tmp, "nothing.sfs"))
         self.assertEqual(code, 2)

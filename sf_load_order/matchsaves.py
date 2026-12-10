@@ -181,13 +181,13 @@ def text_lines(results, top, notes):
         s = r["save"]
         lines.append(f"Save {_printable(s)}")
         if r.get("error"):
-            lines += [f"  can't read it: {r['error']}", ""]
+            lines += [f"  can't read it: {_printable(r['error'])}", ""]
             continue
-        lines.append(f"  Player {r['player'] or '?'}, level {r['level'] if r['level'] is not None else '?'}, "
+        lines.append(f"  Player {_printable(str(r['player'] or '?'))}, level {r['level'] if r['level'] is not None else '?'}, "
                      f"saved {r['time'] or '?'}; {r['plugins']} plugins besides the game's own")
         if r.get("warnings"):
             lines.append(f"  sf-save-reader gave {len(r['warnings'])} warning(s), so the plugin list may be "
-                         f"incomplete: {r['warnings'][0]}")
+                         f"incomplete: {_printable(r['warnings'][0])}")
         if not r["matches"]:
             lines += ["  no order files to compare with", ""]
             continue
@@ -214,7 +214,7 @@ def csv_text(results):
                 "in_save_only", "in_file_only", "error"])
     for r in results:
         if r.get("error") or not r["matches"]:
-            w.writerow([_printable(r["save"]), "", "", "", "", "", "", "", "", "", "", r.get("error") or "no order files"])
+            w.writerow([_printable(r["save"]), "", "", "", "", "", "", "", "", "", "", _printable(r.get("error") or "no order files")])
         for i, m in enumerate(r["matches"], 1):
             w.writerow([_printable(r["save"]), i, _printable(m["path"]), m["kind"], m["time"], m["after_save"], m["set_pct"],
                         m["order_pct"], m["shared"], len(m["missing"]), len(m["extra"]), ""])

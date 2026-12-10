@@ -262,6 +262,19 @@ class FromSaveTests(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertGreater(os.path.getsize(log_path), 0)
 
+    def test_refused_log_leaves_no_new_out_folder(self):
+        # 0.4.2: --out was made for a --log inside it before --log was checked, so a refused run left empty folders
+        self.out = os.path.join(self.tmp, "new", "out")
+        code, out = self.go("--log", os.path.join(self.out, "plugins.txt"))
+        self.assertEqual(code, 2)
+        self.assertIn("for --log: it names a load order file", out)
+        self.assertFalse(os.path.exists(os.path.join(self.tmp, "new")))
+        # a folder that was already there stays
+        os.makedirs(self.out)
+        code, out = self.go("--log", os.path.join(self.out, "plugins.txt"))
+        self.assertEqual(code, 2)
+        self.assertTrue(os.path.isdir(self.out))
+
     def test_log_inside_an_orders_folder_is_refused(self):
         # 0.4.1
         kept = self.order_file("Alpha.esm", "Beta.esm")

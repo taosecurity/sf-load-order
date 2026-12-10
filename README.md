@@ -471,7 +471,13 @@ Moves that would change which copy of an archived file wins are pointed out.
 - **No check possible** (depth light, no sf-mod-check, no Data folder, mods outside Data under MO2, a `--conflicts`
   file made for another load order, or the check run failed or timed out): a move is recommended only when its
   saving is known exactly. A note says how many possible moves rest on estimated costs and that a run with
-  sf-mod-check checks them; a failed check run adds a caution with the reason. Check the moved mods in game after applying a recommendation.
+  sf-mod-check checks them. A failed check run adds the caution "The recommended order couldn't be checked: ..."
+  with the reason and a fix for it: a higher `--max-memory` (or none) when the run stopped at the memory limit, the
+  sf-mod-check `.exe` instead of a `.cmd` wrapper when the wrapper was refused, a folder you can write to when its
+  files couldn't be written. Check the moved mods in game after applying a recommendation.
+- **Pairs kept in their current order** each give the reason and the two scores compared. The scores say
+  "estimated score" when either order flips a pair whose cost is only an estimate, so they can differ from the
+  report's exact scores.
 - **Without record data** (depth light, or no sf-mod-check), the order can't be rated: only master order and your
   picks are applied.
 - **`--loot-order <file>`**: give a Plugins.txt sorted by LOOT, and the report says how many plugins LOOT places

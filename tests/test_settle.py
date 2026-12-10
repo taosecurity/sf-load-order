@@ -11,9 +11,10 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from sf_load_order import model, recommend, records  # noqa: E402
+from sf_load_order import model, recommend, records, sfmodcheck  # noqa: E402
 from tests.test_candidate import FakeProgram  # noqa: E402
 from tests.test_recommend import OFFICIAL, ctx_for, field, lost, make_lo, mods_of  # noqa: E402
 
@@ -198,6 +199,61 @@ class RealDataRegression(RealNear):
         # 0.4.1 code-review round 1: the fix pointed at --depth medium and sf-mod-check 0.8.0, which the run had
         self.assertIn("See the caution about the check run", note.fix)
         self.assertNotIn("--depth medium", note.fix)
+
+    def cautions(self, ctx):
+        return [f for f in ctx.report.findings if f.section == "recommend" and f.level == "caution"]
+
+    def test_check_run_at_the_memory_limit_says_max_memory(self):
+        # 0.4.2: a check run stopped at --max-memory (exit 3) got the generic "Run again", though the records run
+        # with the same limit had just passed
+        fake = self.fake(None, exit=3, result="RESULT: STOPPED at the memory limit")
+        ctx, st, r = self.run_rec(self.lo, self.rec, fake, max_memory=4)
+        self.assertTrue(r["same_as_current"])
+        self.assertIsNone(r["verified"])
+        [c] = self.cautions(ctx)
+        self.assertIn("couldn't be checked: sf-mod-check conflict stopped at the memory limit", c.text)
+        self.assertIn("--max-memory", c.fix)
+        self.assertNotIn("Run again;", c.fix)
+
+    def test_check_files_that_cant_be_written_are_a_failed_run(self):
+        # 0.4.2: an OSError while writing the check run's files (a full disk, a locked file) crashed the section
+        fake = self.fake(None)
+
+        def full(*a, **k):
+            raise OSError(28, "No space left on device")
+        with mock.patch.object(sfmodcheck, "write_plugins_txt", side_effect=full):
+            ctx, st, r = self.run_rec(self.lo, self.rec, fake)
+        self.assertTrue(r["same_as_current"])
+        self.assertIsNone(r["verified"])
+        [c] = self.cautions(ctx)
+        self.assertIn("its files couldn't be written", c.text)
+        self.assertIn("No space left on device", c.text)
+        self.assertIn("--out", c.fix)
+        [note] = [f for f in ctx.report.findings if f.data.get("estimated_moves")]
+        self.assertIn("See the caution about the check run", note.fix)
+
+    def test_refused_wrapper_gives_the_exe_fix(self):
+        # 0.4.2: a refused .cmd wrapper call was "couldn't be started" with "Run again", where the records run on
+        # the current order says to give the .exe itself
+        fake = self.fake(None)
+        run = sfmodcheck.Run(["sf-mod-check.cmd"])
+        run.refused = True
+        run.start_error = "sf-mod-check.cmd is a .cmd/.bat wrapper, and an argument holds &"
+        with mock.patch.object(sfmodcheck, "run_conflict", return_value=run):
+            ctx, st, r = self.run_rec(self.lo, self.rec, fake)
+        self.assertTrue(r["same_as_current"])
+        [c] = self.cautions(ctx)
+        self.assertIn("couldn't be checked: sf-mod-check wasn't run: sf-mod-check.cmd is a .cmd/.bat wrapper", c.text)
+        self.assertIn("sf-mod-check.exe itself", c.fix)
+
+    def test_kept_pairs_mark_estimated_scores(self):
+        # 0.4.2: a pair the climb kept showed the climb's scores ("score 156 vs 156"), which rest on estimated
+        # costs, beside the report's exact headline score
+        pl, _ = plan_040(self.lo, self.rec)
+        whys = [x["why"] for x in pl["rejected"] if x["why"].startswith("the whole order would lose")]
+        self.assertTrue(whys)
+        for w in whys:
+            self.assertIn("(estimated score ", w)
 
     def test_report_json_carries_the_check(self):
         from sf_load_order import report

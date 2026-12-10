@@ -263,13 +263,23 @@ def run(args, env=None):
 
 def main(argv):
     args = parser().parse_args(argv)
+    made = []  # the folders made here for --log, removed again when --log is refused
     if args.log and _inside(args.log, args.out) and not any(_inside(args.out, f) for f in args.orders or []):
         try:  # first, so a --log file inside a new --out folder can be opened; run() reports a failure
+            p = os.path.abspath(args.out)
+            while not os.path.exists(p) and os.path.dirname(p) != p:
+                made.append(p)
+                p = os.path.dirname(p)
             os.makedirs(args.out, exist_ok=True)
         except (OSError, ValueError):
             pass
     err = log.setup(args.verbose, args.log, args)
     if err:
+        for d in made:  # innermost first; os.rmdir leaves a folder that isn't empty
+            try:
+                os.rmdir(d)
+            except OSError:
+                break
         print(f"RESULT: CANNOT CHECK: {err}")
         return 2
     try:

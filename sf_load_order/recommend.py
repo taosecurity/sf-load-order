@@ -423,6 +423,12 @@ def plan(current, movable, fixed, edges, applied, rec, skip=None, blocked_why=BL
                  and p["loser"].lower() in pos0 and p["winner"].lower() in pos0 and not (skip and skip(k, p))]
         tried = {}
 
+        def vs(a, fa, b, fb):
+            """'score a vs b' for a kept pair's reason, 'estimated score ...' when either order newly flips a pair
+            whose cost isn't complete (its score rests on an estimate, unlike the exact headline score)."""
+            est = any(j not in flipped0 and not pairs[j].get("cost_complete") for j in list(fa) + list(fb))
+            return f"{'estimated ' if est else ''}score {a} vs {b}"
+
         def climb(base, best):
             ed, cur_order = list(edges), arranger(base, edges, applied)
             for _ in range(MAX_PASSES):
@@ -436,18 +442,21 @@ def plan(current, movable, fixed, edges, applied, rec, skip=None, blocked_why=BL
                     if o is None:
                         tried[k] = blocked_why
                         continue
-                    s = judge(_full(current, o, fixed))[0]
+                    s, fs = judge(_full(current, o, fixed))
                     if s < best:
                         ed.append(e)
                         cur_order, best, changed = o, s, True
                         tried.pop(k, None)
+                    elif k in tried:
+                        pass
                     elif judge is score:
-                        tried.setdefault(k, f"the whole order would lose as much or more (score {s} vs {best})")
+                        fb = score(_full(current, cur_order, fixed))[1]
+                        tried[k] = f"the whole order would lose as much or more ({vs(s, fs, best, fb)})"
                     else:  # exact_only: give the data's own scores, and say when only the estimate held it back
-                        s_own = score(_full(current, o, fixed))[0]
-                        best_own = score(_full(current, cur_order, fixed))[0]
-                        tried.setdefault(k, HELD_BACK_WHY if s_own < best_own else
-                                         f"the whole order would lose as much or more (score {s_own} vs {best_own})")
+                        s_own, fs_own = score(_full(current, o, fixed))
+                        best_own, fb_own = score(_full(current, cur_order, fixed))
+                        tried[k] = (HELD_BACK_WHY if s_own < best_own else "the whole order would lose as much or "
+                                    f"more ({vs(s_own, fs_own, best_own, fb_own)})")
                 if not changed:
                     break
             return cur_order, best
@@ -466,9 +475,11 @@ def plan(current, movable, fixed, edges, applied, rec, skip=None, blocked_why=BL
         start_judged = judge(_full(current, start, fixed))[0]
         if order != start and start_judged - best < threshold(start_judged):
             log.info(SECTION, f"near tie: moves would save {start_judged - best} of {start_judged}; keeping the order")
-            dropped = set(score(_full(current, order, fixed))[1]) - flipped_start
+            fo = score(_full(current, order, fixed))[1]
+            dropped = set(fo) - flipped_start
             for k in dropped:
-                tried[k] = f"the saving is too small to be worth re-importing (score {best} vs {start_judged})"
+                tried[k] = ("the saving is too small to be worth re-importing "
+                            f"({vs(best, fo, start_judged, flipped_start)})")
             order = start
         start_score = score(_full(current, start, fixed))[0]
         score_rec, flipped = score(_full(current, order, fixed))
@@ -505,10 +516,10 @@ CHECK_PLUGINS = "sf-mod-check-plugins-recommended.txt"
 
 def check_order(ctx, lo, full):
     """Run sf-mod-check conflict once on the order `full` (the settle rule's check), with the inputs records.py
-    uses for the current order (--data, --max-memory, --sf-mod-check-timeout), records only (--no-assets), into
+    uses for the current order (--data, --max-memory), records only (--no-assets), into
     work\\conflict-recommended. Returns (records data for that order, None, None) when it ran; (None, why, None)
     when no check is possible here (the reason goes in the log and the note); (None, None, why) when the run
-    failed (a caution)."""
+    failed (a caution), where why is a text or (text, fix) when the failure has its own fix."""
     args = ctx.args
     if (getattr(args, "depth", None) or "medium") == "light":
         return None, "--depth light reads no records", None
@@ -524,16 +535,29 @@ def check_order(ctx, lo, full):
     err = sfmodcheck.version(prog) or sfmodcheck.too_old(prog)
     if err:
         return None, err, None
-    os.makedirs(ctx.work, exist_ok=True)
-    ptxt = sfmodcheck.write_plugins_txt(os.path.join(ctx.work, CHECK_PLUGINS), lo, full)
-    r = sfmodcheck.run_conflict(prog, ptxt, lo.data, os.path.join(ctx.work, CHECK_DIR),
-                                getattr(args, "max_memory", None),
-                                timeout=getattr(args, "sf_mod_check_timeout", None) or sfmodcheck.CONFLICT_TIMEOUT,
-                                no_assets=True)
+    try:  # a full disk or a locked file is a failed check run (a caution), not a crash of the whole section
+        os.makedirs(ctx.work, exist_ok=True)
+        ptxt = sfmodcheck.write_plugins_txt(os.path.join(ctx.work, CHECK_PLUGINS), lo, full)
+        r = sfmodcheck.run_conflict(prog, ptxt, lo.data, os.path.join(ctx.work, CHECK_DIR),
+                                    getattr(args, "max_memory", None),
+                                    timeout=getattr(args, "sf_mod_check_timeout", None) or sfmodcheck.CONFLICT_TIMEOUT,
+                                    no_assets=True)
+    except OSError as e:
+        return None, None, (f"its files couldn't be written in {ctx.work} ({e.strerror or e})",
+                            "Give --out a folder you can write to, with room on its drive, and run again.")
+    if getattr(r, "refused", False):  # the same text records.py gives for the current order's run
+        return None, None, (f"sf-mod-check wasn't run: {r.start_error}",
+                            "Give --sf-mod-check the sf-mod-check.exe itself (not the .cmd), or use folders whose "
+                            "names hold none of & | < > ^ % ! \" for the output (--out) and the game.")
     if r.start_error:
-        return None, None, f"sf-mod-check couldn't be started ({r.start_error})"
+        return None, None, (f"sf-mod-check couldn't be started ({r.start_error})",
+                            "Check the --sf-mod-check path, or reinstall sf-mod-check.")
     if r.timed_out:
         return None, None, f"sf-mod-check conflict didn't finish within {int(r.seconds)} seconds and was stopped"
+    if r.exit == 3:
+        return None, None, (f"sf-mod-check conflict stopped at the memory limit ({r.result or 'RESULT: STOPPED'}); "
+                            "the check run reads the same plugins as the run on your order, so it was close to the "
+                            "limit", "Close other programs and run again with a higher --max-memory (or none).")
     if r.exit != 0:
         return None, None, f"sf-mod-check conflict ended with exit code {r.exit} ({r.result or 'no RESULT line'})"
     if not r.conflicts:
@@ -567,6 +591,9 @@ def settle(ctx, lo, current, movable, fixed, edges, applied, rec, rules, pl):
                                        "scores can't be compared with it"), None
     else:
         rec2, why_not, failed = check_order(ctx, lo, est_full)
+    failed_fix = "Run again; if it fails again, run sf-mod-check conflict yourself with --log to see why."
+    if isinstance(failed, tuple):
+        failed, failed_fix = failed
     if rec2 is not None:
         exact = scorer(rec2, rules)(est_full)[0]
         saving = base - exact
@@ -589,8 +616,7 @@ def settle(ctx, lo, current, movable, fixed, edges, applied, rec, rules, pl):
     if failed:
         log.info(SECTION, f"settle: the check run failed: {failed}")
         _add(ctx, "caution", f"The recommended order couldn't be checked: {failed}. Moves that rest on estimated "
-                             "costs aren't recommended.",
-             "Run again; if it fails again, run sf-mod-check conflict yourself with --log to see why.")
+                             "costs aren't recommended.", failed_fix)
     else:
         log.info(SECTION, f"settle: no check possible ({why_not})")
     pl = plan(current, movable, fixed, edges, applied, rec, rules=rules, exact_only=True)
