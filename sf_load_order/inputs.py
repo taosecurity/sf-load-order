@@ -196,8 +196,11 @@ def build_order(listed, present, where):
                 extra.append(Finding("caution", SECTION, f"{name} is listed twice in the load order; the first "
                                      "entry counts.", fix="Remove the second line.", plugins=[name]))
             continue
-        if is_official(low) or low in tail_set:
-            continue  # placed by the game, listed or not (Blueprint masters go at the end)
+        bp = BLUEPRINT_RE.match(low)
+        if is_official(low) or low in tail_set or (bp and CREATION_RE.match(bp.group(1))):
+            # placed by the game, listed or not (Blueprint masters go at the end). A Creation's BlueprintShips line
+            # never counts: its file loads last only as above (in Data, Creation listed and enabled), else not at all
+            continue
         seen.add(low)
         plugins.append(Plugin(present.get(low, name), on, path=where(low), dropped=dropped_name(name)))
     for n in tail:

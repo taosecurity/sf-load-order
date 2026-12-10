@@ -208,6 +208,24 @@ class Rules(unittest.TestCase):
         plugins, _ = inputs.build_order([("SFBGS021.esm", False), ("SFBGS021.esm", True)], present, lambda n: None)
         self.assertEqual([(p.name, p.enabled) for p in plugins], [("Starfield.esm", True), ("SFBGS021.esm", False)])
 
+    def test_a_creations_listed_blueprint_line_is_never_a_dropped_mod(self):
+        # 0.4.2 review round 4: a listed BlueprintShips line for a disabled Creation, or for one not in Data, is
+        # Bethesda's file, not a mod name the game drops, so it gets no "rename it" problem and stays out of the order
+        from sf_load_order.model import LoadOrder
+        present = {n.lower(): n for n in ["Starfield.esm", "SFBGS021.esm", "BlueprintShips-SFBGS021.esm"]}
+        for listed in ([("SFBGS021.esm", False), ("BlueprintShips-SFBGS021.esm", True)],
+                       [("SFBGS022.esm", True), ("BlueprintShips-SFBGS022.esm", True)],
+                       [("BlueprintShips-sfta07.esm", True)]):
+            plugins, _ = inputs.build_order(listed, present, lambda n: "Data/" + present[n] if n in present else None)
+            self.assertFalse([p.name for p in plugins if p.dropped], listed)
+            self.assertFalse([p.name for p in plugins if p.name.lower().startswith("blueprintships-")], listed)
+            lo = LoadOrder("plugins.txt", data="Data", plugins=plugins)
+            self.assertFalse([f for f in inputs.findings(lo) if f.level == "problem"], listed)
+        # a mod's own BlueprintShips file keeps 0.4.1's handling: its listed place, dropped
+        plugins, _ = inputs.build_order([("BlueprintShips-Mine.esm", True)], present, lambda n: None)
+        self.assertEqual([(p.name, p.dropped) for p in plugins], [("Starfield.esm", False),
+                                                                 ("BlueprintShips-Mine.esm", True)])
+
     def test_a_creation_outside_data_is_a_note_not_a_problem(self):
         # 0.4.2 review round 2: the game keeps Creations from its Creations menu in My Games\Starfield\Data, which
         # this tool doesn't read, so a Creation missing from Data is one note; a mod missing from Data stays a problem
