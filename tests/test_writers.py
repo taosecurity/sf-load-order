@@ -152,6 +152,20 @@ class Vortex(unittest.TestCase):
                       read(ctx.report.outputs["how_to"]).decode("utf-8"))
         self.assertIn("plugins_txt", ctx.report.outputs)
 
+    def test_vortex_own_export_keeps_its_wrapper(self):
+        """0.4.2: from Vortex's own Load Order Export ({"version", "loadOrderId", "entries"}), the recommended file
+        has the same wrapper, its other keys kept, around the reordered entries."""
+        self.export = fixtures.vortex_loadorder(os.path.join(self.t, "own-export.json"), [
+            ("Starfield.esm", True), ("SFBGS003.esm", True), ("A.esm", True, "mod-a"), ("Off.esp", False, "mod-o"),
+            ("B.esm", True, "mod-b"), ("C.esm", True, "mod-c")], wrapped=True)
+        self.lo.files["vortex_loadorder"] = self.export
+        lost_ = [entry("1", "A.esm", "B.esm", [("Keywords", "Forwardable")])]
+        ctx = self.run_rec(rec_data(lost_, [pair("A.esm", "B.esm", [0], lost_, cost=0, complete=True)]))
+        new = json.loads(read(ctx.report.outputs["vortex_json"]))
+        self.assertEqual({k: v for k, v in new.items() if k != "entries"}, {"version": 1, "loadOrderId": "default"})
+        self.assertEqual([e["name"] for e in new["entries"]], ["Starfield.esm", "SFBGS003.esm", "b.esm", "a.esm",
+                                                               "off.esp", "c.esm"])
+
     def test_byte_identical_when_nothing_moves(self):
         ctx = self.run_rec()
         self.assertTrue(ctx.results["recommend"]["same_as_current"])

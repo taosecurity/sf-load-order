@@ -233,12 +233,24 @@ def from_plugins_txt(path, args, env, drives, registry):
 
 
 # ---------- source 2: Vortex Load Order export ----------
+def vortex_list(d):
+    """The entry list of a parsed Vortex load order file, or None. Two shapes: a bare list (the Modlist Backup
+    extension's export, and the files sf-load-order writes) and the wrapper Vortex's own Load Order Export writes,
+    {"version": 1, "loadOrderId": "default", "entries": [...]} (seen on a real export, 2026-11-29)."""
+    if isinstance(d, list):
+        return d
+    if isinstance(d, dict) and isinstance(d.get("entries"), list) and ("loadOrderId" in d or "version" in d):
+        return d["entries"]
+    return None
+
+
 def _vortex_entries(path):
-    bad = (f"{path} isn't a Vortex load order export. Fix: pass a load order file written by the Modlist Backup "
-           "extension to --vortex-loadorder, or use the game's Plugins.txt after a deploy (--plugins-txt).")
+    bad = (f"{path} isn't a Vortex load order export. Fix: pass a load order file (Vortex's own Load Order Export, "
+           "or one written by the Modlist Backup extension) to --vortex-loadorder, or use the game's Plugins.txt "
+           "after a deploy (--plugins-txt).")
     if not os.path.isfile(path):
-        raise InputError(f"no file at {path}. Fix: pass a load order file written by the Modlist Backup extension "
-                         "to --vortex-loadorder, or use the game's Plugins.txt after a deploy (--plugins-txt).")
+        raise InputError(f"no file at {path}. Fix: pass a load order file (Vortex's own Load Order Export, or one "
+                         "written by the Modlist Backup extension) to --vortex-loadorder, or use the game's Plugins.txt after a deploy (--plugins-txt).")
     try:
         with open(path, encoding="utf-8-sig") as f:
             d = json.load(f)
@@ -246,8 +258,10 @@ def _vortex_entries(path):
         raise InputError(f"can't read {path}: {e.strerror}. Fix: check you may read the file.")
     except (ValueError, UnicodeDecodeError):
         raise InputError(bad + " (It isn't valid JSON.)")
-    if not isinstance(d, list) or not all(isinstance(e, dict) and (e.get("name") or e.get("id")) for e in d):
-        raise InputError(bad + " (It should be a list of entries, each with a name.)")
+    d = vortex_list(d)
+    if d is None or not all(isinstance(e, dict) and (e.get("name") or e.get("id")) for e in d):
+        raise InputError(bad + " (It should be a list of entries, each with a name, or Vortex's "
+                               "{\"loadOrderId\", \"entries\"} wrapper around one.)")
     def mod_id(m):  # a string or a whole number; anything else (false, a list, an object, blanks) means no mod
         if isinstance(m, float) and m.is_integer():
             m = int(m)

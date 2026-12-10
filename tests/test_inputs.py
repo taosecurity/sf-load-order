@@ -354,6 +354,26 @@ class Vortex(Base):
         self.assertIsNone(lo)
         self.assertIn("none.json", err)
 
+    def test_vortex_own_export_wrapper(self):
+        """0.4.2: Vortex's own Load Order Export wraps the list ({"version", "loadOrderId", "entries"}); 0.4.1
+        refused it. It reads exactly like the bare list of the same entries."""
+        wrapped = fixtures.vortex_loadorder(os.path.join(self.t, "own-export.json"), [
+            ("Starfield.esm", True), ("ShatteredSpace.esm", True), ("ModA.esm", True, "moda-1"),
+            ("CamelCase_Patch.esp", True, "patch-2"), ("NotDeployed.esm", True, "undeployed-3"),
+            ("Gone.esm", False, "gone-4")], wrapped=True)
+        args = ("--data", self.data, "--vortex-staging", self.staging)
+        lo = self.ok("--vortex-loadorder", wrapped, *args)
+        plain = self.ok("--vortex-loadorder", self.lof, *args)
+        self.assertEqual([(p.name, p.enabled) for p in lo.plugins], [(p.name, p.enabled) for p in plain.plugins])
+        self.assertEqual([(m.id, m.plugins) for m in lo.mods], [(m.id, m.plugins) for m in plain.mods])
+
+    def test_wrapper_without_an_entry_list_is_refused(self):
+        bad = write(os.path.join(self.t, "w.json"), json.dumps({"version": 1, "loadOrderId": "default",
+                                                                "entries": {"name": "ModA.esm"}}))
+        lo, err = self.read("--vortex-loadorder", bad)
+        self.assertIsNone(lo)
+        self.assertIn("isn't a Vortex load order export", err)
+
 
 class MO2(Base):
     def setUp(self):

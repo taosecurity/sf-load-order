@@ -99,17 +99,26 @@ def vortex_entries(entries, order):
 
 
 def write_vortex(src, order, out_path):
-    """Write the reordered export to out_path. Returns True when the order is unchanged (a byte copy was written)."""
+    """Write the reordered export to out_path, in the export's own shape (a bare list, or Vortex's own
+    {"loadOrderId", "entries"} wrapper with its other keys kept). Returns True when the order is unchanged (a byte
+    copy was written)."""
     with open(src, "rb") as f:
         raw = f.read()
-    entries = json.loads(raw.decode("utf-8-sig"))
+    whole = json.loads(raw.decode("utf-8-sig"))
+    entries = inputs.vortex_list(whole)
+    if entries is None:  # inputs read it once; it was replaced by something else since
+        raise ValueError(f"{src} isn't a Vortex load order export any more")
     new = vortex_entries(entries, order)
     same = all(a is b for a, b in zip(new, entries))
+    if isinstance(whole, dict):
+        whole = dict(whole, entries=new)
+    else:
+        whole = new
     with open(out_path, "wb") as f:
         if same:
             f.write(raw)
         else:
-            f.write(json.dumps(new, indent=2, ensure_ascii=False).encode("utf-8"))
+            f.write(json.dumps(whole, indent=2, ensure_ascii=False).encode("utf-8"))
     return same
 
 

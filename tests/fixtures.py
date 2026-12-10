@@ -174,11 +174,12 @@ def mo2(root, profile, mods):
     return root
 
 
-def vortex_loadorder(path, entries):
+def vortex_loadorder(path, entries, wrapped=False):
     """A Vortex Load Order page export (Export button; the same list as Vortex's persistent.loadOrder[profile]), in
     load order. entries: [(name, enabled)] or [(name, enabled, mod id)]. Official masters are locked and keep their
     name as id; mod plugins get a lower-case id, the Vortex mod id, locked false and data.isInvalid, as Vortex
-    writes them (shape checked on a real export, 2026-11-19)."""
+    writes them (shape checked on a real export, 2026-11-19). wrapped: Vortex's own Load Order Export shape,
+    {"version": 1, "loadOrderId": "default", "entries": [...]} (checked on a real export, 2026-11-29)."""
     out = []
     for e in entries:
         n, on = e[0], e[1]
@@ -188,6 +189,8 @@ def vortex_loadorder(path, entries):
             out.append({"enabled": on, "id": n.lower(), "name": n.lower(),
                         "modId": e[2] if len(e) > 2 else os.path.splitext(n)[0], "locked": False,
                         "data": {"isInvalid": False}})
+    if wrapped:
+        out = {"version": 1, "loadOrderId": "default", "entries": out}
     with open(path, "w", encoding="utf-8") as f:
         json.dump(out, f, indent=2)
     return path

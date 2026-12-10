@@ -1,5 +1,6 @@
 """Reads load order files from folders, each run (no cache, no index): the game's plugins.txt, a Vortex load order
-export (`*-loadorder-backup-*.json`) and a Vortex "classic" load order export (`*-loadorder-classic-*.json`).
+export (`*-loadorder-backup-*.json`, or Vortex's own Load Order Export with its {"loadOrderId", "entries"} wrapper)
+and a Vortex "classic" load order export (`*-loadorder-classic-*.json`).
 
   scan(folders)  -> (files, notes)   files: [OrderFile]; notes: [text] for each file or folder that was skipped
 """
@@ -74,7 +75,8 @@ def _sniff_json(path):
             d = json.load(f)
     except (ValueError, UnicodeDecodeError, RecursionError):
         return None, "not valid JSON"
-    if not isinstance(d, list) or not d or not all(isinstance(e, dict) for e in d):
+    d = inputs.vortex_list(d)  # a bare list, or Vortex's own {"loadOrderId", "entries"} wrapper
+    if not d or not all(isinstance(e, dict) for e in d):
         return None, "not a list of entries"
     if any(k in e for e in d for k in MODLIST_KEYS):
         return None, "a Vortex modlist (mods, not plugins); use the load order file with the same stamp instead"
