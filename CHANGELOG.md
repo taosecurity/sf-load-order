@@ -13,7 +13,7 @@ A fix-up release for 0.4.1. No command or option was removed or renamed, the exi
 
 - `from-save` tells you that without `--data` the game may move a plugin whose master loads later, and the README says where saves are kept. The main `--help` now lists `from-save`, `match-saves` and `keep`.
 - The "No check possible" text names a fix for each reason a check couldn't run; a check run that fails with an OS error is reported as a failed run; a flipped pair whose cost is only estimated is marked "estimated score"; `from-save --log` can't write into an `--orders` folder; `match-saves` prints file names safely.
-- `--out` and `rules --json` refuse to overwrite one of their own input files; a YAML file with a bad anchor gives a YamlError message instead of a traceback.
+- The main check's `--out` refuses a folder where it would overwrite a load order file it reads (the game's `Plugins.txt`, an MO2 profile's files in `<MO2>\profiles` or a file named on the command line), and `rules --json` refuses a file named on the command line as an input; a YAML file with a bad anchor gives a YamlError message instead of a traceback.
 - Known limits now name three cases left as they are: LOOT conditions with `..\` paths, memory use on a damaged `.ba2`, and the size of a `candidate` zip.
 
 ### Example
