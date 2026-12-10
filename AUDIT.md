@@ -1,5 +1,11 @@
 # sf-load-order: audits
 
+## Release review of 0.4.2 (2026-12-10)
+
+- Code review (`/code-review high`, Opus) of the release diff, public v0.4.1 to commit 239374f, in three rounds. Round 1 found 1 blocking problem on 9b8f9ed (a Creation's BlueprintShips file was left out of the order), fixed in 4520c80 with a test. Round 2 found 1 blocking problem on 4520c80 (Creations kept in `My Games\Starfield\Data` were reported as missing), fixed in 239374f with a test. Round 3 on 239374f was clean (0 blocking). One CHANGELOG-only commit (fd7beea) then made the `--out` and `rules --json` refusal wording exact.
+- Security review (`/security-review`, Opus) of the same diff, round 1 on fd7beea: clean (0 findings).
+- Findings that don't block (edge cases and wording) were kept as next steps for a later version (private NOTES.md "0.4.2", Steps 7 to 10).
+
 ## Release review of 0.4.1 (2026-12-04)
 
 - Code review (`/code-review high`) of the release diff, v0.4.0 to commit 7d819bb, in four rounds. Rounds 1 to 3 found 2, 2 and 1 blocking problems, five in all, and each was fixed with a test or a docs correction before the next round. Round 4 on 7d819bb was clean (0 blocking).
