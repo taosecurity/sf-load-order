@@ -1,5 +1,12 @@
 # sf-load-order: audits
 
+## Release review of 0.4.3 (2026-12-10)
+
+- `/code-review high` and `/security-review` ran as headless sessions on the public range `v0.4.2..221c784`, five rounds each (receipts in the Overnight-2026-12-11 review folder).
+- Rounds 1 to 3 found important wording defects in the new `fixed_by` text and edge cases of the same change (an entry listing its own patch, a master-type patch against plain plugins); most sat in code the earlier rounds had added, so round 3 removed the own-patch special case and the trial logic and kept one plain sentence. Also fixed: stale 3.9 code (`parse_time`), a missing `python -m sf_load_order` version guard, the release job's Python version, AGENTS.md naming sf-save-reader 0.2.0, one set of timing figures.
+- Round 5: code review 3 findings, none blocking (one pre-existing own-patch case, two wording nits on hoisted and dropped patches); security review none. Both clean. Those findings stay as next steps.
+- Not changed: a Vortex profile that isn't deployed leaves mod headers unread, so the game-order verdict then goes by file extension.
+
 ## Release review of 0.4.2 (2026-12-10)
 
 - Code review (`/code-review high`, Opus) of the release diff, public v0.4.1 to commit 239374f, in three rounds. Round 1 found 1 blocking problem on 9b8f9ed (a Creation's BlueprintShips file was left out of the order), fixed in 4520c80 with a test. Round 2 found 1 blocking problem on 4520c80 (Creations kept in `My Games\Starfield\Data` were reported as missing), fixed in 239374f with a test. Round 3 on 239374f was clean (0 blocking). One CHANGELOG-only commit (fd7beea) then made the `--out` and `rules --json` refusal wording exact.
