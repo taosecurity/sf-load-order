@@ -1113,18 +1113,12 @@ def read_clashes(ctx, path, accepted, cache):
         level = LEVELS[e["level"]]
         fb = e.get("fixed_by")
         settled, extra = None, ""
-        no_list_fix = False
         if fb:
             others = [p.lower() for p in present if p.lower() != fb.lower()]  # an entry may list its own patch
             if fb.lower() in pos and all(gpos[fb.lower()] > gpos[p] for p in others):
                 settled = f"{real[fb.lower()]} is enabled and loads after them"
-            elif fb.lower() in pos and all(pos[fb.lower()] > pos[p] for p in others):
-                # listed after them, but the game loads it with the master plugins, before them: no list order helps
-                no_list_fix = True
-                extra = (f" The patch {real[fb.lower()]} is enabled and listed after them, but the game loads it "
-                         "before them, so it can't settle this.")
             elif fb.lower() in pos:
-                extra = f" The patch {real[fb.lower()]} is enabled but must load after all of them."
+                extra = f" The patch {real[fb.lower()]} is enabled but the game doesn't load it after all of them."
             else:
                 extra = f" The patch {fb} would settle it, but it isn't enabled."
         current = None
@@ -1151,9 +1145,10 @@ def read_clashes(ctx, path, accepted, cache):
                                    plugins=present, data={"file": path, "entry": i + 1,
                                                           "settled": True, **({"current": current} if current else {})}))
             continue
-        if fb and no_list_fix:
-            fixtext = (f"{fb} loads with the master plugins, before plain plugins, whatever the list order. Use a "
-                       "patch of the same kind as them, or disable one of them.")
+        if fb and fb.lower() in pos:
+            fixtext = (f"Make the game load {fb} after {' + '.join(p for p in present if p.lower() != fb.lower())}. "
+                       "Master plugins load before plain plugins whatever the list order, so a patch of a different "
+                       "kind can't be moved there.")
         elif fb:
             fixtext = f"Enable {fb} and load it after {names}."
         elif e["level"] == "pick-one":

@@ -416,7 +416,7 @@ class ClashFileTests(Base):
         ae = pick.data["accept_entry"]
         self.assertEqual(len(ae["files"]["ExampleArmor.esm"]["sha256"]), 64)
         late = [f for f in ctx.report.findings if "Late patch." in f.text][0]
-        self.assertIn("must load after all of them", late.text)
+        self.assertIn("the game doesn't load it after all of them", late.text)
         gone = [f for f in ctx.report.findings if "Patch not enabled." in f.text][0]
         self.assertIn("isn't enabled", gone.text)
         self.assertFalse(any("Not active." in t for t in self.texts(ctx)))
@@ -432,8 +432,8 @@ class ClashFileTests(Base):
         clashes.run(ctx, env={})
         f = [f for f in ctx.report.findings if "Same quest stages." in f.text][0]
         self.assertNotIn("settled", f.text)
-        self.assertIn("the game loads it before them", f.text)
-        self.assertIn("same kind", f.fix)
+        self.assertIn("the game doesn't load it after all of them", f.text)
+        self.assertIn("a different kind", f.fix)
 
     def test_fixed_by_listed_among_the_plugins_still_settles(self):
         ps = [self.p("Starfield.esm", official=True), self.p("ExampleOne.esp"), self.p("ExampleTwo.esp"),
@@ -539,7 +539,7 @@ class SettledIfCurrentTests(Base):
         ps = [ps[0], ps[1], ps[3], ps[2]]  # ExampleFix.esm before ExampleB.esm
         _, _, fs = self.run_one(ps, {"plugin": "ExampleFix.esm", "sha256": sha}, fixed_by="ExampleFix.esm")
         self.assertEqual([f.level for f in fs], ["problem"])
-        self.assertIn("must load after all of them", fs[0].text)
+        self.assertIn("the game doesn't load it after all of them", fs[0].text)
 
     def test_bad_shapes_are_refused(self):
         ps, sha = self.setup_pair()
