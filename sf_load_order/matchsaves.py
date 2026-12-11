@@ -17,7 +17,6 @@ import datetime
 import io
 import json
 import os
-import re
 import sys
 import traceback
 
@@ -81,8 +80,6 @@ def parse_time(text):
     if not isinstance(text, str) or not text:
         return None
     text = text.strip().replace("Z", "+00:00")
-    # Python before 3.11 reads only 3 or 6 digits of fractional seconds; .NET writes up to 7
-    text = re.sub(r"\.(\d+)", lambda m: "." + (m.group(1) + "000000")[:6], text, count=1)
     try:
         t = datetime.datetime.fromisoformat(text)
     except ValueError:

@@ -1113,9 +1113,16 @@ def read_clashes(ctx, path, accepted, cache):
         level = LEVELS[e["level"]]
         fb = e.get("fixed_by")
         settled, extra = None, ""
+        no_list_fix = False
         if fb:
-            if fb.lower() in pos and all(gpos[fb.lower()] > gpos[p.lower()] for p in present):
+            others = [p.lower() for p in present if p.lower() != fb.lower()]  # an entry may list its own patch
+            if fb.lower() in pos and all(gpos[fb.lower()] > gpos[p] for p in others):
                 settled = f"{real[fb.lower()]} is enabled and loads after them"
+            elif fb.lower() in pos and all(pos[fb.lower()] > pos[p] for p in others):
+                # listed after them, but the game loads it with the master plugins, before them: no list order helps
+                no_list_fix = True
+                extra = (f" The patch {real[fb.lower()]} is enabled and listed after them, but the game loads it "
+                         "before them, so it can't settle this.")
             elif fb.lower() in pos:
                 extra = f" The patch {real[fb.lower()]} is enabled but must load after all of them."
             else:
@@ -1144,7 +1151,10 @@ def read_clashes(ctx, path, accepted, cache):
                                    plugins=present, data={"file": path, "entry": i + 1,
                                                           "settled": True, **({"current": current} if current else {})}))
             continue
-        if fb:
+        if fb and no_list_fix:
+            fixtext = (f"{fb} loads with the master plugins, before plain plugins, whatever the list order. Use a "
+                       "patch of the same kind as them, or disable one of them.")
+        elif fb:
             fixtext = f"Enable {fb} and load it after {names}."
         elif e["level"] == "pick-one":
             fixtext = ("Pick the one you want to win and load it last (a --picks entry keeps that choice), or keep "

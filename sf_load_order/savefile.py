@@ -1,6 +1,6 @@
 """Reads a Starfield save through sf-save-reader (https://github.com/taosecurity/sf-save-reader/releases).
 
-sf-load-order never parses a save itself: it runs `sf-save-reader dump <save> --json` and reads the plugin list.
+sf-load-order never parses a save itself: it runs `sf-save-reader dump <save> --json --no-records` and reads the plugin list.
 
   find(args, path=None)      -> (path or None, error text or None)   --sf-save-reader, else sf-save-reader on PATH
   read(reader, save)         -> Save   (raises SaveError with a plain reason)

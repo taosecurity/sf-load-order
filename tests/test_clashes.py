@@ -432,7 +432,19 @@ class ClashFileTests(Base):
         clashes.run(ctx, env={})
         f = [f for f in ctx.report.findings if "Same quest stages." in f.text][0]
         self.assertNotIn("settled", f.text)
-        self.assertIn("must load after all of them", f.text)
+        self.assertIn("the game loads it before them", f.text)
+        self.assertIn("same kind", f.fix)
+
+    def test_fixed_by_listed_among_the_plugins_still_settles(self):
+        ps = [self.p("Starfield.esm", official=True), self.p("ExampleOne.esp"), self.p("ExampleTwo.esp"),
+              self.p("ExampleFix.esp")]
+        path = self.write("clashes.json", {"clashes": [
+            {"plugins": ["ExampleOne.esp", "ExampleTwo.esp", "ExampleFix.esp"], "min": 2, "level": "problem",
+             "fixed_by": "ExampleFix.esp", "note": "Same quest stages."}]})
+        ctx = make_ctx(self.tmp, ps, clashes=path)
+        clashes.run(ctx, env={})
+        f = [f for f in ctx.report.findings if "Same quest stages." in f.text][0]
+        self.assertIn("settled", f.text)
 
     def test_bad_entries_skipped_others_used(self):
         ps = [self.p("ExampleA.esm"), self.p("ExampleB.esm")]
