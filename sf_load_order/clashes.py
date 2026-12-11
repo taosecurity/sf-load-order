@@ -1114,11 +1114,11 @@ def read_clashes(ctx, path, accepted, cache):
         fb = e.get("fixed_by")
         settled, extra = None, ""
         if fb:
-            others = [p.lower() for p in present if p.lower() != fb.lower()]  # an entry may list its own patch
-            if fb.lower() in pos and all(gpos[fb.lower()] > gpos[p] for p in others):
+            if fb.lower() in pos and all(gpos[fb.lower()] > gpos[p.lower()] for p in present):
                 settled = f"{real[fb.lower()]} is enabled and loads after them"
             elif fb.lower() in pos:
-                extra = f" The patch {real[fb.lower()]} is enabled but the game doesn't load it after all of them."
+                extra = (f" The patch {real[fb.lower()]} is enabled but the game doesn't load it after all of them "
+                         "(master plugins load before plain plugins, whatever the list order).")
             else:
                 extra = f" The patch {fb} would settle it, but it isn't enabled."
         current = None
@@ -1146,9 +1146,7 @@ def read_clashes(ctx, path, accepted, cache):
                                                           "settled": True, **({"current": current} if current else {})}))
             continue
         if fb and fb.lower() in pos:
-            fixtext = (f"Make the game load {fb} after {' + '.join(p for p in present if p.lower() != fb.lower())}. "
-                       "Master plugins load before plain plugins whatever the list order, so a patch of a different "
-                       "kind can't be moved there.")
+            fixtext = f"Make sure {real[fb.lower()]} loads after {names} in the game's load order."
         elif fb:
             fixtext = f"Enable {fb} and load it after {names}."
         elif e["level"] == "pick-one":
