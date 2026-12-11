@@ -21,7 +21,7 @@ never loads.
 
 ```
 > .\sf-load-order.cmd --plugins-txt Plugins.txt --data Data --depth light --no-state
-sf-load-order 0.4.2 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
+sf-load-order 0.4.3 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
 RESULT: 1 problem(s), 2 caution(s), 1 note(s) (report: sf-load-order-report\report.txt)
 ```
 
@@ -72,8 +72,8 @@ Top 10
 It then rates your order, suggests a better one when the data supports it, and writes the files to apply it, with
 step-by-step instructions. You decide whether to apply anything.
 
-- It needs Python 3.9 or newer and nothing else.
-- It is made for Windows (Steam and Game Pass installs, Vortex and MO2). It also runs on Linux with Python 3.10 or
+- It needs Python 3.11 or newer and nothing else.
+- It is made for Windows (Steam and Game Pass installs, Vortex and MO2). It also runs on Linux with Python 3.11 or
   newer, for checking a copy of a load order (see [Linux](#linux)).
 - It reads only. It writes only its report folder, a small snapshot and cache folder, and a log when you ask for one
   (see [PRIVACY.md](PRIVACY.md)).
@@ -88,7 +88,7 @@ RESULT line like the one below; the counts depend on your load order:
 
 ```
 > .\sf-load-order.cmd
-sf-load-order 0.4.2 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
+sf-load-order 0.4.3 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
 RESULT: 0 problem(s), 2 caution(s), 5 note(s) (report: sf-load-order-report\report.txt)
 ```
 
@@ -113,13 +113,13 @@ Two details matter only if a script reads the output:
 
 1. Install Python 3.11 or newer from [python.org](https://www.python.org/downloads/). On the first screen of the
    installer, tick **Add python.exe to PATH**. To check that it worked, open a new Command Prompt and type
-   `python --version`. It should print a version number. (The tool itself needs only Python 3.9 or newer.)
-2. Download `sf-load-order-0.4.2.zip` from the [GitHub releases](https://github.com/taosecurity/sf-load-order/releases).
-   If you like, check it against the `.sha256` file next to it with `certutil -hashfile sf-load-order-0.4.2.zip SHA256`.
+   `python --version`. It should print a version number. (The tool itself needs Python 3.11 or newer.)
+2. Download `sf-load-order-0.4.3.zip` from the [GitHub releases](https://github.com/taosecurity/sf-load-order/releases).
+   If you like, check it against the `.sha256` file next to it with `certutil -hashfile sf-load-order-0.4.3.zip SHA256`.
 3. Unzip it anywhere, for example into your Documents folder.
 4. Open the unzipped folder in File Explorer, click the address bar at the top, type `cmd` and press Enter. A Command
    Prompt window opens in that folder, ready for the commands in this README.
-5. Run `.\sf-load-order.cmd --version`. It should print the byline, starting `sf-load-order 0.4.2 by Richard Bejtlich`.
+5. Run `.\sf-load-order.cmd --version`. It should print the byline, starting `sf-load-order 0.4.3 by Richard Bejtlich`.
 
 `.\sf-load-order.cmd` works in both Command Prompt and PowerShell. It only starts `python -I sf-load-order.py` with
 the options you give it, so you can also run that line yourself (on Linux you must: see [Linux](#linux)).
@@ -137,7 +137,7 @@ Optional extras:
 
 ### Linux
 
-sf-load-order runs on Linux with Python 3.10 or newer (its tests run on Linux too). Use it to check a copy of a load
+sf-load-order runs on Linux with Python 3.11 or newer (its tests run on Linux too). Use it to check a copy of a load
 order: a Plugins.txt, an MO2 instance folder or a Vortex export, plus the game's Data folder, copied from the Windows
 PC or reached on its disk. Run it as `python3 -I sf-load-order.py` and give every path with an option:
 
@@ -529,7 +529,7 @@ its own (OldShipMod), so it is left out of the comparison:
 
 ```
 > .\sf-load-order.cmd candidate ShipMod-0.3.0.zip --mo2 mo2 --data game\Data --no-state --out out
-sf-load-order 0.4.2 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
+sf-load-order 0.4.3 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
 RESULT: 0 problem(s), 2 caution(s), 1 note(s) (report: out\report.txt)
 ```
 
@@ -626,7 +626,7 @@ after `ExampleArmor.esm`. Its second rule, that `ExampleQuests.esm` loads after 
 
 ```
 > .\sf-load-order.cmd sort --plugins-txt Plugins.txt --data Data --depth light --no-state --no-loot --rules my-rules.json
-sf-load-order 0.4.2 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
+sf-load-order 0.4.3 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
 RESULT: 0 problem(s), 1 caution(s), 1 note(s) (report: out\report.txt)
 ```
 
@@ -690,7 +690,7 @@ Your saves are in `Documents\My Games\Starfield\Saves` (the Documents folder Win
 be on OneDrive).
 
 They need **sf-save-reader**, which reads the save for them. Download `sf-save-reader.exe` from
-https://github.com/taosecurity/sf-save-reader/releases, unzip it, and either put its folder on PATH or give its full
+https://github.com/taosecurity/sf-save-reader/releases (version 0.2.0 or newer; an older one works but reads every change record, which is far slower), unzip it, and either put its folder on PATH or give its full
 path with `--sf-save-reader`. A save that sf-save-reader can't read gives its reason: `from-save` stops with exit
 code 2, and `match-saves` lists the save with the reason and goes on. When sf-save-reader reads a save but warns about
 its header or plugin list, both commands say so (the first warning is shown), because the plugin list may then be
@@ -914,7 +914,7 @@ These are the options `.\sf-load-order.cmd --help` lists, and the ones marked `s
 | `--plugins-txt FILE` | A Plugins.txt to check (default: `%LOCALAPPDATA%\Starfield\Plugins.txt`). |
 | `--mo2 FOLDER` | A Mod Organizer 2 instance folder (it holds `profiles\` and `mods\`). |
 | `--profile NAME` | The MO2 profile (default: MO2's selected profile). |
-| `--vortex-loadorder FILE` | A Vortex load order file, such as the ones the Modlist Backup extension writes. |
+| `--vortex-loadorder FILE` | A Vortex load order file: one the Modlist Backup extension writes, or Vortex's own Load Order Export (the file with `entries`). |
 | `--vortex-modlist FILE` | A modlist export from the Modlist Backup extension, read next to `--vortex-loadorder`. |
 | `--vortex-profile NAME` | A Vortex profile: its newest export set (modlist and load order) from the Modlist Backup extension, and a check that Data holds this profile. |
 | `--vortex-exports FOLDER` | Where the extension's export sets are (may be given more than once; default: the folder in `%APPDATA%\Vortex\modlist-backup-auto-export.json` and its `old` subfolder). |
@@ -1022,7 +1022,7 @@ before you post it.
 
 ## Known limits
 
-These are known and left as they are in 0.4.2, because they need an unusual setup or cause no harm:
+These are known and left as they are in 0.4.3, because they need an unusual setup or cause no harm:
 
 - A game update that adds an official master (a file in the game's own Data folder) needs a new release of this tool: until then it is treated as a mod. `from-save` marks every `BlueprintShips-` file and the official files with the same "official" place label.
 - `from-save`: the order of the three lists together (full, medium, light) isn't in a save; it is estimated from your order files and the plugins' masters. A place marked `sort` or `guessed` may be wrong; the report counts them.
@@ -1030,7 +1030,7 @@ These are known and left as they are in 0.4.2, because they need an unusual setu
 - A save holds only the plugins that were enabled. Disabled plugins, and the mods (and their files) that hold the plugins, aren't in it, so "What you need" can name a plugin but not always the mod.
 - Vortex's Load Order page imports an order only for plugins it has installed; the others are left out until you install them.
 - A save version that sf-save-reader can't read is reported with its reason (exit 2, or a note in `match-saves`).
-- sf-save-reader reads the whole save (for save version 153, every change record too), though only its plugin list is used, so `match-saves` on a folder of many late-game saves takes a while, and each read of a big late-game save needs about 2 GB of memory for a moment (a 46 MB save with about 700,000 change records took 24 seconds). A save whose body sf-save-reader stops on with an error is listed as unreadable even when its plugin list is fine.
+- The tool asks sf-save-reader for the header and plugin list only (`--no-records`, sf-save-reader 0.2.0 or newer), so a 46 MB late-game save is read in well under a second with about 0.2 GB of memory. An older sf-save-reader ignores that option and reads every change record, which took 15 seconds and about 4 GB on the same save. A save whose body sf-save-reader stops on with an error is listed as unreadable even when its plugin list is fine.
 - `match-saves` puts an order file in load order by file name only (`.esm` and `.esl` before `.esp`), because it doesn't read plugin headers. An `.esp` with the master flag loads among the masters in the game and in the save, so a file that has one can show an order % below 100% even when it is the order the save was made with.
 - Vortex's Modlist Backup extension writes a load order file and a plugins file with the same time; both are read, so that state counts twice in the votes and can take two places in the `match-saves` list.
 - A file with JSON nested very deep (thousands of levels) gives a RecursionError line instead of a message that names the file. Nothing is lost.

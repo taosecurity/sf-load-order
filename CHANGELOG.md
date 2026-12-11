@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.4.3 (2026-12-10)
+
+### What's new
+
+A small release. No command or option was removed or renamed, the exit codes are the same, and no report.json key was removed or renamed.
+
+- **`from-save` and `match-saves` are much faster and lighter on big saves.** They now ask sf-save-reader for the header and plugin list only (`dump --json --no-records`, sf-save-reader 0.2.0 or newer) instead of every change record. The plugin list they read is the same. On a 46 MB late-game save, reading it took 15.4 seconds and 4.1 GB (the reader) plus 2.2 GB (this tool) before, and 0.3 seconds and 0.2 GB after. An older sf-save-reader still works, but reads everything as before.
+- **Python 3.11 or newer is needed.** Python 3.9 and 3.10 are past end of life. The README, AGENTS.md and the launchers say so, and the tests now run on 3.11 and 3.14.
+
+### Fixes
+
+- A known clash's `fixed_by` patch is judged by where the game loads it, not by its place in the list, so a master-type patch listed after two plain plugins (which the game loads before them) is no longer called settled.
+- `--vortex-loadorder`'s help and the README now say it also reads Vortex's own Load Order Export file (the one with `entries`).
+- The patches module text no longer says a plugin seen for the first time is judged against the previous snapshot.
+
+### Example
+
+The version line, from a copy that runs on Python 3.11 or newer:
+
+    > .\sf-load-order.cmd --version
+    sf-load-order 0.4.3 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
+
 ## 0.4.2 (2026-12-10)
 
 ### What's new

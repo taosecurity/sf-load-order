@@ -184,7 +184,7 @@ def _source_options(p):
     src.add_argument("--mo2", metavar="FOLDER", help="a Mod Organizer 2 instance folder (holds profiles\\ and mods\\)")
     src.add_argument("--profile", metavar="NAME", help="the MO2 profile (default: MO2's selected profile)")
     src.add_argument("--vortex-loadorder", metavar="FILE",
-                     help="a Vortex load order file, such as the ones the Modlist Backup extension writes")
+                     help="a Vortex load order file: one the Modlist Backup extension writes, or Vortex's own Load Order Export (the file with \"entries\")")
     src.add_argument("--vortex-modlist", metavar="FILE",
                      help="a modlist export from the Modlist Backup extension, read next to --vortex-loadorder")
     src.add_argument("--vortex-profile", metavar="NAME",

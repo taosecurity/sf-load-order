@@ -143,6 +143,20 @@ class SaveFileTests(unittest.TestCase):
         s = savefile.read(shim, self.save_file())
         self.assertEqual(len(s.plugins), 5)
 
+    def test_read_asks_for_no_records(self):
+        # the reader fails unless it is run as `dump <save> --json --no-records` (the light dump)
+        body = json.dumps(DUMP)
+        js = write(os.path.join(self.tmp, "bin", "strict.py"),
+                   "import sys\nif '--no-records' not in sys.argv or '--json' not in sys.argv or sys.argv[1] != 'dump':\n"
+                   "    sys.stderr.write('error: wrong arguments\\n'); sys.exit(2)\n"
+                   "sys.stdout.write(%r)\n" % body)
+        if os.name == "nt":
+            shim = write(os.path.join(self.tmp, "bin", "strict.cmd"), '@"%s" "%s" %%*\r\n' % (sys.executable, js))
+        else:
+            shim = write(os.path.join(self.tmp, "bin", "strict.sh"), '#!/bin/sh\nexec "%s" "%s" "$@"\n' % (sys.executable, js))
+            os.chmod(shim, 0o755)
+        self.assertEqual(len(savefile.read(shim, self.save_file()).plugins), 5)
+
     def test_read_reader_error_and_bad_json(self):
         with self.assertRaises(savefile.SaveError) as c:
             savefile.read(self.fake_reader("", code=3, err="unsupported save version 99\n"), self.save_file())

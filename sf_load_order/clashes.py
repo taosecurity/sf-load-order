@@ -29,6 +29,7 @@ import re
 import zlib
 
 from . import log
+from . import order as order_check
 from .inputs import is_official
 from .model import Finding
 
@@ -1071,6 +1072,9 @@ def read_clashes(ctx, path, accepted, cache):
     order = lo.enabled()
     pos = {n.lower(): i for i, n in enumerate(order)}
     real = {n.lower(): n for n in order}
+    # "loads after" is judged where the game loads each plugin (master plugins first), not by list position
+    keys = order_check.load_keys(order, order_check.load_rules(order_check.effective_order(lo)))
+    gpos = {n: i for i, n in enumerate(sorted(keys, key=keys.get))}
     fix = ("Each entry needs \"plugins\" (a list of plugin file names), \"level\" (problem, caution or pick-one) "
            "and \"note\"; \"min\", \"fixed_by\", \"link\" and \"settled_if_current\" are optional. See the "
            "README for the format.")
@@ -1110,7 +1114,7 @@ def read_clashes(ctx, path, accepted, cache):
         fb = e.get("fixed_by")
         settled, extra = None, ""
         if fb:
-            if fb.lower() in pos and all(pos[fb.lower()] > pos[p.lower()] for p in present):
+            if fb.lower() in pos and all(gpos[fb.lower()] > gpos[p.lower()] for p in present):
                 settled = f"{real[fb.lower()]} is enabled and loads after them"
             elif fb.lower() in pos:
                 extra = f" The patch {real[fb.lower()]} is enabled but must load after all of them."

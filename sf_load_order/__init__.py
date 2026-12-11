@@ -5,7 +5,7 @@ extension), reports what is wrong with it, rates it, suggests a better order and
 `from-save`, `match-saves` and `keep` work from a save and a folder of saved order files.
 It only reads the game, Vortex and MO2; it writes only to its own output folder.
 """
-__version__ = "0.4.2"
+__version__ = "0.4.3"
 AUTHOR = "Richard Bejtlich"
 LICENSE = "GPL-3.0"
 URL = "https://github.com/taosecurity/sf-load-order"

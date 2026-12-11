@@ -12,7 +12,8 @@ Source choice (one source; --vortex-profile refuses any other):
                                   it, then deployed_check() says whether Data holds this profile
   --mo2 FOLDER [--profile NAME]   an MO2 instance: profiles\\<profile>\\plugins.txt, loadorder.txt and modlist.txt;
                                   the profile defaults to MO2's selected_profile in ModOrganizer.ini
-  --vortex-loadorder FILE         a Vortex load order file (Modlist Backup); mod folders from --vortex-staging (default
+  --vortex-loadorder FILE         a Vortex load order file (Modlist Backup, or Vortex's own
+                                  Load Order Export); mod folders from --vortex-staging (default
                                   %APPDATA%\\Vortex\\starfield\\mods), one per entry's modId
   --plugins-txt FILE              a Plugins.txt
   (none)                          the game's own %LOCALAPPDATA%\\Starfield\\Plugins.txt

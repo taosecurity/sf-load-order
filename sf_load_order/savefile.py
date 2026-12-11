@@ -105,7 +105,9 @@ def read(reader, save_path, timeout=TIMEOUT):
 def _read(reader, save_path, timeout):
     if not os.path.isfile(save_path):
         raise SaveError(f"no save at {save_path}. Fix: pass the path of a .sfs save file.")
-    cmd = [reader, "dump", save_path, "--json"]
+    # --no-records (sf-save-reader 0.2.0 and newer) leaves out the change records, which this tool never reads:
+    # the same `save` key, in well under a second instead of a minute and about 0.2 GB instead of 4 GB
+    cmd = [reader, "dump", save_path, "--json", "--no-records"]
     # a .cmd/.bat reader runs through cmd.exe, which would read & | ^ % and the like in a save's name as commands
     # (review round 6): refuse those names, and quote every part for the rest (sfmodcheck's wrapper rules)
     refused = sfmodcheck.wrapper_refusal(cmd)

@@ -22,7 +22,7 @@ before each release.
 
 ## 2. Prerequisites (exact versions)
 
-1. Python 3.9 or newer on Windows, 3.10 or newer on Linux (`python --version`). Standard library only. On Windows,
+1. Python 3.11 or newer (`python --version`). Standard library only. On Windows,
    the python.org installer with "Add python.exe to PATH" ticked.
 2. Optional: the `lz4` package (any current version, for example 4.4.5), to compare the contents of LZ4-packed
    archives. Without it those contents are reported as "can't compare".
@@ -55,7 +55,7 @@ Run in the unzipped folder:
 Expect exit code 0 and these four lines (the byline, then three credit lines):
 
 ```
-sf-load-order 0.4.2 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
+sf-load-order 0.4.3 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
 Reads LOOT's Starfield masterlist (CC0 1.0) from your own LOOT install when it's there.
 Record conflicts come from sf-mod-check (https://github.com/taosecurity/sf-mod-check), when installed.
 This is free software: you may share and change it under the GPL-3.0. It comes with no warranty.

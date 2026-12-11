@@ -28,8 +28,8 @@ Two checks:
          - plugin file changed (new stamp) and a master's kind differs from the old copy's built_for: CAUTION once (make
          sure the update was built against the new master); built_for is then re-baselined to the masters' current
          kinds, since the new copy is the one to judge from now on (the FormID scan above still checks it).
-     A snapshot from before built_for existed (or a plugin seen for the first time) uses the masters' kinds in the
-     previous snapshot as built_for. --no-state turns this off (nothing read or written).
+     A snapshot from before built_for existed uses the masters' kinds in the previous snapshot as built_for. A plugin
+     seen for the first time isn't judged at all: its built_for starts as the masters' kinds today. --no-state turns this off (nothing read or written).
 The snapshot is the only file this check writes, and only in the state folder.
 """
 import datetime
