@@ -11,7 +11,7 @@ A small release. No command or option was removed or renamed, the exit codes are
 
 ### Fixes
 
-- A known clash's `fixed_by` patch is judged by where the game loads it, not by its place in the list, so a master-type patch listed after two plain plugins (which the game loads before them) is no longer called settled. The finding then says the game doesn't load the patch after them, and that master plugins load before plain plugins whatever the list order.
+- A known clash's `fixed_by` patch is judged by where the game loads it, not by its place in the list, so a master-type patch listed after two plain plugins (which the game loads before them) is no longer called settled. The finding then says the game doesn't load the patch after them, and its fix adds that no list order helps when the patch is a master plugin and a clashing plugin is a plain one.
 - Running `python -m sf_load_order` on Python older than 3.11 now stops with the same clear message as the launchers.
 - `--vortex-loadorder`'s help and the README now say it also reads Vortex's own Load Order Export file (the one with `entries`).
 - The patches module text no longer says a plugin seen for the first time is judged against the previous snapshot.

@@ -31,6 +31,8 @@ before each release.
    and everything else runs (the same as `--depth light`).
 4. Optional: LOOT, run once for Starfield, so its masterlist is on the PC
    (`%LOCALAPPDATA%\LOOT\games\Starfield\masterlist.yaml`).
+5. Optional, for `from-save` and `match-saves`: sf-save-reader 0.2.0 or newer (an older one works but is far slower
+   on a big save).
 
 ## 3. Install
 
