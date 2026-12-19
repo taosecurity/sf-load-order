@@ -250,8 +250,8 @@ class Rules(unittest.TestCase):
         self.assertTrue(all(p.official and not p.listed for p in plugins))
 
     def test_official_order_is_the_games_own_across_sizes(self):
-        # 0.4.4: the game loads SFBGS00D and SFBGS050 (full plugins) right after ShatteredSpace, before SFBGS003 and the
-        # rest (the game's load order log: 00 Starfield, 01 ShatteredSpace, 02 SFBGS00D, 03 SFBGS050, then the others)
+        # 0.4.4: SFBGS00D and SFBGS050 (full plugins) come right after ShatteredSpace, before SFBGS003 and the rest
+        # (SFSearch 2.6.3's list; the game's log has 00 Starfield, 01 ShatteredSpace, 02 SFBGS00D, 03 SFBGS050)
         self.assertEqual(inputs.OFFICIAL_ORDER,
                          ["starfield.esm", "constellation.esm", "oldmars.esm", "shatteredspace.esm", "sfbgs00d.esm",
                           "sfbgs050.esm", "sfbgs003.esm", "sfbgs004.esm", "sfbgs006.esm", "sfbgs007.esm",

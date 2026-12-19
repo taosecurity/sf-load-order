@@ -10,9 +10,9 @@ A one-fix release. No command or option was removed or renamed, the exit codes a
 
 ### How it was checked
 
-- The order comes from a game log written by an SFSE plugin in the running game on 2026-11-18, which lists the load slots. Full plugins: 00 Starfield, 01 ShatteredSpace, 02 SFBGS00D, 03 SFBGS050. Medium plugins: FD00 SFBGS003, FD01 SFBGS006. Light plugins: FE000 SFBGS004, FE001 SFBGS007, FE002 SFBGS008, FE003 SFBGS047. The order inside each kind was already right, so no slot changes.
+- The order is the list SFSearch 2.6.3 uses. A game log written by an SFSE plugin in the running game on 2026-11-18 matches it kind by kind: full plugins 00 Starfield, 01 ShatteredSpace, 02 SFBGS00D, 03 SFBGS050; medium plugins FD00 SFBGS003, FD01 SFBGS006; light plugins FE000 SFBGS004, FE001 SFBGS007, FE002 SFBGS008, FE003 SFBGS047. The order inside each kind was already right in 0.4.3, so no slot changes. The log shows the slots of each kind, not how the three kinds mix, so the order across kinds is not shown by the log alone.
 - What changes is the order across kinds, so which official file wins when two of them change the same record, and the order that `report.json` and `report.html` list the official plugins in. The plugins.txt and HOW-TO-APPLY.txt the tool writes don't change, because they leave out the official plugins.
-- Not proven: that the game picks the winner of a record by this one list. The slots follow it, so it is the likely rule, but we have not tested it record by record.
+- Not proven: that the game picks the winner of a record by this one list, or the order of the kinds against each other (SFBGS00D and SFBGS050 before SFBGS003 and the rest). The slots follow the list, so it is the likely rule, but no record test has confirmed it.
 - A rerun on a real Plugins.txt (169 plugins, `--depth medium`, sf-mod-check 0.35.0) for both `check` and `sort`: the only difference is the order of the official plugins in report.json and report.html. Every finding, count, move and the written plugins.txt are the same.
 
 ### Example
