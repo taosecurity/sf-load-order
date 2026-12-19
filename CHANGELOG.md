@@ -6,7 +6,7 @@
 
 A one-fix release. No command or option was removed or renamed, the exit codes are the same, and no report.json key was removed or renamed.
 
-- **Bethesda's own plugins are now in the order the game uses.** The game loads its own files as Starfield.esm, Constellation.esm, OldMars.esm, ShatteredSpace.esm, SFBGS00D.esm, SFBGS050.esm, SFBGS003.esm, SFBGS004.esm, SFBGS006.esm, SFBGS007.esm, SFBGS008.esm and SFBGS047.esm (the plugins in your Plugins.txt come after them, and the BlueprintShips files last). Earlier versions put SFBGS00D.esm and SFBGS050.esm after SFBGS003.esm to SFBGS047.esm.
+- **Bethesda's own plugins are now in the order SFSearch 2.6.3 uses, which matches the game's load slots.** The order is Starfield.esm, Constellation.esm, OldMars.esm, ShatteredSpace.esm, SFBGS00D.esm, SFBGS050.esm, SFBGS003.esm, SFBGS004.esm, SFBGS006.esm, SFBGS007.esm, SFBGS008.esm and SFBGS047.esm (the plugins in your Plugins.txt come after them, and the BlueprintShips files last). Earlier versions put SFBGS00D.esm and SFBGS050.esm after SFBGS003.esm to SFBGS047.esm.
 
 ### How it was checked
 
