@@ -1,5 +1,12 @@
 # sf-load-order: audits
 
+## Release review of 0.4.4 (2026-12-18)
+
+- `/code-review high` and `/security-review` ran as headless Opus sessions on the public range `v0.4.3..a33ec82`, three rounds each (receipts kept with the release job).
+- Round 1: code review 1 important finding (wording): the 2026-11-18 game log shows each kind's slots, not how the kinds mix, so the changelog and code comment no longer say the log proves the order across kinds. Security review none.
+- Round 2: code review 1 important finding (wording): record winners among official plugins still come from sf-mod-check's own order, so the changelog now says so. Security review none.
+- Round 3: both clean (code review no findings, security review none), on the exact commit that ships.
+
 ## Release review of 0.4.3 (2026-12-10)
 
 - `/code-review high` and `/security-review` ran as headless sessions on the public range `v0.4.2..221c784`, five rounds each (receipts in the Overnight-2026-12-11 review folder).
