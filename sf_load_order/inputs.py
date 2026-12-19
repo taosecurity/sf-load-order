@@ -36,14 +36,16 @@ import re
 from . import log, paths, plugin_header, vortex_deploy
 from .model import Finding, LoadOrder, Mod, Plugin
 
-# Official masters in the order the game loads them: the files that ship in the game's own Data folder, which the
+# Official masters in the order the game loads them (0.4.4: SFBGS00D and SFBGS050 come right after ShatteredSpace,
+# as in the game's own load order log of 2026-11-18, slots 02 and 03; the order of the other SFBGS files is
+# unchanged): the files that ship in the game's own Data folder, which the
 # game loads by itself and leaves out of Plugins.txt. Constellation.esm and OldMars.esm exist only for Premium
 # Edition owners. Every other SFBGS*.esm (and SFTA*.esm) is a Creation the player added: the game lists it in
 # Plugins.txt among the mods, so this tool treats it as one (0.4.2; 0.4.1 counted every SFBGS plus three
 # characters as official). A game update that ships a new official master needs a line here.
-OFFICIAL_ORDER = ["starfield.esm", "constellation.esm", "oldmars.esm", "shatteredspace.esm", "sfbgs003.esm",
-                  "sfbgs004.esm", "sfbgs006.esm", "sfbgs007.esm", "sfbgs008.esm", "sfbgs00d.esm", "sfbgs047.esm",
-                  "sfbgs050.esm"]
+OFFICIAL_ORDER = ["starfield.esm", "constellation.esm", "oldmars.esm", "shatteredspace.esm", "sfbgs00d.esm",
+                  "sfbgs050.esm", "sfbgs003.esm", "sfbgs004.esm", "sfbgs006.esm", "sfbgs007.esm", "sfbgs008.esm",
+                  "sfbgs047.esm"]
 OFFICIAL_NAMES = frozenset(OFFICIAL_ORDER)
 BLUEPRINT_RE = re.compile(r"^blueprintships-(.+\.esm)$", re.I)
 # A Bethesda Creation's plugin name (0.4.1 counted the SFBGS ones official). Its BlueprintShips- file is placed by the

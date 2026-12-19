@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.4.4 (2026-12-18)
+
+### What's new
+
+A one-fix release. No command or option was removed or renamed, the exit codes are the same, and no report.json key was removed or renamed.
+
+- **Bethesda's own plugins are now in the order the game uses.** The game loads its own files as Starfield.esm, Constellation.esm, OldMars.esm, ShatteredSpace.esm, SFBGS00D.esm, SFBGS050.esm, SFBGS003.esm, SFBGS004.esm, SFBGS006.esm, SFBGS007.esm, SFBGS008.esm and SFBGS047.esm (the plugins in your Plugins.txt come after them, and the BlueprintShips files last). Earlier versions put SFBGS00D.esm and SFBGS050.esm after SFBGS003.esm to SFBGS047.esm.
+
+### How it was checked
+
+- The order comes from a game log written by an SFSE plugin in the running game on 2026-11-18, which lists the load slots. Full plugins: 00 Starfield, 01 ShatteredSpace, 02 SFBGS00D, 03 SFBGS050. Medium plugins: FD00 SFBGS003, FD01 SFBGS006. Light plugins: FE000 SFBGS004, FE001 SFBGS007, FE002 SFBGS008, FE003 SFBGS047. The order inside each kind was already right, so no slot changes.
+- What changes is the order across kinds, so which official file wins when two of them change the same record, and the order that `report.json` and `report.html` list the official plugins in. The plugins.txt and HOW-TO-APPLY.txt the tool writes don't change, because they leave out the official plugins.
+- Not proven: that the game picks the winner of a record by this one list. The slots follow it, so it is the likely rule, but we have not tested it record by record.
+- A rerun on a real Plugins.txt (169 plugins, `--depth medium`, sf-mod-check 0.35.0) for both `check` and `sort`: the only difference is the order of the official plugins in report.json and report.html. Every finding, count, move and the written plugins.txt are the same.
+
+### Example
+
+The official plugins of that load order, from `report.json` (`load_order.plugins`), before and after:
+
+    0.4.3: Starfield, ShatteredSpace, SFBGS003, SFBGS004, SFBGS006, SFBGS007, SFBGS008, SFBGS00D, SFBGS047, SFBGS050
+    0.4.4: Starfield, ShatteredSpace, SFBGS00D, SFBGS050, SFBGS003, SFBGS004, SFBGS006, SFBGS007, SFBGS008, SFBGS047
+
 ## 0.4.3 (2026-12-10)
 
 ### What's new

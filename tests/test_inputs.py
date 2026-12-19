@@ -249,6 +249,19 @@ class Rules(unittest.TestCase):
                           "BlueprintShips-SFBGS003.esm", "BlueprintShips-Starfield.esm"])  # SFBGS0ZZ: a Creation
         self.assertTrue(all(p.official and not p.listed for p in plugins))
 
+    def test_official_order_is_the_games_own_across_sizes(self):
+        # 0.4.4: the game loads SFBGS00D and SFBGS050 (full plugins) right after ShatteredSpace, before SFBGS003 and the
+        # rest (the game's load order log: 00 Starfield, 01 ShatteredSpace, 02 SFBGS00D, 03 SFBGS050, then the others)
+        self.assertEqual(inputs.OFFICIAL_ORDER,
+                         ["starfield.esm", "constellation.esm", "oldmars.esm", "shatteredspace.esm", "sfbgs00d.esm",
+                          "sfbgs050.esm", "sfbgs003.esm", "sfbgs004.esm", "sfbgs006.esm", "sfbgs007.esm",
+                          "sfbgs008.esm", "sfbgs047.esm"])
+        names = ["SFBGS047.esm", "SFBGS003.esm", "SFBGS050.esm", "SFBGS00D.esm", "ShatteredSpace.esm", "Starfield.esm"]
+        plugins, _ = inputs.build_order([], {n.lower(): n for n in names}, lambda n: None)
+        self.assertEqual([p.name for p in plugins],
+                         ["Starfield.esm", "ShatteredSpace.esm", "SFBGS00D.esm", "SFBGS050.esm", "SFBGS003.esm",
+                          "SFBGS047.esm"])
+
     def test_blueprint_oldest_file_first(self):
         """The game appends BlueprintShips files after all others, oldest file first, wherever they are listed."""
         with tempfile.TemporaryDirectory() as d:
