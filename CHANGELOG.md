@@ -25,7 +25,7 @@ The profile's order files:
 
 The report:
 
-- When the only changes left are under unchanged copies of the game's own records, 0.5.2 says "No load order keeps every change" and asks for a merged patch. It now says that cleaning the mod keeps the Creation's change, and names loading it before the Creation only when the game can do that. A record whose Creation, or whose mod, isn't in your order is left out of that note.
+- When a Creation's change is lost only under a mod's unchanged copy of the game's own record, 0.5.2 says that only a merged patch keeps it. The report now counts such records apart and says that cleaning the mod keeps the change. It says "No load order keeps every change" and asks for a merged patch only when other records are left. A record whose Creation, or whose mod, isn't in your order is left out of that note.
 - 0.5.2 makes it a caution when a mod carries an unchanged copy of a Creation's record, even when every Creation it names loads after the mod. It is now a note that says nothing is lost in your order. In a `sort` run it stays a caution, because the sorted order can put the mod after the Creation.
 - In report.html, the list of lost changes reads "(100)" when it is cut. It now reads "(first 100 of N)".
 

@@ -454,12 +454,12 @@ the report says so (0.5.2). sf-mod-check doesn't list an unchanged
 copy of a cell, a worldspace, a dialogue topic or a quest that holds dialogue, because a mod needs that copy to add
 something under it. The report then says only that both include the record, and the record stays in the note.
 
-When all that is left in that note is unchanged copies of the game's own version, it doesn't say that no load order
-keeps every change and doesn't ask for a merged patch: cleaning the mod keeps the Creation's change, and so does
-loading it before the Creation, when the game can do that (0.5.3). The finding on such a copy is a note that says
+A record that loses a Creation's change only under unchanged copies of the game's own version needs no merged patch:
+cleaning the mod keeps the change. The merged-patch note counts such records apart and names the mods to clean, and
+when no other record is left it doesn't ask for a patch (0.5.3). The finding on such a copy is a note that says
 nothing is lost in your order, not a caution, when every Creation it names loads after the mod (0.5.3). In a `sort`
-run it stays a caution, because the sorted order can put the mod after the Creation. The note leaves out a record
-whose Creation, or whose mod, isn't in your load order (0.5.3).
+run it stays a caution, because the sorted order can put the mod after the Creation. The merged-patch note leaves out
+a record whose Creation, or whose mod, isn't in your load order (0.5.3).
 
 A `--conflicts` file that doesn't hold the same Creations as your load order (one was turned on or off since, or
 sf-mod-check ran by hand) gives a caution that names them. Moves that rest on an estimate are then held back.

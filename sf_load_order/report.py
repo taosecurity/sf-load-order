@@ -398,16 +398,18 @@ def _suggested(ctx):
     if res.get("rejected"):
         folds.append(("Pairs kept in their current order", res["rejected"]))
     if res.get("remaining"):
-        n = len(recommend.by_record(res["remaining"]))
-        if recommend.only_copies(res["remaining"]):
+        copies, others = recommend.split_copies(res["remaining"])
+        if copies:
+            n = len(recommend.by_record(copies))
             paras.append(f"{_plural(n, 'record')} still {'loses' if n == 1 else 'lose'} a Creation's change under the "
                          f"suggested order, because a mod carries an unchanged copy of {'it' if n == 1 else 'them'}. "
                          "Cleaning the mod keeps the change.")
-            folds.append(("Creation changes that an unchanged copy undoes", res["remaining"]))
-        else:
+            folds.append(("Creation changes that an unchanged copy undoes", copies))
+        if others:
+            n = len(recommend.by_record(others))
             paras.append(f"{_plural(n, 'record')} still {'loses' if n == 1 else 'lose'} changes under the "
                          "suggested order; only a merged patch keeps both sides.")
-            folds.append(("Lost changes only a merged patch can keep", res["remaining"]))
+            folds.append(("Lost changes only a merged patch can keep", others))
     vl = res.get("vs_loot")
     if vl is None:
         paras.append("No LOOT order was compared (pass --loot-order with a Plugins.txt that LOOT sorted to "
@@ -801,8 +803,8 @@ LEFT_OUT = {
     "records": "The lost records with their field values are left out; they are in sf-mod-check's conflicts.json "
                "(results.records.file) and in report.html.",
     "clashes": "The LOOT messages and clash entries are the findings themselves; the raw masterlist is left out.",
-    "recommend": "The full recommended order is the top-level \"recommended\" key; the records only a merged patch "
-                 "can fix are counted here and listed (up to 100) in the recommend finding's data.",
+    "recommend": "The full recommended order is the top-level \"recommended\" key; the records that still "
+                 "lose changes under it are counted here and listed (up to 100) in the recommend finding's data.",
 }
 
 

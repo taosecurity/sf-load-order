@@ -322,14 +322,14 @@ class Scoring(Base):
 
     def test_only_unchanged_copies_left_is_not_called_unfixable(self):
         """0.5.3: with only unchanged copies of the game's own version left, the note said that no load order keeps
-        every change and asked for a merged patch. Cleaning the mod or moving it keeps them."""
+        every change and asked for a merged patch. Cleaning the mod keeps them."""
         ctx, r, [note] = self.carried(["SFBGS021.esm", "A.esm"])
         self.assertNotIn("No load order", note.text)
         self.assertNotIn("merged patch", note.text + note.fix)
         self.assertIn("1 record(s) lose a Creation's change under the recommended order", note.text)
-        self.assertIn("Cleaning the mod, or loading it before the Creation, keeps", note.text)
-        self.assertEqual(note.fix, "Clean A.esm with xEdit's QuickAutoClean (Remove \"Identical to Master\" records), "
-                                   "or load it before the Creation.")
+        self.assertIn("Cleaning the mod keeps the change.", note.text)
+        # no advice to move the mod: the summary note says that no move makes the order lose less
+        self.assertEqual(note.fix, "Clean A.esm with xEdit's QuickAutoClean (Remove \"Identical to Master\" records).")
         paras, _, folds = report._suggested(ctx)
         self.assertEqual([x for x in paras if "merged patch" in x], [])
         self.assertIn("1 record still loses a Creation's change under the suggested order, because a mod carries an "
@@ -352,19 +352,45 @@ class Scoring(Base):
                 _, r, notes = self.carried(names, itm=itm, more=more)
                 self.assertEqual((notes, r["remaining"]), ([], []))
 
-    def test_a_plain_plugin_that_carries_a_copy_can_only_be_cleaned(self):
-        """0.5.3: the game loads a plain plugin after every master plugin, so it can't load before the Creation."""
-        lo = make_lo(["A.esp", "SFBGS021.esm"])
+    def test_unchanged_copies_beside_a_real_conflict_are_told_apart(self):
+        """0.5.3 code review: one real conflict in the list, and the report said that only a merged patch keeps the
+        unchanged copies' records too."""
+        lo = make_lo(["SFBGS021.esm", "A.esm", "B.esm"])
+        ids = ("000500:Starfield.esm", "000501:Starfield.esm")
         p = fixtures.conflicts_json(
-            os.path.join(self.t, "conflicts.json"), [(n, n != "A.esp", ["Starfield.esm"]) for n in lo.enabled()],
-            lost=[lost("000500:Starfield.esm", "SFBGS021.esm", "A.esp", [field("Keywords")], "Npc", True, "Copied")],
-            itms=[{"Plugin": "A.esp", "formKey": "000500:Starfield.esm", "RecordType": "Npc", "EditorID": "Copied"}])
-        for x in lo.plugins:
-            x.master = not x.name.endswith(".esp")
+            os.path.join(self.t, "conflicts.json"),
+            [(n, n in OFFICIAL or n == "SFBGS021.esm", ["Starfield.esm"]) for n in lo.enabled()],
+            lost=[lost(i, "SFBGS021.esm", "A.esm", [field("Keywords")], "Npc", True, "Copied" + i[5]) for i in ids]
+            + [lost("000600:Starfield.esm", "A.esm", "B.esm", [field("Keywords", True)], "Npc", False, "Fought")],
+            itms=[{"Plugin": "A.esm", "formKey": i, "RecordType": "Npc", "EditorID": "Copied" + i[5]} for i in ids])
         ctx, st, r = self.run_rec(lo, records.analyse(records.load(p)[0], lo))
-        [note] = [f for f in ctx.report.findings if "unchanged copy" in f.text]
-        self.assertNotIn("before the Creation", note.text + note.fix)
-        self.assertIn("Cleaning the mod keeps", note.text)
+        [note] = [f for f in ctx.report.findings if "merged patch" in f.text]
+        self.assertIn("No load order keeps every change: 3 record(s) still lose changes under the recommended order. "
+                      "2 of them lose a Creation's change only because a mod carries an unchanged copy: cleaning the "
+                      "mod keeps it. A merged patch would keep both sides' changes on the other 1 record(s).", note.text)
+        self.assertTrue(note.fix.startswith("Clean A.esm with xEdit's QuickAutoClean (Remove \"Identical to Master\" "
+                                            "records). Make one merged patch for the other record(s) ("), note.fix)
+        paras, _, folds = report._suggested(ctx)
+        self.assertIn("2 records still lose a Creation's change under the suggested order, because a mod carries an "
+                      "unchanged copy of them. Cleaning the mod keeps the change.", paras)
+        self.assertIn("1 record still loses changes under the suggested order; only a merged patch keeps both sides.",
+                      paras)
+        self.assertEqual([(t, [x["edid"] for x in xs]) for t, xs in folds[-2:]],
+                         [("Creation changes that an unchanged copy undoes", ["Copied0", "Copied1"]),
+                          ("Lost changes only a merged patch can keep", ["Fought"])])
+        self.assertNotIn("merged patch", report.LEFT_OUT["recommend"])  # it describes the count of all three
+
+    def test_a_record_with_a_copy_and_a_real_conflict_needs_the_patch(self):
+        """Cleaning the mod doesn't settle a record that two other mods fight over."""
+        item = {"fk": "000500:Starfield.esm", "carried_from_game": True}
+        other = {"fk": "000500:Starfield.esm"}
+        self.assertEqual(recommend.split_copies([item, other]), ([], [item, other]))
+        self.assertEqual(recommend.split_copies([item]), ([item], []))
+
+    def test_the_mods_to_clean_are_cut_at_eight(self):
+        copies = [{"winner": f"M{i:02}.esm"} for i in range(11)]
+        self.assertIn("M07.esm and 3 more with", recommend.clean_fix(copies))
+        self.assertIn("M07.esm with", recommend.clean_fix(copies[:8]))
 
     def test_an_unchanged_copy_before_the_creation_is_no_caution(self):
         """0.5.3: the records finding on an unchanged copy of the game's own version was a caution also when every

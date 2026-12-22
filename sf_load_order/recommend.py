@@ -645,10 +645,19 @@ def settle(ctx, lo, current, movable, fixed, edges, applied, rec, rules, pl):
     return pl, None, None, None, None
 
 
-def only_copies(remaining):
-    """Every item left is a Creation's change under an unchanged copy of the game's own version: the mod before the
-    Creation, or a cleaned mod, keeps it, so no merged patch is needed."""
-    return bool(remaining) and all(r.get("carried_from_game") for r in remaining)
+def split_copies(remaining):
+    """The "remaining" items as (copies, others). copies: the records that lose only a Creation's change, under an
+    unchanged copy of the game's own version. Cleaning the mod keeps those, so they need no merged patch."""
+    copies, others = [], []
+    for rs in by_record(remaining):
+        (copies if all(r.get("carried_from_game") for r in rs) else others).extend(rs)
+    return copies, others
+
+
+def clean_fix(copies):
+    mods = sorted({r["winner"] for r in copies})
+    return (f"Clean {', '.join(mods[:8])}" + (f" and {len(mods) - 8} more" if len(mods) > 8 else "")
+            + " with xEdit's QuickAutoClean (Remove \"Identical to Master\" records).")
 
 
 def run(ctx):
@@ -816,20 +825,19 @@ def run(ctx):
             + ([f"{shared} location(s) that a Creation and a mod both include, where the one that loads first can lose "
                 f"its {QUEST}, which can stop a quest or an NPC from appearing there, so see which one loads later"]
                if shared else []))
+        copies, others = split_copies(remaining)
+        k = len(by_record(copies))
         head = (f"No load order keeps every change: {len(recs)} record(s) still lose changes under the recommended "
-                "order. A merged patch would keep both sides' changes.")
-        fix = ("Make one merged patch for these records (in xEdit or another patch tool), load it after every plugin "
-               "it covers, and check it in game.")
-        if only_copies(remaining):
-            # moving helps only a mod the game can load before the Creation (not a plain plugin)
-            can_move = all(keys[r["winner"].lower()][0] <= keys[r["loser"].lower()][0] for r in remaining
-                           if r["winner"].lower() in keys and r["loser"].lower() in keys)
-            mods = ", ".join(sorted({r["winner"] for r in remaining}))
+                "order. " + (f"{k} of them lose a Creation's change only because a mod carries an unchanged copy: "
+                             "cleaning the mod keeps it. " if k else "")
+                + f"A merged patch would keep both sides' changes{f' on the other {len(recs) - k} record(s)' if k else ''}.")
+        fix = ((clean_fix(copies) + " " if k else "")
+               + f"Make one merged patch for {'the other record(s)' if k else 'these records'} (in xEdit or another patch tool), "
+                 "load it after every plugin it covers, and check it in game.")
+        if not others:
             head = (f"{len(recs)} record(s) lose a Creation's change under the recommended order, only because a mod "
-                    f"carries an unchanged copy. Cleaning the mod{', or loading it before the Creation,' if can_move else ''} "
-                    "keeps the change.")
-            fix = (f"Clean {mods} with xEdit's QuickAutoClean (Remove \"Identical to Master\" records)"
-                   + (", or load it before the Creation." if can_move else "."))
+                    "carries an unchanged copy. Cleaning the mod keeps the change.")
+            fix = clean_fix(copies)
             n = sum(bool(rs) for rs in quest)
             imp = f"{n} location(s) lose a Creation's {QUEST}, which can stop a quest or an NPC from appearing there" if n else ""
         imp = f" The important part: {imp}." if imp else ""
