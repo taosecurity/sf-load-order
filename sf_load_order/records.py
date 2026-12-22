@@ -33,7 +33,8 @@ Ratings per enabled mod plugin (labels in RATING_LABEL):
   neutral       no lost-change entry names it, no ITM of its is listed and no type change names it (as Plugin or
                 First)
   neutral-here  it is in entries, but none that the order can change (built on it, same mod, same edit, it undoes
-                an official change, which no order fixes), or it has ITMs or a type change names it
+                an official change, which no order fixes), or it has ITMs or a type change names it, or it is a
+                Creation and a mod has a record it changes (which one loads later isn't in the file)
   matters       it is the loser or winner of a "patch candidate" or "pick a winner" pair between two mods
   unchecked     sf-mod-check didn't load it (unreadable, a master missing, not in its load order)
 
@@ -405,6 +406,10 @@ def _ratings(lo, res, loaded):
         won_r = sum(len(res["pairs"][i]["records"]) for i in mine if res["pairs"][i]["winner"].lower() == n)
         undone = [res["lost"][i]["loser"] for i in res["official_undone"] if res["lost"][i]["winner"].lower() == n]
         undo, undo_dlc = len(undone), sum(1 for x in undone if inputs.is_official(x))
+        shares = {}  # this plugin is the Creation: the records a mod also has, once each, {carried: {fk}}
+        for x in (res["lost"][i] for i in res["official_undone"]):
+            if x["loser"].lower() == n:
+                shares.setdefault(bool(x["carried"]), set()).add(x["fk"])
         itms = sum(1 for x in res["itms"] if x["plugin"].lower() == n)
         # a type change counts for both plugins it names (the finding names both)
         tcs = sum(1 for x in res["type_changes"] if n in (x["plugin"].lower(), x["first"].lower()))
@@ -416,7 +421,7 @@ def _ratings(lo, res, loaded):
             rating = "matters"
             kinds = sorted({res["pairs"][i]["label"] for i in movable})
             why = f"{len(movable)} overlap(s) with another mod: {', '.join(kinds)}"
-        elif mine or undo or itms or tcs:
+        elif mine or undo or shares or itms or tcs:
             rating = "neutral-here"
             bits = []
             if mine:
@@ -433,6 +438,10 @@ def _ratings(lo, res, loaded):
                     bits.append(f"changes {len(shared[False])} record(s) a Creation also changes")
                 if True in shared:
                     bits.append(f"carries an unchanged copy of {len(shared[True])} record(s) a Creation changes")
+            if False in shares:
+                bits.append(f"changes {len(shares[False])} record(s) a mod also changes")
+            if True in shares:
+                bits.append(f"changes {len(shares[True])} record(s) a mod carries an unchanged copy of")
             if itms:
                 bits.append(f"{itms} ITM record(s)")
             if tcs:

@@ -249,6 +249,24 @@ class CreationLoser(unittest.TestCase):
         why = res["plugins"]["a.esm"]["why"]
         self.assertIn("undoes 1 official change(s) (no order fixes that); changes 1 record(s) a Creation also", why)
 
+    def test_a_creation_whose_changes_are_listed_as_lost_is_neutral_here(self):
+        """0.5.2: it was rated "neutral", which says that nothing of it is lost."""
+        t = tempfile.mkdtemp()
+        entries = [("Starfield.esm", True, []), ("SFBGS901.esm", True, []), ("SFBGS902.esm", True, []),
+                   ("A.esm", False, ["Starfield.esm"]), ("B.esm", False, ["Starfield.esm"])]
+        cj, err = records.load(fixtures.conflicts_json(os.path.join(t, "conflicts.json"), entries, lost=[
+            lost("000400:Starfield.esm", "SFBGS901.esm", "A.esm", [field("Location")], loser_official=True),
+            lost("000400:Starfield.esm", "SFBGS901.esm", "B.esm", [field("Location")], loser_official=True),
+            lost("000500:Starfield.esm", "SFBGS901.esm", "B.esm", [field("Location")], loser_official=True)],
+            itms=[{"formKey": "000500:Starfield.esm", "Plugin": "B.esm", "RecordType": "Npc"}]))
+        self.assertIsNone(err)
+        got = records.analyse(cj, make_lo(["SFBGS901.esm", "SFBGS902.esm", "A.esm", "B.esm"]))["plugins"]
+        self.assertEqual(got["sfbgs901.esm"]["rating"], "neutral-here")
+        # one record that two mods change counts once, and no winner is named: that depends on the order
+        self.assertEqual(got["sfbgs901.esm"]["why"], "changes 1 record(s) a mod also changes; changes 1 record(s) a mod "
+                                                     "carries an unchanged copy of")
+        self.assertEqual(got["sfbgs902.esm"]["rating"], "neutral")
+
     def test_the_summary_counts_a_creations_changes_apart(self):
         """0.5.1: the summary counted a Creation's changes as "official change(s) undone", wherever it loads."""
         from contextlib import redirect_stdout
