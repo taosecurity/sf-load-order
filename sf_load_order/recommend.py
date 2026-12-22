@@ -26,9 +26,10 @@ The settle rule (0.4.1, settle()): because a flipped pair's cost is only a lower
 could be undone by the next check (each check sees only its own order's losses). So a recommendation whose record
 moves rest on estimated costs is checked first: sf-mod-check conflict runs once on the recommended order, and the
 moves stand only when that run's exact score saves at least the near-tie threshold. When no check is possible
-(no sf-mod-check, no Data folder, MO2 mods outside Data), the check run fails or it finds the moves not worth it, an
-estimated saving never moves a plugin. An applied recommendation therefore has an exact score at least the threshold lower than the order it
-replaced, and a re-check of it says "keep" unless the plugins or their data changed. `sort` keeps 0.4.0's climb.
+(no sf-mod-check, no Data folder, MO2 mods outside Data), the check run fails or it finds the moves not worth it,
+an estimated saving never moves a plugin. An applied recommendation therefore has an exact score at least the
+threshold lower than the order it replaced, and a re-check of it says "keep" unless the plugins or their data
+changed. `sort` keeps 0.4.0's climb.
 
 With no records data (--depth light, sf-mod-check missing, or the section skipped) the order can't be rated beyond
 masters and archives: only master order and picks are applied, and no record-based move is suggested.
@@ -567,7 +568,8 @@ def settle(ctx, lo, current, movable, fixed, edges, applied, rec, rules, pl):
          (score_start: the current order with picks and master fixes, score_current when there are none);
          otherwise plan runs again with exact_only, so only exactly known savings move a plugin, and one note gives
          both scores.
-      2. When no check is possible, or the check run fails, plan runs again with exact_only too; one note says how many moves rested on estimates, a failed run adds a caution.
+      2. When no check is possible, or the check run fails, plan runs again with exact_only too; one note
+         says how many moves rested on estimates, a failed run adds a caution.
     Returns (plan result, verified True/False/None, score_checked or None, kept text or None, the check run's records
     data or None)."""
     if not (rec is not None and pl["climb_estimated"] and pl["order"] != pl["start"]):
@@ -646,7 +648,8 @@ def run(ctx):
     mo2_officials_caution(ctx, lo, _add)
     rules = game_rules(lo)
     pl = plan(current, movable, fixed, edges, applied, rec if rated else None, rules=rules)
-    pl, verified, score_checked, kept, checked = settle(ctx, lo, current, movable, fixed, edges, applied, rec, rules, pl)
+    pl, verified, score_checked, kept, checked = settle(ctx, lo, current, movable, fixed, edges, applied, rec, rules,
+                                                        pl)
     order, score_cur, score_rec = pl["order"], pl["score_current"], pl["score_recommended"]
     flipped, flipped0, rejected, estimate = pl["flipped"], pl["flipped0"], pl["rejected"], pl["estimate"]
     if verified:

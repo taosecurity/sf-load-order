@@ -316,7 +316,7 @@ credits and writes nothing. Screen output keeps the console's character set and 
 - `from-save` estimates the order of a save's three plugin lists together; a save holds no disabled plugins and no mod
   names, so "What you need" can name a plugin without naming its mod. It can't read a save version that sf-save-reader
   can't read.
-- A suggested order with "estimate" in its score is based on partial data: the moved mods should be checked in game. Since 0.4.1 a move that rests on estimated costs is recommended only after one more `sf-mod-check conflict` run on the recommended order confirms it (`results.recommend.verified`, `score_checked`); with no check possible, only exactly known savings move a plugin, and a note says how many moves were left out.
+- A suggested order with "estimate" in its score is based on partial data: the moved mods should be checked in game. Since 0.4.1 a move that rests on estimated costs is recommended only after one more `sf-mod-check conflict` run on the recommended order confirms it (`results.recommend.verified`, `score_checked`); with no check possible, or when the check finds the moves not worth it, only exactly known savings move a plugin, and a note says how many moves were left out.
 - When the suggested order saves less than 10 points or 3% (whichever is more), the current order is kept.
 - Don't use it while the game or the mod manager is changing the load order; run it after deploying.
 - Off Windows, a Vortex mod id ending in a dot (`Mod9.`) doesn't match a staging folder copied from Windows (`Mod9`).
