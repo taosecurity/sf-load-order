@@ -55,6 +55,9 @@ ctx.results["records"] (for recommend.py and the report):
    "lost": [{"fk", "type", "edid", "loser", "winner", "loser_official", "winner_official", "outcome",
              "creation": the loser is a Creation, which sf-mod-check compares as if it loads before every mod, so
              which of the two wins isn't known (sides),
+             "carried": a creation entry whose winner only carries an unchanged copy of the record (an ITM),
+             "carried_from_game": and that copy is the game's own version, since the winner has no mod as a master: then
+             nothing is lost when the Creation loads later,
              "fields": [{"field", "label", "weight", "winner_changed_too", "loser_value", "winner_value",
                          "differences": [str]}]}],
    "pairs": [{"loser", "winner", "winner_official", "advice", "label", "mod", "records": [index into lost],
@@ -254,6 +257,7 @@ def analyse(cj, lo):
     order = [(e.get("FileName") or "") for e in (cj.get("loadOrder") or [])]
     official = {(e.get("FileName") or "").lower() for e in (cj.get("loadOrder") or []) if e.get("Official")}
     need = _closure((cj.get("loadOrder") or []))
+    unchanged = {((x.get("Plugin") or "").lower(), x.get("formKey") or "") for x in cj.get("itms") or []}
     modof = {}
     for m in (getattr(lo, "mods", None) or []):
         for p in (m.plugins or []):
@@ -270,13 +274,16 @@ def analyse(cj, lo):
                            "loser_value": f.get("LoserValue"), "winner_value": f.get("WinnerValue"),
                            "differences": [(x.get("Text") or "") for x in (f.get("Differences") or [])]})
         loser, winner = (e.get("Loser") or ""), (e.get("Winner") or "")
+        creation = ((bool(e.get("LoserOfficial")) or loser.lower() in official) and not inputs.is_official(loser)
+                    and not (e.get("WinnerOfficial") or winner.lower() in official))
+        carried = creation and (winner.lower(), e.get("formKey") or "") in unchanged
         lost.append({"fk": (e.get("formKey") or ""), "type": (e.get("RecordType") or ""), "edid": e.get("EditorID"),
                      "loser": loser, "winner": winner,
                      "loser_official": bool(e.get("LoserOfficial")) or loser.lower() in official,
                      "winner_official": winner.lower() in official,
-                     "creation": ((bool(e.get("LoserOfficial")) or loser.lower() in official)
-                                  and not inputs.is_official(loser)
-                                  and not (e.get("WinnerOfficial") or winner.lower() in official)),
+                     "creation": creation, "carried": carried,
+                     "carried_from_game": carried and winner.lower() in need and all(
+                         m in official or inputs.is_official(m) for m in need[winner.lower()]),
                      "outcome": _outcome((e.get("RecordType") or ""), fields), "fields": fields})
 
     # sf-mod-check's WinnerOfficial on a lost entry (like the Official flag in loadOrder) makes the pair a BlueprintShips
@@ -356,6 +363,9 @@ def analyse(cj, lo):
 def sides(x):
     """What to say of the two plugins of a lost entry, or of an item made from one: who loses, or for a Creation
     ("creation") only that both change the record, because its place in the comparison isn't its place in the order."""
+    if x.get("carried"):
+        return (f"the Creation {x['loser']} changes it and {x['winner']} only carries an unchanged copy, so the change "
+                f"is lost if {x['winner']} loads later")
     if x.get("creation"):
         return f"the Creation {x['loser']} and {x['winner']} both change it, so see which one loads later"
     return f"{x['loser']} loses to {x['winner']}"
@@ -415,9 +425,14 @@ def _ratings(lo, res, loaded):
             if undo_dlc:
                 bits.append(f"undoes {undo_dlc} official change(s) (no order fixes that)")
             if undo > undo_dlc:
-                shared = {res["lost"][i]["fk"] for i in res["official_undone"]  # two Creations can change one record
-                          if res["lost"][i]["winner"].lower() == n and not inputs.is_official(res["lost"][i]["loser"])}
-                bits.append(f"changes {len(shared)} record(s) a Creation also changes")
+                shared = {}  # two Creations can change one record
+                for x in (res["lost"][i] for i in res["official_undone"]):
+                    if x["winner"].lower() == n and not inputs.is_official(x["loser"]):
+                        shared.setdefault(bool(x["carried"]), set()).add(x["fk"])
+                if False in shared:
+                    bits.append(f"changes {len(shared[False])} record(s) a Creation also changes")
+                if True in shared:
+                    bits.append(f"carries an unchanged copy of {len(shared[True])} record(s) a Creation changes")
             if itms:
                 bits.append(f"{itms} ITM record(s)")
             if tcs:
@@ -598,8 +613,9 @@ def add_findings(ctx, res, source):
 
     by_winner = {}
     for i in res["official_undone"]:
-        by_winner.setdefault((lost[i]["winner"], inputs.is_official(lost[i]["loser"])), []).append(lost[i])
-    for (w, official), xs in by_winner.items():
+        by_winner.setdefault((lost[i]["winner"], inputs.is_official(lost[i]["loser"]), bool(lost[i]["carried"])),
+                             []).append(lost[i])
+    for (w, official, carried), xs in by_winner.items():
         real = [f for x in xs for f in x["fields"] if f["label"] != NO_EFFECT]
         if not real:
             continue
@@ -610,6 +626,13 @@ def add_findings(ctx, res, source):
                     f"{_names(real)}): it wasn't built with them as masters.")
             fix = (f"Look for an update of {w} made for the current game and DLCs, or a patch that carries the "
                    "official changes forward. Moving it won't help: official files always load first.")
+        elif carried:  # an ITM: the mod changes nothing there, but it undoes the Creation's change when it loads later
+            text = (f"{w} carries an unchanged copy of {len(recs)} record(s) that the Creation(s) {', '.join(offs)} "
+                    f"change (fields: {_names(real)}). Those changes are lost if {w} loads later. sf-mod-check compares "
+                    "every Creation as if it loads before all mods, so it lists them as lost, whatever its place in your "
+                    "order.")
+            fix = (f"See which one loads later. If {w} loads later in your order, clean it (see the note "
+                   "on its ITM records) or ask its author for a cleaned version.")
         else:  # sf-mod-check counts a Creation official too, but the player's order places it like a mod
             text = (f"{w} and the Creation(s) {', '.join(offs)} change the same {len(recs)} record(s) (fields: "
                     f"{_names(real)}). sf-mod-check compares every Creation as if it loads before all mods, so it "

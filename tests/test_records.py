@@ -254,7 +254,7 @@ class CreationLoser(unittest.TestCase):
         from contextlib import redirect_stdout
         from sf_load_order import cli
         for creations, expected in ((1, "1 official change(s) undone, 1 change(s) of a Creation to records a mod also "
-                                        "changes, 0 ITM(s)"), (0, "1 official change(s) undone, 0 ITM(s)")):
+                                        "has, 0 ITM(s)"), (0, "1 official change(s) undone, 0 ITM(s)")):
             t = tempfile.mkdtemp()
             data, ptxt = fixtures.game(os.path.join(t, "game"), {n: {"masters": ["Starfield.esm"]}
                                                                  for n in ("A.esm", "SFBGS021.esm")})

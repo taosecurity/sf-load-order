@@ -262,6 +262,82 @@ class Scoring(Base):
         [entries] = [xs for t, xs in report._detail_lists(ctx, "records") if t == "Lost change entries"]
         self.assertEqual([x["edid"] for x in entries], ["SharedNpc", "SharedNpc"])
 
+    def carried(self, names, masters=None, itm=True, fields=("Keywords",), rtype="Npc"):
+        """A record that A.esm only carries unchanged (sf-mod-check lists it under itms) and SFBGS021.esm changes."""
+        lo = make_lo(names)
+        p = fixtures.conflicts_json(
+            os.path.join(self.t, "conflicts.json"),
+            [(n, n in OFFICIAL or n == "SFBGS021.esm", (masters or {}).get(n, ["Starfield.esm"])) for n in lo.enabled()],
+            lost=[lost("000500:Starfield.esm", "SFBGS021.esm", "A.esm", [field(f) for f in fields], rtype, True, "Copied")],
+            itms=[{"Plugin": "a.esm", "formKey": "000500:Starfield.esm", "RecordType": rtype, "EditorID": "Copied"}]
+            if itm else [])
+        ctx, st, r = self.run_rec(lo, records.analyse(records.load(p)[0], lo))
+        records.add_findings(ctx, ctx.results["records"], "run")
+        return ctx, r, [f for f in ctx.report.findings if "merged patch" in f.text]
+
+    def test_an_unchanged_copy_before_the_creation_loses_nothing(self):
+        """0.5.2: the merged-patch note, its list and the suggested order counted a record that a mod only carries
+        unchanged, also when the Creation loads later and its change is the one in the game."""
+        ctx, r, notes = self.carried(["A.esm", "SFBGS021.esm"])
+        self.assertEqual((notes, r["remaining"]), ([], []))
+        paras, _, folds = report._suggested(ctx)
+        self.assertEqual([x for x in paras if "still lose" in x], [])
+        self.assertEqual(folds, [])
+        self.assertEqual(r["score_current"], 3)  # the score and the counts wait for sf-mod-check's Creation order
+        self.assertEqual(report._results_summary(ctx)["records"]["creation_shared"], 1)
+        # a mod that changed something else in the record isn't an unchanged copy
+        self.assertEqual(len(self.carried(["A.esm", "SFBGS021.esm"], itm=False)[1]["remaining"]), 1)
+
+    def test_an_unchanged_copy_after_the_creation_undoes_its_change(self):
+        ctx, r, [note] = self.carried(["SFBGS021.esm", "A.esm"])
+        words = ("the Creation SFBGS021.esm changes it and A.esm only carries an unchanged copy, so the change is lost "
+                 "if A.esm loads later")
+        self.assertIn(f"Npc Copied (keywords: {words})", note.text)
+        self.assertEqual([(x["creation"], x["carried"]) for x in note.data["records"]], [(True, True)])
+        for x in (r["remaining"][0], ctx.results["records"]["lost"][0]):
+            self.assertEqual(report._item_text(x), f"Npc Copied: {words} (fields: keywords)")
+
+    def test_an_unchanged_copy_of_a_mods_change_stays_in_the_note(self):
+        """A.esm carries what its master M.esm made of the record, so a Creation that loads later can undo M.esm's
+        change, and conflicts.json doesn't say so anywhere else."""
+        ctx, r, notes = self.carried(["M.esm", "A.esm", "SFBGS021.esm"], {"A.esm": ["Starfield.esm", "M.esm"]})
+        self.assertEqual((len(notes), len(r["remaining"])), (1, 1))
+
+    def test_an_unchanged_copy_and_a_creation_that_is_off(self):
+        """An old --conflicts file can name a Creation that is off now: the entry stays, and nothing stops."""
+        lo = make_lo(["A.esm", "SFBGS021.esm"])
+        rec = self.carried(["A.esm", "SFBGS021.esm"])[0].results["records"]
+        for p in lo.plugins:
+            p.enabled = p.name != "SFBGS021.esm"
+        self.assertEqual(len(self.run_rec(lo, rec)[2]["remaining"]), 1)
+
+    def test_a_plain_plugin_loads_after_the_creation_whatever_the_list_says(self):
+        """The game loads master plugins first, so A.esp listed above the Creation still loads after it."""
+        lo = make_lo(["A.esp", "SFBGS021.esm"])
+        p = fixtures.conflicts_json(
+            os.path.join(self.t, "conflicts.json"), [(n, n != "A.esp", ["Starfield.esm"]) for n in lo.enabled()],
+            lost=[lost("000500:Starfield.esm", "SFBGS021.esm", "A.esp", [field("Keywords")], "Npc", True, "Copied")],
+            itms=[{"Plugin": "A.esp", "formKey": "000500:Starfield.esm", "RecordType": "Npc", "EditorID": "Copied"}])
+        for x in lo.plugins:
+            x.master = not x.name.endswith(".esp")
+        ctx, st, r = self.run_rec(lo, records.analyse(records.load(p)[0], lo))
+        self.assertEqual(len(r["remaining"]), 1)
+
+    def test_the_words_never_say_that_an_unchanged_copy_changes_the_record(self):
+        ctx, r, [note] = self.carried(["SFBGS021.esm", "A.esm"], fields=("AddedPersistentReferences",),
+                                      rtype="Location")
+        self.assertIn("1 location(s) that a Creation and a mod both include, where the one that loads first can lose",
+                      note.text)
+        [f] = [f for f in ctx.report.findings if f.section == "records" and "Creation" in f.text]
+        self.assertIn("A.esm carries an unchanged copy of 1 record(s) that the Creation(s) SFBGS021.esm change", f.text)
+        self.assertIn("If A.esm loads later in your order, clean it", f.fix)
+        why = ctx.results["records"]["plugins"]["a.esm"]["why"]
+        self.assertIn("carries an unchanged copy of 1 record(s) a Creation changes", why)
+        for text in [why] + [f.text for f in ctx.report.findings]:
+            self.assertNotIn("change the same", text)
+            self.assertNotIn("a Creation also changes", text)
+            self.assertNotIn("both change", text)
+
     def test_a_creations_quest_objects_are_not_called_dropped(self):
         """0.5.1: the merged-patch note counted a location that a Creation and a mod both change among those whose
         quest objects "are dropped", also when the Creation loads last and keeps them."""
@@ -280,7 +356,7 @@ class Scoring(Base):
         shared = ("000500:Starfield.esm", "SFBGS021.esm", "SharedPlace")
         dlc = ("000400:Starfield.esm", "SFBGS003.esm", "DlcPlace")
         # A.esm only carries the older objects here (Forwardable), so the note can't say that both change them
-        both = ("1 location(s) that a Creation and a mod both change, where the one that loads first can lose its "
+        both = ("1 location(s) that a Creation and a mod both include, where the one that loads first can lose its "
                 f"{recommend.QUEST}, which can stop a quest or an NPC from appearing there, so see which one loads later")
         gone = f"1 location(s) where one plugin's {recommend.QUEST} are dropped"  # an official file's or a mod's
         text, items = note(shared)
@@ -296,7 +372,7 @@ class Scoring(Base):
         # one location with both kinds counts once, as dropped
         text, items = note(shared, (shared[0], "SFBGS003.esm", shared[2]))
         self.assertIn(gone, text)
-        self.assertNotIn("a Creation and a mod both change", text)
+        self.assertNotIn("a Creation and a mod both", text)
 
     def test_same_mod_and_built_pairs_never_move(self):
         lo = make_lo(["A.esm", "B.esm"])

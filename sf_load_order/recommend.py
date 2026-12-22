@@ -772,14 +772,22 @@ def run(ctx):
                 if fs:
                     remaining.append({"fk": x["fk"], "edid": x["edid"], "type": x["type"], "loser": loser,
                                       "winner": winner, "weight": sum(f["weight"] for f in fs),
-                                      "fields": plain(fs), "official": False, "creation": False})
+                                      "fields": plain(fs), "official": False, "creation": False,
+                                      "carried": False})
+        keys = order_check.load_keys(full, rules)
         for i in data.get("official_undone") or []:
             x = data["lost"][i]
+            first, last = keys.get(x["winner"].lower()), keys.get(x["loser"].lower())  # None: not in this order
+            if x.get("carried_from_game") and first and last and first < last:
+                log.info(SECTION, f"{x['winner']} vs {x['loser']} on {x['fk']}: left out of the merged-patch note (the "
+                                  "Creation loads later, and the mod only carries an unchanged copy)")
+                continue
             fs = [f for f in x["fields"] if f.get("weight")]
             if fs:
                 remaining.append({"fk": x["fk"], "edid": x["edid"], "type": x["type"], "loser": x["loser"],
                                   "winner": x["winner"], "weight": sum(f["weight"] for f in fs),
-                                  "fields": plain(fs), "official": True, "creation": bool(x.get("creation"))})
+                                  "fields": plain(fs), "official": True, "creation": bool(x.get("creation")),
+                                  "carried": bool(x.get("carried"))})
         remaining.sort(key=lambda r: (-r["weight"], r["edid"] or r["fk"]))
     if remaining:
         recs = by_record(remaining)
@@ -793,7 +801,7 @@ def run(ctx):
         imp = "; and ".join(
             ([f"{gone} location(s) where one plugin's {QUEST} are dropped, which can stop a quest or an NPC from "
               "appearing there"] if gone else [])
-            + ([f"{shared} location(s) that a Creation and a mod both change, where the one that loads first can lose "
+            + ([f"{shared} location(s) that a Creation and a mod both include, where the one that loads first can lose "
                 f"its {QUEST}, which can stop a quest or an NPC from appearing there, so see which one loads later"]
                if shared else []))
         imp = f" The important part: {imp}." if imp else ""
@@ -804,7 +812,7 @@ def run(ctx):
              "it covers, and check it in game.",
              sorted({n for r in remaining for n in (r["loser"], r["winner"])}),
              records=[{k: r[k] for k in ("fk", "edid", "type", "loser", "winner", "weight", "fields", "official",
-                                         "creation")}
+                                         "creation", "carried")}
                       for r in remaining[:100]], count=len(recs))
 
     # compare with LOOT's order

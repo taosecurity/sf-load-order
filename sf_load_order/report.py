@@ -198,7 +198,7 @@ def _summary_lines(ctx, section):
         navi = (f" (and {_plural(st['navi'], 'navmesh info map entry', 'navmesh info map entries')}, which aren't "
                 "lost changes)") if st.get("navi") else ""
         shared = st.get("creation_shared", 0)  # part of official_undone, but who wins depends on the order
-        shared_words = f"{_n(shared)} change(s) of a Creation to records a mod also changes, " if shared else ""
+        shared_words = f"{_n(shared)} change(s) of a Creation to records a mod also has, " if shared else ""
         out.append(f"Read from {src}: {_plural(st.get('lost', 0), 'lost change entry', 'lost change entries')}{navi}, "
                    f"{_plural(st.get('pairs', 0), 'plugin pair')} ({_n(st.get('action_pairs', 0))} to act on), "
                    f"{_n(st.get('official_undone', 0) - shared)} official change(s) undone, {shared_words}"
