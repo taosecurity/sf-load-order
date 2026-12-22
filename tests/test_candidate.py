@@ -884,6 +884,20 @@ class Records(unittest.TestCase):
         self.assertIn("1 of the 1 record(s) are only unchanged copies in this build", fs["Third.esm"]["text"])
         self.assertIn("the build's unchanged copies have no effect", fs["Third.esm"]["text"])
         self.assertNotIn("build's changes", fs["Third.esm"]["text"])
+        # code review: a patch isn't the fix for a copy that changes nothing, cleaning the build is
+        self.assertIn("QuickAutoClean", fs["Third.esm"]["fix"])
+        self.assertNotIn("build a conflict patch", fs["Third.esm"]["fix"])
+        self.assertRegex(fs["Other.esm"]["fix"], "QuickAutoClean.*build a conflict patch")
+
+    def test_unchanged_copies_of_a_creations_record_need_no_patch(self):
+        self.cj["lost"] = [dict(_lost("000801:Starfield.esm", "SFBGS901.esm", "New.esm", [_field("Name")]),
+                                LoserOfficial=True)]
+        for itms, clean in (([], False), ([{"Plugin": "New.esm", "formKey": "000801:Starfield.esm"}], True)):
+            self.cj["itms"] = itms
+            f, = self.shared(self.go(prog=self.fake.write(conflicts=self.cj)))
+            with self.subTest(clean=clean):
+                self.assertEqual("QuickAutoClean" in f["fix"], clean)
+                self.assertEqual("make a patch" in f["fix"], not clean)
 
     def test_a_creations_blueprintships_file_wins_whatever_the_order(self):
         # code review round 9, the same skip: the game loads this file after every mod

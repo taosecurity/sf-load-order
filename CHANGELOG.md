@@ -30,13 +30,13 @@ The report:
 - In report.html, the list of lost changes reads "(100)" when it is cut. It now reads "(first 100 of N)".
 - Under MO2, 0.5.2 can name a Creation that sf-mod-check loaded from Data but that the profile doesn't list, without saying so. A caution now names it.
 - With MO2 and no Data folder, 0.5.2 can say that an official file a LOOT rule requires isn't installed. It now skips that rule and counts it among the conditions it couldn't evaluate.
-- When one of two clashing plugins of a "pick-one" entry needs the other as a master, 0.5.2 asks to load either one last or to keep only one enabled. The report now says which one wins and which one can be disabled. 0.5.1 does the same.
+- When one of two clashing plugins of a "pick-one" entry needs the other as a master, 0.5.2 asks to load either one last or to keep only one enabled. The report now says which one has to load after the other and which ones can be disabled. 0.5.1 does the same.
 - `rules propose` in 0.5.2 can print the same "patch never loads after" note several times. It now prints one for each patch.
 
 `candidate`:
 
 - With MO2 or Vortex, 0.5.2 doesn't compare the build with the archives of Creations that no mod ships. It now does, for the Creations in Data and in the Creations folder in Documents. Their loose files still aren't compared.
-- 0.5.2 counts records that the build holds only as unchanged copies like records the build changes. Each such finding now says how many are unchanged. New report.json key, with none removed or renamed: `build_unchanged` in `candidate.records.mods[]`.
+- 0.5.2 counts records that the build holds only as unchanged copies like records the build changes. Each such finding now says how many are unchanged, and its fix asks you to clean the build instead of making a patch for them. New report.json key, with none removed or renamed: `build_unchanged` in `candidate.records.mods[]`.
 
 ## 0.5.2 (2026-12-22)
 

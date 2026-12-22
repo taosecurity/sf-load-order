@@ -804,6 +804,9 @@ def _records(ctx, build, replaced):
         unchanged = m["build_unchanged"]
         itm = (f" {unchanged} of the {m['records']} record(s) are only unchanged copies in this build (the same as "
                "the version it overrides)." if unchanged else "")
+        todo = ("Clean the build with xEdit's QuickAutoClean (Remove \"Identical to Master\" records) to remove its "
+                "unchanged copies" + ("; it changes nothing in these records, so it needs no patch for them."
+                                      if unchanged == m["records"] else " first. ") if unchanged else "")
         if not m["build_loses"]:
             side = f"Loading after it, the build wins them, so {m['mod']}'s changes to them are lost"
         elif not m["build_wins"]:
@@ -818,8 +821,9 @@ def _records(ctx, build, replaced):
             add(Finding("caution", SECTION, f"This build includes {m['records']} record(s) that the Creation {who} "
                         "changes. sf-mod-check compares every Creation as if it loads before all mods, so it can't "
                         f"say which of the two wins in your order.{itm} Examples: {ex}.",
-                        fix="See which one loads later in your order once the build is installed: that one wins. To "
-                            "keep the changes of both, make a patch that loads after both.",
+                        fix=todo if unchanged == m["records"] else
+                            todo + "See which one loads later in your order once the build is installed: that one "
+                            "wins. To keep the changes of both, make a patch that loads after both.",
                         plugins=[m["plugin"]], data=data))
         elif m["forwardable"] or m["choice"]:
             add(Finding("caution", SECTION, f"This build and {who} both include {m['records']} record(s) that at "
@@ -828,9 +832,10 @@ def _records(ctx, build, replaced):
                         "where both mods changed the same field (Choice)") + f".{itm} Examples: {ex}.",
                         fix=f"Nothing to change in the load order: the game loads {m['plugin']} after every mod, so "
                             "no order or patch brings the build's changes back." if ships else
-                            "For Forwardable fields, build a conflict patch (sf-mod-check patch) after installing the "
-                            "build; for Choice fields, decide which mod should win and order the plugins so it loads "
-                            "last.", plugins=[m["plugin"]], data=data))
+                            todo if unchanged == m["records"] else
+                            todo + "For Forwardable fields, build a conflict patch (sf-mod-check patch) after "
+                            "installing the build; for Choice fields, decide which mod should win and order the plugins so "
+                            "it loads last.", plugins=[m["plugin"]], data=data))
         else:
             add(Finding("note", SECTION, f"This build and {who} both include {m['records']} record(s), with no "
                         f"difference that matters (No effect).{itm} Examples: {ex}.", plugins=[m["plugin"]], data=data))

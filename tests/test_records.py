@@ -1165,6 +1165,15 @@ class Program(unittest.TestCase):
                 if hits:
                     self.assertIn("Plugins tab", hits[0].fix)
 
+    def test_mo2_a_creation_that_shares_only_the_navmesh_info_map_isnt_named(self):
+        """0.5.3 code review: the report leaves that record out, so the caution named a Creation it never mentions."""
+        self.cj["lost"] = [lost("012FB4:Starfield.esm", "SFBGS901.esm", "A.esm", [field("NavMeshInfos")],
+                                "NavigationMeshInfoMap", loser_official=True)]
+        exe, lo = self.mo2_case(more_cj=["SFBGS901.esm"])
+        ctx = ctx_for(self.t, lo, sf_mod_check=exe)
+        records.run(ctx)
+        self.assertEqual([f.text for f in ctx.report.findings if "SFBGS901.esm" in f.text], [])
+
     def test_mo2_other_load_order_skips(self):
         """0.3.2 review: under --mo2 sf-mod-check reads plugins.txt as it is, dropped names included. When its load
         order isn't the one sf-load-order reads, the results aren't used: the check skips with a caution."""

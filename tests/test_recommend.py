@@ -278,12 +278,15 @@ class Scoring(Base):
         [entries] = [xs for t, xs in report._detail_lists(ctx, "records") if t == "Lost change entries"]
         self.assertEqual([x["edid"] for x in entries], ["SharedNpc", "SharedNpc"])
 
-    def carried(self, names, masters=None, itm=True, fields=("Keywords",), rtype="Npc", creations=("SFBGS021.esm",)):
-        """A record that A.esm only carries unchanged (sf-mod-check lists it under itms) and SFBGS021.esm changes."""
+    def carried(self, names, masters=None, itm=True, fields=("Keywords",), rtype="Npc", creations=("SFBGS021.esm",),
+                more=()):
+        """A record that A.esm only carries unchanged (sf-mod-check lists it under itms) and SFBGS021.esm changes.
+        more: plugins that sf-mod-check loaded besides the enabled ones."""
         lo = make_lo(names)
         p = fixtures.conflicts_json(
             os.path.join(self.t, "conflicts.json"),
-            [(n, n in OFFICIAL or n in creations, (masters or {}).get(n, ["Starfield.esm"])) for n in lo.enabled()],
+            [(n, n in OFFICIAL or n in creations, (masters or {}).get(n, ["Starfield.esm"]))
+             for n in lo.enabled() + list(more)],
             lost=[lost("000500:Starfield.esm", "SFBGS021.esm", "A.esm", [field(f) for f in fields], rtype, True, "Copied")],
             itms=[{"Plugin": "a.esm", "formKey": "000500:Starfield.esm", "RecordType": rtype, "EditorID": "Copied"}]
             if itm else [])
@@ -332,6 +335,14 @@ class Scoring(Base):
         self.assertIn("1 record still loses a Creation's change under the suggested order, because a mod carries an "
                       "unchanged copy of it. Cleaning the mod keeps the change.", paras)
         self.assertEqual([title for title, _ in folds], ["Creation changes that an unchanged copy undoes"])
+
+    def test_an_unchanged_copy_under_a_creation_that_isnt_in_the_order_is_left_out(self):
+        """0.5.3 code review: sf-mod-check can compare a Creation that this order doesn't have (one in Data that an
+        MO2 profile doesn't list, or an old --conflicts file). Nothing can load before it, and nothing is lost."""
+        for names in (["A.esm"], ["A.esm", "-SFBGS021.esm"]):
+            with self.subTest(names=names):
+                _, r, notes = self.carried(names, more=["SFBGS021.esm"])
+                self.assertEqual((notes, r["remaining"]), ([], []))
 
     def test_a_plain_plugin_that_carries_a_copy_can_only_be_cleaned(self):
         """0.5.3: the game loads a plain plugin after every master plugin, so it can't load before the Creation."""

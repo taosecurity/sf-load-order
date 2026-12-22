@@ -745,7 +745,8 @@ def add_findings(ctx, res, source):
                     plugins=c["off"] + c["not_in_file"], data=c))
     elif c and source == "run" and ctx.load_order.source == "mo2":
         # sf-mod-check reads Data itself, so it also loads a Creation there that the MO2 profile doesn't list
-        named = {(x[side] or "").lower() for x in res["lost"] for side in ("loser", "winner")}
+        named = {(x[side] or "").lower() for x in res["lost"] if x["outcome"] != "navi"
+                 for side in ("loser", "winner")}
         extra = [n for n in c["off"] if n.lower() in named]
         if extra:
             log.info(SECTION, f"named but not in the MO2 profile: {', '.join(extra)}")

@@ -1108,13 +1108,21 @@ def _needs(lo, patch, others):
     return None
 
 
-def _master_pair(lo, names):
-    """(plugin, master) where one of names needs another of them, directly or through its masters, else None."""
-    for base in names:
-        found = _needs(lo, base, [n for n in names if n != base])
-        if found:
-            return found[0], base
-    return None
+def _master_fix(lo, names):
+    """The fix for a pick-one entry (names: its enabled plugins) when one of them needs another as a master, directly
+    or through its own masters, else None: that master can't load last or be disabled."""
+    needed = {base: _needs(lo, base, [n for n in names if n != base]) for base in names}
+    base = next((n for n in names if needed[n]), None)
+    if not base:
+        return None
+    dep, m = needed[base]
+    fix = ((f"{dep} has {base} as a master" if m.lower() == base.lower() else
+            f"{dep} needs {base} through its master {m}")
+           + f", so it has to load after {base}, where it wins what both change, and disabling {base} would break it. ")
+    if len(names) == 2:
+        return fix + f"Load {dep} after {base}, or disable {dep} to have {base}'s version."
+    return (fix + f"Only {' or '.join(n for n in names if not needed[n])} can load last or be disabled without "
+            "breaking another of them. Load the one you want to win last (a --picks entry keeps that choice).")
 
 
 def _no_order_fix(lo, patch, others):
@@ -1242,12 +1250,8 @@ def read_clashes(ctx, path, accepted, cache):
                        f"\"fixed_by\" and any plugin that has it as a master. Then enable it and load it after {names}.")
         elif fb:
             fixtext = f"Enable {fb} and load it after {names}."
-        elif e["level"] == "pick-one" and (pair := _master_pair(lo, present)):
-            dep, base = pair
-            fixtext = (f"{dep} has {base} as a master, so it always loads after {base} and wins what both change, and "
-                       f"disabling {base} would break it. ")
-            fixtext += (f"Keep it that way, or disable {dep} to have {base}'s version." if len(present) == 2 else
-                        f"Pick another of them to load last (a --picks entry keeps that choice), or disable {dep}.")
+        elif e["level"] == "pick-one" and (master_fix := _master_fix(lo, present)):
+            fixtext = master_fix
         elif e["level"] == "pick-one":
             fixtext = ("Pick the one you want to win and load it last (a --picks entry keeps that choice), or keep "
                        "only one of them enabled.")

@@ -614,7 +614,8 @@ in the Creations folder in Documents, are read from `<out>\work\candidate\extra`
 only records are compared (`--no-assets`). For each installed mod whose records the build also includes, one
 finding gives the count, how many are Forwardable or Choice, how many of them the build only holds unchanged
 copies of (0.5.3; sf-mod-check doesn't list an unchanged cell, worldspace, dialogue topic or quest with dialogue,
-so those aren't counted), and up to five examples. A Creation gets such a finding
+so those aren't counted), and up to five examples. The fix for the unchanged copies is to clean the build, not a
+patch (0.5.3). A Creation gets such a finding
 too (0.5.0), but without a winner, because sf-mod-check compares every `SFBGS` or `SFTA` Creation as if it loads
 before all mods. The Creation's `BlueprintShips-` file does load after every mod, so its finding says that no order or
 patch helps. Records of the base game and the DLC that the build overrides aren't reported. Under MO2, sf-mod-check

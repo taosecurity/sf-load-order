@@ -455,10 +455,49 @@ class ClashFileTests(Base):
             f = [f for f in ctx.report.findings if "Same." in f.text][0]
             with self.subTest(n=len(names)):
                 self.assertIn("ExampleArmorHD.esm has ExampleArmor.esm as a master", f.fix)
-                self.assertIn("disable ExampleArmorHD.esm", f.fix)
                 if len(names) == 2:
+                    self.assertIn("disable ExampleArmorHD.esm", f.fix)
                     self.assertNotIn("keep only one", f.fix)
                     self.assertNotIn("Pick the one", f.fix)
+
+    def pick_one_fix(self, plugins, names):
+        path = self.write("clashes.json", {"clashes": [{"plugins": names, "level": "pick-one", "note": "Same."}]})
+        ctx = make_ctx(self.tmp, plugins, clashes=path)
+        clashes.run(ctx, env={})
+        return [f for f in ctx.report.findings if "Same." in f.text][0].fix
+
+    def test_pick_one_offers_only_plugins_that_no_other_one_needs(self):
+        """0.5.3 code review: with three plugins the fix could name one to disable that another one needs, and offer
+        a master as the one to load last."""
+        a, b, c = self.p("ExampleArmor.esm"), self.p("ExampleArmorHD.esm"), self.p("ExampleOther.esm")
+        names = [a.name, b.name, c.name]
+        b.masters = [a.name]
+        fix = self.pick_one_fix([a, b, c], names)
+        self.assertIn(f"Only {b.name} or {c.name} can load last", fix)
+        self.assertNotIn(f"disable {a.name}", fix)
+        c.masters = [b.name]
+        fix = self.pick_one_fix([a, b, c], names)
+        self.assertIn(f"Only {c.name} can load last", fix)
+        self.assertNotIn(f"disable {b.name}", fix)
+
+    def test_pick_one_names_the_master_that_leads_to_the_other(self):
+        """0.5.3 code review: it said that a plugin has the other as a master when only its own master does."""
+        a, m, b = self.p("ExampleArmor.esm"), self.p("ExampleMiddle.esm"), self.p("ExampleArmorHD.esm")
+        m.masters, b.masters = [a.name], [m.name]
+        fix = self.pick_one_fix([a, m, b], [a.name, b.name])
+        self.assertIn(f"{b.name} needs {a.name} through its master {m.name}", fix)
+        self.assertNotIn("as a master", fix)
+
+    def test_pick_one_is_true_when_the_list_has_the_master_last(self):
+        """0.5.3 code review: "always loads after" and "keep it that way" are wrong for plain plugins in an order that
+        breaks the master rule."""
+        a, b = self.p("ExampleArmor.esp"), self.p("ExampleArmorHD.esp")
+        b.masters = [a.name]
+        fix = self.pick_one_fix([b, a], [a.name, b.name])
+        self.assertIn(f"it has to load after {a.name}", fix)
+        self.assertIn(f"Load {b.name} after {a.name}", fix)
+        self.assertNotIn("always loads", fix)
+        self.assertNotIn("Keep it that way", fix)
 
     def open_clash(self, ps, fix, names):
         path = self.write("clashes.json", {"clashes": [
