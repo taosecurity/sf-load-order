@@ -250,6 +250,20 @@ class FromSaveTests(unittest.TestCase):
         self.assertIn("inside the --orders folder", out)
         self.assertFalse(os.path.exists(later))
 
+    def test_out_in_an_mo2_profile_folder_is_refused(self):
+        # 0.5.1 replaced the profile's plugins.txt
+        inst = fixtures.mo2(os.path.join(self.tmp, "MO2"), "Default", [("M", True, {"Alpha.esm": {}})])
+        self.out = os.path.join(inst, "profiles", "Default")
+        before = {n: self.read(n) for n in os.listdir(self.out)}
+        code, out = self.go()
+        self.assertEqual(code, 2, out)
+        self.assertIn("would replace the plugins.txt of the Mod Organizer 2 profile in that folder", out)
+        self.assertEqual({n: self.read(n) for n in os.listdir(self.out)}, before)
+        self.assertEqual(self.go("--format", "vortex")[0], 0)  # writes no plugins.txt
+        self.assertEqual(self.read("plugins.txt"), before["plugins.txt"])
+        os.remove(os.path.join(self.out, "modlist.txt"))  # an earlier run's own folder: written again
+        self.assertEqual(self.go()[0], 0)
+
     def test_reader_warnings_are_a_note(self):
         # review round 3: exit 1 is a read save, but the report says the list may be wrong; round 4: the
         # warnings are in the JSON's save.Warnings, as sf-save-reader writes them
