@@ -2,13 +2,15 @@
 
 ## Release review of 0.5.0 (2026-12-22)
 
-- Code review (`/code-review high`, Opus) of the release diff, public v0.4.4 to commit 3066091, in eight rounds. Rounds 1 to 7 found 4, 1, 2, 1, 2, 3 and 2 blocking problems, 15 in all. Each was fixed before the next round. One more finding was written down as a known limit in the README (what isn't checked about a Creation's BlueprintShips file). Round 8 on 3066091 was clean (0 blocking).
+- Code review (`/code-review high`, Opus) of the release diff, public v0.4.4 to commit 9e18175, in ten rounds. Rounds 1 to 7 found 4, 1, 2, 1, 2, 3 and 2 blocking problems, 15 in all. Each was fixed before the next round. One more finding was written down as a known limit in the README (what isn't checked about a Creation's BlueprintShips file). Round 8 on 3066091 was clean (0 blocking).
+- After round 8, a test that failed on Linux was fixed (a test-only change, 2b3e1c1). Round 9 on 2b3e1c1 found 1 blocking problem: `candidate` could say that a build shares no changed records with the installed mods when it changes a record of an installed Creation. 0.4.4 has it too. It was fixed in 9e18175, with tests, which makes 16 blocking problems in all. Round 10 on 9e18175 was clean (0 blocking, 9 findings kept).
 - Most of the blocking problems were in how Creations are read. A Creation that is off was compared as if it loads. An old Documents folder could be read, and so could the Creations folder when no Data folder was found, which gave false missing-master problems. Two different copies of an archive were read without a word. Started from MO2, a Creation that is only in Documents stopped four checks. `candidate` missed such a Creation's archives, called it missing, counted it as an error in the build, and left out the installed mods that need it.
 - The others: `rules --json` could write over a load order file or the player's rules file, and `sort`'s note counted a move that a Vortex rule had made.
 - From round 6 on, the review also listed the problems it rated as older than this release. Round 5 had left those out of its result, so they were read from its full record.
 - Security review (`/security-review`, Opus) of the same diff, round 1 on 3066091: clean (0 findings). It checked the names used in paths (a plugin copied for `candidate`'s record check is always a file listed in the Creations folder), the new `--extra-data` and `--masters-dir` arguments (an argument list with no shell), the new `--out`, `--log` and `--json` refusals, the removal of folders that `from-save` made, and the escaping of new text in the report.
+- Security review, round 2 on v0.4.4 to 9e18175: clean (0 findings).
 - Findings that don't block (edge cases and wording) were kept as ideas for a later version.
-- Only docs changed after 3066091: this section and the date in the CHANGELOG.
+- Only docs changed after 9e18175: this section.
 
 ## Release review of 0.4.4 (2026-12-18)
 
