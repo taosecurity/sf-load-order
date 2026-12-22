@@ -28,6 +28,7 @@ import heapq
 import os
 
 from . import log, loot_rules, recommend, rulesfile, sortgraph, writers
+from . import order as order_check
 from .model import Finding
 
 SECTION = "sort"
@@ -41,7 +42,8 @@ def _add(ctx, level, text, fix=None, plugins=(), **data):
 # ---------- the sources ----------
 def patch_targets(ctx, lo):
     """Rank 5 edges: every plugin a patch fixes loads before it. From --clashes entries with fixed_by (the clashes
-    section's results) and from each patch-sources.json (records[].editors[].plugin before patch.name)."""
+    section's results) and from each patch-sources.json (records[].editors[].plugin before patch.name). A target the
+    patch never loads after (order.never_after) gets no edge: ctx.results["patch_never"] = {patch: [targets]}."""
     from . import merged
     out, seen = [], set()
 
@@ -74,7 +76,17 @@ def patch_targets(ctx, lo):
                 if isinstance(p, str) and rulesfile.is_name(p):
                     take(name, p, path, k + 1, f"the patch {name} was built from {p} ({os.path.basename(path)}), "
                                                "so it loads after it")
-    return out
+    rules, never = recommend.game_rules(lo), {}
+    for x in out:
+        if order_check.never_after(x["patch"], [x["target"]], rules):
+            never.setdefault(x["patch"], []).append(x["target"])
+    ctx.results["patch_never"] = never
+    return [x for x in out if x["target"] not in never.get(x["patch"], [])]
+
+
+def never_text(patch, targets):
+    return (f"No rule puts the patch {patch} after {', '.join(targets)}: the game loads {patch} with the master "
+            "plugins, before every plugin that isn't one.")
 
 
 def vortex_prefs(lo, movable):
@@ -481,6 +493,8 @@ def run(ctx, env=None):
         res["sources"]["vortex"] = len({v["key"] for v in sf["vortex"]["kept"]})  # rules, not plugin pairs
         res["vortex_broken"] = [{k: v[k] for k in ("before", "after", "rule")} for v in vbroken]
     _findings(ctx, b, res, files, stale_rows, req, inc, vbroken)
+    for patch, targets in ctx.results["patch_never"].items():
+        _add(ctx, "note", never_text(patch, targets), None, [patch] + targets, kind="patch-never-after")
     if res["order"] is not None:
         if res["same_as_current"]:
             _add(ctx, "note", "Sorting keeps your current order: every rule is already met"

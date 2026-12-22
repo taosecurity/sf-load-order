@@ -332,6 +332,54 @@ class ProposeCmd(Base):
         self.assertEqual(code, 0, out)
 
 
+class MasterPatchOfPlainPlugins(Base):
+    """The game loads a master-type patch before every plain plugin, so no rule can put it after one."""
+
+    def setUp(self):
+        super().setUp()
+        for n in ("ExampleB.esp", "ExampleC.esp"):
+            with open(fixtures.plugin(os.path.join(self.data, n)), "r+b") as f:
+                f.seek(8)  # the header's flags: no master flag
+                f.write(bytes(4))
+        fixtures.plugins_txt(self.ptxt, [("ExampleA.esm", True), ("ExampleB.esp", True), ("ExampleC.esp", True),
+                                         ("ExampleD.esm", True)])
+        self.cl = self.write("clashes.json", [
+            {"plugins": ["ExampleA.esm", "ExampleB.esp"], "level": "caution", "note": "One.",
+             "fixed_by": "ExampleD.esm"},
+            {"plugins": ["ExampleC.esp"], "level": "caution", "note": "Two.", "fixed_by": "ExampleD.esm"}])
+
+    def test_propose_leaves_out_the_plain_plugins(self):
+        out_dir = os.path.join(self.tmp, "out")
+        code, out = run("rules", "propose", "--kind", "patch", "--clashes", self.cl, "--no-rules", "--no-loot",
+                        "--out", out_dir, *self.src)
+        self.assertEqual(code, 0, out)
+        rf = rulesfile.read(os.path.join(out_dir, "rules-proposed.json"))
+        self.assertEqual([(r["plugin"], r["after"]) for r in rf.rules], [("ExampleD.esm", ["ExampleA.esm"])])
+        self.assertIn("1 proposal(s) written", out)
+        self.assertIn("No rule puts the patch ExampleD.esm after ExampleB.esp: the game loads", out)
+        self.assertIn("No rule puts the patch ExampleD.esm after ExampleC.esp: the game loads", out)
+
+    def test_explain_says_why_there_is_no_rule(self):
+        code, out = run("rules", "explain", "ExampleC.esp", "--clashes", self.cl, "--no-rules", "--no-loot",
+                        *self.src)
+        self.assertEqual(code, 0, out)
+        self.assertIn("No rule puts the patch ExampleD.esm after ExampleB.esp, ExampleC.esp: the game loads", out)
+        self.assertNotIn("The rule wasn't used", out)
+
+    def test_sort_makes_no_rule_and_one_note(self):
+        out_dir = os.path.join(self.tmp, "sorted")
+        code, out = run("sort", "--depth", "light", "--state", self.state, "--out", out_dir, "--no-loot",
+                        "--clashes", self.cl, *self.src)
+        self.assertEqual(code, 0, out)
+        with open(os.path.join(out_dir, "report.json"), encoding="utf-8") as f:
+            j = json.load(f)
+        self.assertEqual(j["sort"]["sources"]["patch"], 1)  # ExampleA.esm before the patch
+        self.assertEqual(j["sort"]["rejected"], [])
+        notes = [f for f in j["findings"] if f["data"].get("kind") == "patch-never-after"]
+        self.assertEqual([(n["level"], n["plugins"]) for n in notes],
+                         [("note", ["ExampleD.esm", "ExampleB.esp", "ExampleC.esp"])])
+
+
 class ChoiceProposals(Base):
     """propose and explain with --conflicts use sort's own soft climb (sort.soft), so they agree with `sort`."""
 

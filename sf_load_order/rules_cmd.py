@@ -384,9 +384,13 @@ def cmd_explain(args, env=None):
     if x["rejected"]:
         lines.append("Rules about it that weren't used:")
         lines += [f"  - {t}" for t in x["rejected"]]
+    never = [sort.never_text(patch, targets) for patch, targets in _ctx.results["patch_never"].items()
+             if p.lower() in {n.lower() for n in [patch] + targets}]
+    lines += never
     if x["inactive"]:
         lines.append("Rules about it that don't apply here (a plugin they name isn't enabled):")
         lines += [f"  - {t}" for t in x["inactive"]]
+    x["rejected"] += never
     x["soft"] = None
     if sf and rec is not None and not x["fixed"]:
         low = x["plugin"].lower()
@@ -580,25 +584,32 @@ def _new_loops(rf):
 
 # ---------- propose ----------
 def patch_proposals(ctx, lo):
-    """Proposals from --clashes fixed_by: the patch loads after every plugin it fixes (evidence kind "patch")."""
-    from . import clashes
+    """Proposals from --clashes fixed_by: the patch loads after every plugin it fixes (evidence kind "patch"), and
+    the texts for the plugins it never loads after (order.never_after), which get no proposal."""
+    from . import clashes, sort
+    from . import order as order_check
     if not getattr(ctx.args, "clashes", None):
-        return []
+        return [], []
     known, st = clashes.read_clashes(ctx, ctx.args.clashes, [], {})
     if st.get("status") == "failed":
         raise Stop(st["why"])
     on = {n.lower() for n in current(lo)}
-    out = []
+    rules = order_check.load_rules(order_check.effective_order(lo))
+    out, not_proposed = [], []
     for k in known:
         fb = k.get("fixed_by")
         if not fb or fb.lower() not in on:
             continue
         after = [p for p in k["plugins"] if p.lower() != fb.lower()]
+        never = order_check.never_after(fb, after, rules)
+        if never:
+            not_proposed.append(sort.never_text(fb, never))
+            after = [p for p in after if p not in never]
         if not after:
             continue
         out.append(proposal(lo, fb, after, "patch", f"{fb} is the patch for {', '.join(after)} (your --clashes "
                                                     f"file, entry {k['entry']}), so it loads after them."))
-    return out
+    return out, not_proposed
 
 
 def proposal(lo, plugin, after, kind, text, records=None):
@@ -628,9 +639,9 @@ def cmd_propose(args, env=None):
     lo = read_lo(args)
     files = read_files(args, env)
     b, _s, ctx = build(args, lo, files, env)
-    rules = []
+    rules, not_proposed = [], []
     if args.kind in ("patch", "all"):
-        rules += patch_proposals(ctx, lo)
+        rules, not_proposed = patch_proposals(ctx, lo)
     # choice proposals (the record-conflict pairs the soft climb flips) come from the sort's climb
     rules += choice_proposals(ctx, lo, b) if args.kind in ("choice", "all") else []
     try:
@@ -644,10 +655,11 @@ def cmd_propose(args, env=None):
         lines.append("Note: record-conflict choices need record data. Give --conflicts <conflicts.json> (from "
                      "sf-mod-check conflict), or run sort, which gets it itself.")
     lines += [f"  {r['id']}: {rulesfile.describe(dict(r, before=[], requires=[], incompatible=[]))}" for r in rules]
+    lines += not_proposed
     if rules:
         lines.append(f"To keep them: sf-load-order rules accept \"{path}\" --all (or --id <id> for one).")
     return 0, lines, {"command": "propose", "file": path, "proposals": rules,
-                      "cautions": cautions}
+                      "not_proposed": not_proposed, "cautions": cautions}
 
 
 def _records(ctx, lo):
