@@ -90,6 +90,21 @@ def newest_changelog():
         return re.split(r"^## ", f.read(), flags=re.M)[1]
 
 
+class ReportPath(unittest.TestCase):
+    def test_each_example_names_the_report_folder_of_its_own_command(self):
+        """The RESULT line names the report in the command's --out folder, or in the default folder without --out."""
+        with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as f:
+            docs = {"README.md": f.read(), "CHANGELOG.md": newest_changelog()}
+        found = 0
+        for doc, text in docs.items():
+            for m in re.finditer(r"^ *> \.\\sf-load-order\.cmd(.*)\n.*\n *RESULT: .* \(report: (.*)\\report\.txt\)$",
+                                 text, re.M):
+                found += 1
+                out = re.search(r" --out (\S+)", m.group(1))
+                self.assertEqual(m.group(2), out.group(1) if out else "sf-load-order-report", f"{doc}: {m.group(0)}")
+        self.assertGreaterEqual(found, 4)  # the README's main run (twice), candidate and sort
+
+
 class SortExample(unittest.TestCase):
     def make(self, t):
         """The made-up load order of the `sort` Example (ExampleQuestsPatch.esm listed before its master)."""

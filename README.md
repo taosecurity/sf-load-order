@@ -676,7 +676,7 @@ A real run on a made-up load order: five mod plugins and the official ones. `Exa
 after `ExampleArmor.esm`. Its second rule, that `ExampleQuests.esm` loads after its own patch, can't be met.
 
 ```
-> .\sf-load-order.cmd sort --plugins-txt Plugins.txt --data Data --depth light --no-state --no-loot --rules my-rules.json
+> .\sf-load-order.cmd sort --plugins-txt Plugins.txt --data Data --depth light --no-state --no-loot --rules my-rules.json --out out
 sf-load-order 0.5.3 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
 RESULT: 0 problem(s), 1 caution(s), 1 note(s) (report: out\report.txt)
 ```
@@ -1080,7 +1080,7 @@ before you post it.
 |---|---|
 | 0 | The report was written (whatever it found), or `--help` or `--version` printed what it shows. |
 | 1 | The report was written, `--strict` was given, and it lists at least one problem. |
-| 2 | It couldn't run: a bad option, no Python found by the launcher, no load order found, a folder it can't write to, or no report file could be written. The `RESULT: CANNOT CHECK` line says why and what to do. |
+| 2 | It couldn't run: a bad option, no Python found by the launcher, no load order found, a folder it can't write to, an `--out` folder that holds a load order (the game's own, one the run reads, or a Mod Organizer 2 profile's), or no report file could be written. The `RESULT: CANNOT CHECK` line says why and what to do. |
 
 ## Known limits
 

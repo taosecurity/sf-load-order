@@ -339,7 +339,7 @@ def main(argv=None):
     else:
         args = parser().parse_args(argv)  # unknown option or a missing value: argparse prints why and exits 2
     why = log.out_refusal(args)
-    if why:  # before anything is created or written: the output folder holds a load order the run reads
+    if why:  # before anything is created or written: --out holds a load order the run reads, or is an MO2 profile
         text = f"can't use {args.out} for --out: {why}. Fix: give --out a new folder such as sf-load-order-report."
         # a --log outside the refused folder records why the run stopped
         if args.log and not log.inside(args.log, args.out) and not log.setup(args.verbose, args.log, args):
