@@ -10,7 +10,7 @@ import unittest
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from sf_load_order import cli, inputs, model, paths, writers  # noqa: E402
+from sf_load_order import cli, inputs, model, order, paths, writers  # noqa: E402
 from tests import fixtures  # noqa: E402
 
 OFF = fixtures.OFFICIAL  # Starfield, ShatteredSpace, SFBGS003/004/006/007/008
@@ -643,6 +643,23 @@ class DocumentsFolder(Base):
         self.assertEqual(self.kinds(lo), {})
         self.assertNotIn("documents", model.Report("test", lo).to_dict()["load_order"])
         self.assertIn("no such folder was found", next(f.text for f in inputs.findings(lo) if "Creation" in f.text))
+
+    def test_not_read_when_the_data_folder_is_not_found(self):
+        # the official masters' files are then unknown, so a Creation's masters would all be reported as missing
+        self.creations()
+        fixtures.plugin(os.path.join(self.docs, "Isles.esm"), masters=["Starfield.esm", "ShatteredSpace.esm"])
+        pt = write(os.path.join(self.t, "Creations.txt"), "*SFBGS021.esm\n*Isles.esm\n")
+        vortex = fixtures.vortex_loadorder(os.path.join(self.t, "lo.json"), [
+            ("SFBGS021.esm", True), ("Isles.esm", True)])
+        for argv in (("--plugins-txt", pt), ("--vortex-loadorder", vortex)):
+            with self.subTest(argv[0]):
+                lo = self.ok(*argv)
+                ctx = cli.Context(args(*argv), lo, model.Report(tool_version="test"))
+                order.run(ctx)
+                self.assertEqual([f.text for f in ctx.report.findings], [])
+                self.assertEqual((lo.data, lo.documents), (None, None))
+                self.assertEqual([f.level for f in inputs.findings(lo) if "Data folder wasn't found" in f.text],
+                                 ["caution"])
 
     def test_data_option_naming_the_folder_itself(self):
         self.creations()

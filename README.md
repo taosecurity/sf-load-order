@@ -236,7 +236,7 @@ The game keeps the Creations you get from its Creations menu in a second folder,
 `Documents\My Games\Starfield\Data`. When that folder exists, sf-load-order reads it after the Data folder (0.5.0):
 the plugins, their masters and archives, and the loose files. It looks in the Documents folder Windows shows for your
 account. Only when Windows names none does it try `%USERPROFILE%\Documents`, then `%OneDrive%\Documents`. The top of
-the report names the folder.
+the report names the folder. When the game's Data folder isn't found, this one isn't read either.
 
 ## What each check means
 
@@ -1003,7 +1003,7 @@ Schema 1. Top-level keys:
 | `author`, `license`, `url` | Who made the tool, its license (`GPL-3.0`) and its project page. |
 | `generated` | When, as local time (`2026-11-19T21:30:00`). |
 | `counts` | `{"problem": n, "caution": n, "note": n}`. |
-| `load_order` | What was read: `source` (`plugins.txt`, `vortex` or `mo2`), `profile`, `files` (each input file by role), `data` (the Data folder), `documents` (0.5.0: the Creations folder in Documents; only there when the folder exists), `mo2_instance` (0.3.2: the MO2 instance folder, which the record check may hand to sf-mod-check with `--mo2`; `null` for other sources, and on Linux for an ini whose folder values use backslashes), `plugins` (in load order: `name`, `enabled`, `official`, `listed`, `path`, `dropped`, `kind` F/M/L or `?`, `master` (0.3.0: true when the plugin counts as a master, see [Sorting](#sorting-a-load-order-sort)), `masters`; `kind` and `masters` are `null` for a file that wasn't read, such as a plugin whose file isn't found), `mods` (`name`, `enabled`, `path`, `plugins`, `priority`, `id`, `files_count`; `null` for a plain Plugins.txt) and `mods_note`. |
+| `load_order` | What was read: `source` (`plugins.txt`, `vortex` or `mo2`), `profile`, `files` (each input file by role), `data` (the Data folder), `documents` (0.5.0: the Creations folder in Documents; only there when the folder was read), `mo2_instance` (0.3.2: the MO2 instance folder, which the record check may hand to sf-mod-check with `--mo2`; `null` for other sources, and on Linux for an ini whose folder values use backslashes), `plugins` (in load order: `name`, `enabled`, `official`, `listed`, `path`, `dropped`, `kind` F/M/L or `?`, `master` (0.3.0: true when the plugin counts as a master, see [Sorting](#sorting-a-load-order-sort)), `masters`; `kind` and `masters` are `null` for a file that wasn't read, such as a plugin whose file isn't found), `mods` (`name`, `enabled`, `path`, `plugins`, `priority`, `id`, `files_count`; `null` for a plain Plugins.txt) and `mods_note`. |
 | `findings` | Worst first. Each: `level` (`problem`, `caution`, `note`), `section`, `text` (what is wrong), `fix` (what to do, or `null`), `plugins` (names it is about) and `data` (extra detail: counts, FormIDs, paths, a ready `accept_entry`). |
 | `sections` | Per section (`inputs`, `order`, `patches`, `clashes`, `archives`, `loose`, `rules`, `records`, `recommend`; a `candidate` run has `inputs` and `candidate`): `status` (`done`, `skipped`, `failed` or `missing`), `why` when it didn't run, and a few counts (for example `patches.built_for_old`, the plugins still built for an older kind of a master). |
 | `recommended` | The suggested order as plugin names, or `null` when none was worked out. |

@@ -257,11 +257,14 @@ def _my_games(env, documents=None):
 def _find_plugins(lo, env):
     """Set lo.documents and return ({lower name: real name}, {lower name: full path}, {lower names in
     lo.documents}) of the plugins in the game's Data folder, then in lo.documents. Which copy the game loads of a
-    plugin in both isn't proven: Data's is read here, and findings() names both."""
+    plugin in both isn't proven: Data's is read here, and findings() names both. Without a Data folder nothing is
+    read: a Creation's official masters would all be reported as missing."""
+    if not lo.data:
+        return {}, {}, frozenset()
     lo.documents = next((d for d in (os.path.join(g, "Data") for g in _my_games(env)) if os.path.isdir(d)), None)
-    if lo.documents and lo.data and os.path.samefile(lo.documents, lo.data):  # --data names that folder itself
+    if lo.documents and os.path.samefile(lo.documents, lo.data):  # --data names that folder itself
         lo.documents = None
-    present = listing(lo.data) if lo.data else {}
+    present = listing(lo.data)
     where = {n: _in(lo.data, real) for n, real in present.items()}
     docs = listing(lo.documents) if lo.documents else {}
     if lo.documents:
