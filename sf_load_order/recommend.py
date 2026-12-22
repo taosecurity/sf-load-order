@@ -591,10 +591,11 @@ def settle(ctx, lo, current, movable, fixed, edges, applied, rec, rules, pl):
                       f"{pl['score_recommended']} estimated); checking the recommended order with sf-mod-check")
     # a check run's exact score can't be compared with a --conflicts file made for another order. sf-mod-check's own
     # run can differ too (it leaves out a plugin it can't load), but the check run then differs in the same way
-    other_order = rec.get("differs") and rec.get("source") == "file"
+    other_order = rec.get("source") == "file" and (rec.get("differs") or rec.get("creations_differ"))
     if other_order:
-        rec2, why_not, failed = None, ("the record-conflict data was made for a different load order, so a new run's "
-                                       "scores can't be compared with it"), None
+        why = "was made for a different load order" if rec.get("differs") else "doesn't hold the same Creations"
+        rec2, why_not, failed = None, (f"the record-conflict data {why}, so a new run's scores can't be compared with "
+                                       "it"), None
     else:
         rec2, why_not, failed = check_order(ctx, lo, est_full)
     failed_fix = "Run again; if it fails again, run sf-mod-check conflict yourself with --log to see why."

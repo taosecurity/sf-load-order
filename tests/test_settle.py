@@ -474,6 +474,12 @@ class TwoRounds(RealNear):
         self.assertTrue(self.checked_move(rec={"source": "run", "differs": differs})["verified"])
         self.assertIsNone(self.checked_move(rec={"source": "file", "differs": differs})["verified"])
 
+    def test_conflicts_with_other_creations_is_no_check(self):
+        # 0.5.2: a Creation's changes count in the score, so data that holds other Creations can't be compared either
+        differs = {"off": ["SFBGS901.esm"], "not_in_file": []}
+        self.assertTrue(self.checked_move(rec={"source": "run", "creations_differ": differs})["verified"])
+        self.assertIsNone(self.checked_move(rec={"source": "file", "creations_differ": differs})["verified"])
+
     def test_conflicts_for_another_order_is_no_check(self):
         # 0.4.1 code-review round 1: data made for another load order was compared with a new run's exact score
         a = self.lo(["Outpost.esm", "Hauler.esm"])

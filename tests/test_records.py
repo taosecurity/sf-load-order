@@ -475,6 +475,80 @@ class StalenessOfficialNames(unittest.TestCase):
         self.assertIn("sfta01.esm", text)
 
 
+class CreationsDiffer(unittest.TestCase):
+    """0.5.2: a --conflicts file made before a Creation was turned on or off gave no caution, because the staleness
+    comparison leaves out every name sf-mod-check counts official. One caution names those Creations now."""
+
+    def cautions(self, ours, theirs, problems=(), documents=(), conflicts=True):
+        """The texts and fixes of the staleness cautions of a whole run. ours: the Plugins.txt lines, "-" first = off;
+        theirs: (name, official) in the --conflicts file (or in what the fake sf-mod-check writes)."""
+        from contextlib import redirect_stderr, redirect_stdout
+        from unittest import mock
+        from sf_load_order import cli
+        t = tempfile.mkdtemp()
+        data = os.path.join(t, "Data")
+        for n in ["Starfield.esm"] + [x.lstrip("-") for x in ours if x not in documents]:
+            fixtures.plugin(os.path.join(data, n), masters=[] if n == "Starfield.esm" else ["Starfield.esm"])
+        ptxt = fixtures.plugins_txt(os.path.join(t, "Plugins.txt"), [(n.lstrip("-"), n[0] != "-") for n in ours])
+        cj = fixtures.conflicts_json(os.path.join(t, "c.json"), [("Starfield.esm", True, [])]
+                                     + [(n, o, ["Starfield.esm"]) for n, o in theirs], problems=problems)
+        argv = ["--plugins-txt", ptxt, "--data", data, "--no-state", "--out", os.path.join(t, "out")]
+        if conflicts:
+            argv += ["--conflicts", cj]
+        else:
+            self.bin, self.cj = os.path.join(t, "fake"), read_json(cj)
+            os.makedirs(self.bin)
+            argv += ["--sf-mod-check", Program.fake(self)]
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()), \
+                mock.patch("sf_load_order.paths.shell_documents", return_value=os.path.join(t, "none")):
+            cli.main(argv)
+        rep = read_json(os.path.join(t, "out", "report.json"))
+        self.assertEqual(rep["sections"]["records"]["status"], "done")
+        return [(f["text"], f["fix"], f["plugins"]) for f in rep["findings"] if f["level"] == "caution" and
+                f["section"] in ("records", "recommend") and ("load order" in f["text"])]
+
+    def test_a_creation_turned_off_since(self):
+        [(text, fix, plugins)] = self.cautions(["-SFBGS901.esm", "A.esm"], [("SFBGS901.esm", True), ("A.esm", False)])
+        self.assertIn("in the file but not enabled here: SFBGS901.esm)", text)
+        self.assertIn("Leave out --conflicts", fix)
+        self.assertEqual(plugins, ["SFBGS901.esm"])
+
+    def test_a_creation_turned_on_since(self):
+        for theirs in ([("A.esm", False)], [("SFBGS902.esm", True), ("A.esm", False)]):
+            [(text, fix, plugins)] = self.cautions([x for x, o in theirs if o] + ["SFTA91.esm", "A.esm"], theirs)
+            self.assertIn("enabled here but not in the file: SFTA91.esm)", text)
+            self.assertNotIn("in the file but not enabled", text)
+            self.assertNotIn("made for", text)  # an old sf-mod-check may list no SFTA file for this very order
+
+    def test_the_same_creations_give_none(self):
+        """Their order isn't compared, and neither are official files or any BlueprintShips- file."""
+        theirs = [("SFTA91.esm", True), ("SFBGS901.esm", True), ("BlueprintShips-SFBGS901.esm", True),
+                  ("SFBGS003.esm", True), ("BlueprintShips-Starfield.esm", True), ("A.esm", False)]
+        self.assertEqual(self.cautions(["SFBGS901.esm", "SFTA91.esm", "A.esm"], theirs), [])
+
+    def test_a_creation_that_cannot_load_gives_none(self):
+        """The same load order has the same problem again, so leaving out --conflicts wouldn't help."""
+        for text in ("SFBGS901.esm: master Gone.esm is missing or inactive, plugin skipped",
+                     "SFBGS901.esm: cannot be read (IOException), plugin skipped"):
+            self.assertEqual(self.cautions(["SFBGS901.esm", "A.esm"], [("A.esm", False)], [text]), [])
+        missing = ["SFBGS901.esm: listed but not found in Data"]
+        self.assertEqual(self.cautions(["SFBGS901.esm", "A.esm"], [("A.esm", False)], missing, ["SFBGS901.esm"]), [])
+        # here the file is found, so a new run does compare it
+        self.assertEqual(len(self.cautions(["SFBGS901.esm", "A.esm"], [("A.esm", False)], missing)), 1)
+
+    def test_a_difference_in_mods_reads_as_before(self):
+        got = self.cautions(["A.esm", "B.esm"], [("A.esm", False)])
+        self.assertEqual([t for t, f, p in got], [
+            "The --conflicts file was made for another load order (1 enabled plugin(s) aren't in it), so its record "
+            "results may be out of date.", "The record-conflict data was made for a different load order than this "
+            "one, so the scores may be off."])
+
+    def test_the_tools_own_run_gives_none(self):
+        got = self.cautions(["-SFBGS901.esm", "SFTA91.esm", "A.esm"], [("SFBGS901.esm", True), ("A.esm", False)],
+                            conflicts=False)
+        self.assertEqual(got, [])
+
+
 class NaviCounts(unittest.TestCase):
     """code review 0.1.2: the records summary doesn't count navmesh info map entries as lost changes, and a NAVI-only
     pair's line shows its navmesh records, not "0 records"."""

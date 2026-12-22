@@ -71,6 +71,7 @@ ctx.results["records"] (for recommend.py and the report):
    "not_compared": {"errors": [str], "unreadable_fields": {str: n}},
    "assets": {"checked", "missing": [...], "archive_counts", "archive_limit_warnings"},
    "differs": None or {"missing": [...], "extra": [...], "order": bool}   vs the load order being checked
+   "creations_differ": None or {"off": [...], "not_in_file": [...]}   _creations_differ, for a --conflicts file only
    "heavy": None or {lower name: sfmodcheck.run_check() dict}}
 Field weights are recommend.py's: 0 bookkeeping or No effect, 1 cosmetic (lighting, music, weather, names...),
 3 functional (everything else).
@@ -348,6 +349,7 @@ def analyse(cj, lo):
            "heavy": None}
     res["plugins"] = _ratings(lo, res, {n.lower() for n in order})
     res["differs"] = _differs(lo, cj)
+    res["creations_differ"] = _creations_differ(lo, cj)
     return res
 
 
@@ -466,6 +468,26 @@ def _differs(lo, cj):
     common_t = [n for n in theirs if n in so]
     return {"missing": [n for n in ours if n not in st], "extra": [n for n in theirs if n not in so],
             "order": common_o != common_t}
+
+
+def _creations_differ(lo, cj):
+    """The Creations that are only on one side (0.5.2): {"off": in the --conflicts file but not enabled here,
+    "not_in_file": enabled here but not in the file}, or None. _differs leaves them out, since sf-mod-check counts them
+    official. Which ones, not their order; official files and BlueprintShips- files count for nothing. A Creation that
+    sf-mod-check would leave out of a new run too (unreadable, a master or its file missing) isn't in "not_in_file"."""
+    flagged = {(e.get("FileName") or "").lower() for e in cj.get("loadOrder") or [] if e.get("Official")}
+
+    def creation(name):
+        return bool((name.lower() in flagged or inputs.modcheck_official(name)) and not inputs.is_official(name)
+                    and not inputs.BLUEPRINT_RE.match(name))
+    theirs = {n.lower(): n for n in ((e.get("FileName") or "") for e in cj.get("loadOrder") or []) if creation(n)}
+    ours = {p.name.lower(): p for p in _mod_plugins(lo) if creation(p.name)}
+    kinds = {(plugin or "").lower(): kind for plugin, kind, _ in
+             (_problem(str(t)) for t in cj.get("loadOrderProblems") or [])}
+    off = [name for n, name in theirs.items() if n not in ours]
+    missing = [p.name for n, p in ours.items() if n not in theirs and kinds.get(n) not in ("master", "unreadable")
+               and not (kinds.get(n) == "missing-file" and not p.path)]
+    return {"off": off, "not_in_file": missing} if off or missing else None
 
 
 def _differs_text(d):
@@ -649,6 +671,17 @@ def add_findings(ctx, res, source):
                     "so its record results may be out of date.",
                     fix="Run sf-mod-check conflict again on this load order, or leave out --conflicts.",
                     data=d))
+    c = res["creations_differ"]
+    if c and source == "file":
+        # words that hold for a file of this very order too: sf-mod-check run by hand also loads a Creation in Data that
+        # has no line in Plugins.txt, and an older one may not list an SFTA file
+        what = "; ".join(f"{how}: {', '.join(names[:8])}" + (f" and {len(names) - 8} more" if len(names) > 8 else "")
+                         for how, names in (("in the file but not enabled here", c["off"]),
+                                            ("enabled here but not in the file", c["not_in_file"])) if names)
+        add(Finding("caution", SECTION, f"The --conflicts file doesn't hold the same Creations as this load order "
+                    f"({what}), so what this report says about their records, and the loss score, may be wrong.",
+                    fix="Leave out --conflicts, so that sf-mod-check compares the Creations that are enabled here.",
+                    plugins=c["off"] + c["not_in_file"], data=c))
 
 
 # ---------- heavy ----------
