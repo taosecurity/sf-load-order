@@ -46,3 +46,22 @@ class RulesJsonDefaults(test_roundfour.Base):
                 self.assertEqual(code, 2, out)
                 self.assertIn("can't use", out)
                 self.assertEqual(read(target), before)
+
+
+class FromSaveOut(test_fromsave.FromSaveTests):
+    def test_out_in_the_games_plugins_txt_folder_is_refused(self):
+        live = put(os.path.join(self.tmp, "appdata", "Starfield", "plugins.txt"), "*Live.esm\n")
+        self.out = os.path.dirname(live)
+        with mock.patch.dict(os.environ, {"LOCALAPPDATA": os.path.join(self.tmp, "appdata")}):
+            code, out = self.go()
+            self.assertEqual(code, 2, out)
+            self.assertIn("Plugins.txt", out)
+            self.assertIn("Fix:", out)
+            self.assertEqual(read(live), ("*Live.esm" + os.linesep).encode())
+            self.assertEqual(self.go("--format", "vortex")[0], 0)
+
+
+# only the new tests here: the base class's tests run in test_fromsave
+for _name in dir(test_fromsave.FromSaveTests):
+    if _name.startswith("test_"):
+        setattr(FromSaveOut, _name, None)

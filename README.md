@@ -797,7 +797,8 @@ when it is given. It writes, to `--out` (default `sf-load-order-from-save`, apar
 - `from-save-report.txt`, and `from-save.json` with `--json`.
 
 `--out` can't be inside an `--orders` folder (from-save stops with exit 2 and says so): later runs would read this
-run's estimate back as one of your saved orders.
+run's estimate back as one of your saved orders. Nor can it be the game's Plugins.txt folder, unless `--format vortex`:
+the run would replace the load order the game reads.
 
 The report says how sure each place is (`official`, `exact` and `masters` are fixed by the save and the game's rules,
 `votes` by your order files, `sort` was chosen to break a tie, `guessed` has no order file to go by; the report lists the `sort` and `guessed` places together as **Unsure places**,
