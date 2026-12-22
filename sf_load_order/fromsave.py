@@ -290,6 +290,8 @@ def main(argv):
     err = log.setup(args.verbose, args.log, args)
     if err:
         for d in made:  # innermost first; os.rmdir leaves a folder that isn't empty
+            if not os.path.isdir(d):  # never made: os.makedirs stopped above it
+                continue
             try:
                 os.rmdir(d)
             except OSError:

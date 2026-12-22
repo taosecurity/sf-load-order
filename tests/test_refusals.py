@@ -115,3 +115,23 @@ class RefusedOutIsLogged(test_roundfour.Base):
                         "--out", folder, "--log", logfile)
         self.assertEqual(code, 2, out)
         self.assertIn("for --out", read(logfile).decode("utf-8"))
+
+
+class FromSaveLogCleanup(test_fromsave.FromSaveTests):
+    def test_a_half_made_out_folder_is_removed_again(self):
+        top = os.path.join(self.tmp, "new")
+        self.out = os.path.join(top, "sub", "out")
+
+        def half(path, exist_ok=False):
+            os.mkdir(top)
+            raise OSError("no room")
+
+        with mock.patch("os.makedirs", half):
+            code, out = self.go("--log", os.path.join(self.out, "run.log"))
+        self.assertEqual(code, 2, out)
+        self.assertFalse(os.path.exists(top))
+
+
+for _name in dir(test_fromsave.FromSaveTests):
+    if _name.startswith("test_"):
+        setattr(FromSaveLogCleanup, _name, None)
