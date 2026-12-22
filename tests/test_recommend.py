@@ -234,6 +234,18 @@ class Scoring(Base):
             # words only: both entries still count in the score, and nothing moves
             self.assertEqual((r["score_current"], r["moves"]), (6, []))
 
+    def test_the_cut_list_of_the_merged_patch_note_has_its_full_length(self):
+        """0.5.2: "count" is records and "records" holds one item per losing plugin, up to 100: nothing said how many
+        items there are."""
+        lo = make_lo(["SFBGS021.esm", "SFBGS022.esm", "C.esm"])
+        p = fixtures.conflicts_json(
+            os.path.join(self.t, "conflicts.json"), [(n, n != "C.esm", []) for n in lo.enabled()],
+            lost=[lost(f"{i:06X}:Starfield.esm", loser, "C.esm", [field("Keywords")], loser_official=True, edid=f"Npc{i}")
+                  for i in range(1, 61) for loser in ("SFBGS021.esm", "SFBGS022.esm")])
+        ctx, _, _ = self.run_rec(lo, records.analyse(records.load(p)[0], lo))
+        [note] = [f for f in ctx.report.findings if "merged patch" in f.text]
+        self.assertEqual((note.data["count"], len(note.data["records"]), note.data["records_total"]), (60, 100, 120))
+
     def test_a_record_two_plugins_lose_counts_once(self):
         """0.5.1: sf-mod-check lists a record once for each plugin that loses it, and the merged-patch note, the
         suggested order, the plugin's rating and report.json counted those entries as records."""
