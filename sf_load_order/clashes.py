@@ -30,7 +30,7 @@ import zlib
 
 from . import log
 from . import order as order_check
-from .inputs import is_official
+from .inputs import _addon_name, is_official
 from .model import Finding
 
 SECTION = "clashes"
@@ -1067,6 +1067,29 @@ def _current_state(lo, sc, real, cache):
     return "not-current", f" {name} isn't the build this entry names: install the current one."
 
 
+def _patch_fix(lo, patch, others, rules, gpos):
+    """The fix for an enabled patch that the game doesn't load after all of others (the clash's other plugins)."""
+    names = " + ".join(others)
+    needs = [p.name for p in lo.plugins
+             if p.name in others and patch.lower() in {m.lower() for m in p.masters or []}]
+    plain = order_check.never_after(patch, others, rules)
+    if needs:
+        return (f"No load order fixes this: {needs[0]} has {patch} as a master, so the game loads {patch} first. Look "
+                "for another patch, or disable one of the clashing plugins.")
+    if plain:
+        return (f"No load order fixes this: the game loads {patch} with the master plugins, before {' + '.join(plain)}. "
+                "Look for a patch that is a plain plugin (a .esp without the master flag, which no master plugin "
+                "needs), or disable one of the clashing plugins.")
+    fix = f"Make sure {patch} loads after {names} in the game's load order."
+    real = {p.name.lower(): p.name for p in lo.plugins}
+    last = max(gpos[o.lower()] for o in others)
+    early = [real[n] for n in rules[patch.lower()][1] if gpos[n] < last]  # they need the patch, so it loads first
+    if early:
+        fix += (f" The game loads {patch} before every master plugin that needs it, so these must load after "
+                f"{names} too: {', '.join(early)}.")
+    return fix
+
+
 def read_clashes(ctx, path, accepted, cache):
     entries, failed = _load_json(ctx, "clashes", path, "--clashes", "clashes")
     if failed:
@@ -1076,7 +1099,8 @@ def read_clashes(ctx, path, accepted, cache):
     pos = {n.lower(): i for i, n in enumerate(order)}
     real = {n.lower(): n for n in order}
     # "loads after" is judged where the game loads each plugin (master plugins first), not by list position
-    keys = order_check.load_keys(order, order_check.load_rules(order_check.effective_order(lo)))
+    rules = order_check.load_rules(order_check.effective_order(lo))
+    keys = order_check.load_keys(order, rules)
     gpos = {n: i for i, n in enumerate(sorted(keys, key=keys.get))}
     fix = ("Each entry needs \"plugins\" (a list of plugin file names), \"level\" (problem, caution or pick-one) "
            "and \"note\"; \"min\", \"fixed_by\", \"link\" and \"settled_if_current\" are optional. See the "
@@ -1115,6 +1139,7 @@ def read_clashes(ctx, path, accepted, cache):
             continue
         level = LEVELS[e["level"]]
         fb = e.get("fixed_by")
+        gone = next((p.name for p in lo.plugins if fb and p.dropped and p.name.lower() == fb.lower()), None)
         settled, extra = None, ""
         # the patch may be one of the entry's own plugins: it settles the clash by loading after the others
         others = [p for p in present if p.lower() != (fb or "").lower()]
@@ -1125,6 +1150,9 @@ def read_clashes(ctx, path, accepted, cache):
             elif fb.lower() in pos:
                 extra = (f" The patch {real[fb.lower()]} is enabled but the game doesn't load it after all of "
                          + ("them." if len(others) == len(present) else "the others."))
+            elif gone:
+                extra = (f" The patch {gone} would settle it, but the game removes that name from Plugins.txt, so it "
+                         "never loads.")
             else:
                 extra = f" The patch {fb} would settle it, but it isn't enabled."
         current = None
@@ -1152,9 +1180,10 @@ def read_clashes(ctx, path, accepted, cache):
                                                           "settled": True, **({"current": current} if current else {})}))
             continue
         if fb and fb.lower() in pos:
-            fixtext = (f"Make sure {real[fb.lower()]} loads after {' + '.join(others)} in the game's load order. If it is a master "
-                       "plugin and any of them is a plain plugin, no list order can do that, because master plugins "
-                       "always load first.")
+            fixtext = _patch_fix(lo, real[fb.lower()], others, rules, gpos)
+        elif gone:
+            fixtext = (f"Rename {gone} so the game keeps it, for example {_addon_name(gone)}, and update this entry's "
+                       f"\"fixed_by\" and any plugin that has it as a master. Then enable it and load it after {names}.")
         elif fb:
             fixtext = f"Enable {fb} and load it after {names}."
         elif e["level"] == "pick-one":

@@ -433,7 +433,37 @@ class ClashFileTests(Base):
         f = [f for f in ctx.report.findings if "Same quest stages." in f.text][0]
         self.assertNotIn("settled", f.text)
         self.assertIn("the game doesn't load it after all of them", f.text)
-        self.assertIn("Make sure ExampleFix.esm loads after", f.fix)
+        self.assertIn("No load order fixes this: the game loads ExampleFix.esm with the master plugins, before "
+                      "ExampleOne.esp + ExampleTwo.esp.", f.fix)
+
+    def open_clash(self, ps, fix, names):
+        path = self.write("clashes.json", {"clashes": [
+            {"plugins": names, "level": "problem", "fixed_by": fix, "note": "Same quest stages."}]})
+        ctx = make_ctx(self.tmp, ps, clashes=path)
+        clashes.run(ctx, env={})
+        f = [f for f in ctx.report.findings if "Same quest stages." in f.text][0]
+        self.assertEqual(f.level, "problem")
+        return f
+
+    def test_fix_for_a_patch_a_master_plugin_needs(self):
+        # listed last, but ExampleHub.esm needs the patch, so the game loads it just before ExampleHub.esm
+        hub, one, fix = self.p("ExampleHub.esm"), self.p("ExampleOne.esm"), self.p("ExampleFix.esp")
+        hub.masters, hub.master, one.master, fix.master = ["ExampleFix.esp"], True, True, False
+        f = self.open_clash([hub, one, fix], "ExampleFix.esp", ["ExampleOne.esm"])
+        self.assertIn("Make sure ExampleFix.esp loads after ExampleOne.esm", f.fix)
+        self.assertIn("these must load after ExampleOne.esm too: ExampleHub.esm.", f.fix)
+        # the plugin that needs the patch is in the clash itself: no order can help
+        f = self.open_clash([hub, one, fix], "ExampleFix.esp", ["ExampleHub.esm", "ExampleOne.esm"])
+        self.assertIn("No load order fixes this: ExampleHub.esm has ExampleFix.esp as a master", f.fix)
+
+    def test_fix_for_a_patch_whose_name_the_game_drops(self):
+        fix = self.p("ExampleFixStarfield.esm")
+        fix.dropped = True
+        f = self.open_clash([self.p("ExampleOne.esm"), fix], "examplefixstarfield.esm", ["ExampleOne.esm"])
+        self.assertIn("the game removes that name from Plugins.txt, so it never loads", f.text)
+        self.assertNotIn("isn't enabled", f.text)
+        self.assertIn("Rename ExampleFixStarfield.esm", f.fix)
+        self.assertIn("ExampleFixStarfieldAddon.esm", f.fix)
 
     def test_fixed_by_can_be_one_of_the_entrys_own_plugins(self):
         # 0.4.4 compared the patch's place with its own, so such a clash was never settled

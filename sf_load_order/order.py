@@ -67,6 +67,14 @@ def master_block(rules):
     return {n for n, (rank, by) in rules.items() if rank == 0 or (rank == 1 and by)}
 
 
+def never_after(plugin, others, rules):
+    """The ones of others (names) that plugin never loads after, whatever the list says (rules: load_rules): plugin
+    loads with the master plugins and they don't. A BlueprintShips file isn't counted."""
+    block = master_block(rules)
+    return [o for o in others if plugin.lower() in block and o.lower() not in block
+            and rules.get(o.lower(), (0,))[0] == 1]
+
+
 def plain_hoisted(rules):
     """{lower name: lower name of the first master plugin in the list that needs it} for each plain plugin that loads
     with the master plugins (load_rules)."""
