@@ -803,8 +803,10 @@ Save saves\Quicksave0.sfs
       set 100.0%, order 100.0% (plugins-txt, 2026-03-03T00:00:00Z); 4 shared, 0 in the save only, 0 in the file only
   #2: C:\Example\orders\plugins-20260301-181500.txt
       set 75.0%, order 100.0% (plugins-txt, 2026-03-01T23:15:00Z); 3 shared, 1 in the save only, 0 in the file only
+      in the save only: ExampleLights.esm
   #3: C:\Example\orders\plugins-20260303-090000.txt
       set 50.0%, order 100.0% (plugins-txt, 2026-03-03T14:00:00Z, after the save); 2 shared, 2 in the save only, 0 in the file only
+      in the save only: ExampleAddon.esm, ExampleQuests.esm
 
 RESULT: 1 save(s) matched against 3 order file(s)
 ```

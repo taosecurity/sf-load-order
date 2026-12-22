@@ -79,7 +79,7 @@ class MatchSavesTests(unittest.TestCase):
 
     def test_readme_and_changelog_example_matches_a_real_run(self):
         """0.4.2: the match-saves Example in README.md and CHANGELOG.md (a made-up save and three order files) prints
-        the player line, each match's set %, order %, counts and the RESULT line a real run prints. File names,
+        the player line, each match's set %, order %, counts and names, and the RESULT line a real run prints. File names,
         paths and stamps differ by PC time zone and are left out of the comparison."""
         d = {"schemaVersion": 1, "save": {"PlayerName": "Example Pilot", "PlayerLevel": 12,
              "SaveTimeUtc": "2026-03-03T01:15:00Z", "Plugins": [
@@ -98,11 +98,11 @@ class MatchSavesTests(unittest.TestCase):
             keep = []
             for ln in text.splitlines():
                 ln = ln.strip()
-                if ln.startswith(("Player ", "set ", "RESULT:")):
+                if ln.startswith(("Player ", "set ", "in the save only: ", "in the file only: ", "RESULT:")):
                     keep.append(re.sub(r"\((plugins-txt|vortex)[^)]*\)", "", ln).replace("  ", " ").strip())
             return keep
         want = facts(out)
-        self.assertEqual(len(want), 5, out)
+        self.assertEqual(len(want), 7, out)
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         for name in ("README.md", "CHANGELOG.md"):
             with open(os.path.join(root, name), encoding="utf-8") as f:
