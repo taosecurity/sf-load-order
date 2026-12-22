@@ -51,13 +51,12 @@ def _input_files(args, skip=("log",)):
     return found
 
 
-def same_input(path, args, skip, more=()):
+def same_input(path, args, skip):
     """The input file `path` is the same file as (an output option such as --json must not overwrite a run's input),
-    else None. skip: the option names that are the output itself. more: files the run reads without the command line
-    naming them."""
+    else None. skip: the option names that are the output itself."""
     try:
         if os.path.exists(path):
-            for inp in _input_files(args, skip) + [m for m in more if m and os.path.isfile(m)]:
+            for inp in _input_files(args, skip):
                 if os.path.samefile(path, inp):
                     return inp
     except (OSError, ValueError):

@@ -57,6 +57,24 @@ class RulesJsonDefaults(test_roundfour.Base):
             self.assertEqual(code, 2, out)
             self.assertEqual(read(rules), before)
 
+    def test_json_over_a_rules_file_accept_is_about_to_make_is_refused(self):
+        """code review round 6: the rules file isn't there yet on a first run, so --json replaced the rules that
+        accept had just written to it."""
+        proposed = put(os.path.join(self.tmp, "rules-proposed.json"), json.dumps(
+            {"schema": 1, "kind": "user", "rules": [
+                {"id": "p-1", "plugin": "ExampleB.esm", "after": ["ExampleA.esm"]}]}))
+        state = os.path.join(self.tmp, "state")
+        mine = os.path.join(self.tmp, "my-rules.json")
+        for target, more in ((os.path.join(state, "sf-load-order-rules.json"), []), (mine, ["--rules", mine])):
+            with self.subTest(target):
+                code, out = run("rules", "accept", proposed, "--all", "--state", state, *more, "--json", target)
+                self.assertEqual(code, 2, out)
+                self.assertIn("your rules file", out)
+                self.assertFalse(os.path.exists(target))
+        code, out = run("rules", "accept", proposed, "--all", "--state", state, "--json",
+                        os.path.join(self.tmp, "result.json"))
+        self.assertEqual(code, 0, out)
+
     def test_json_over_a_load_order_file_the_source_finds_is_refused(self):
         """code review round 5: --mo2 and --vortex-profile name a folder or a profile, not the files they read."""
         for name in ("loadorder.txt", "plugins.txt", "vortex-starfield-Default-loadorder-20260101-000000.txt"):

@@ -712,10 +712,13 @@ def main(argv, env=None):
         return 2
     args = p.parse_args(argv)
     if args.json:  # before the command runs, so nothing is printed and the input is never opened for writing
-        same = log.same_input(args.json, args, ("json",), (rulesfile.default_path(getattr(args, "state", None), env),))
-        why = f"it is the same file as the input {same}" if same else (
-            "it names a load order file, which a run may read" if log.order_file_name(os.path.basename(args.json))
-            else None)
+        same = log.same_input(args.json, args, ("json",))
+        # compared by path, since accept may be about to make the file
+        own = [r for r in (getattr(args, "rules", None), rulesfile.default_path(getattr(args, "state", None), env))
+               if r and log.inside(args.json, r)]
+        why = (f"it is the same file as the input {same}" if same else f"it is your rules file {own[0]}" if own else
+               "it names a load order file, which a run may read" if log.order_file_name(os.path.basename(args.json))
+               else None)
         if why:
             print(f"RESULT: CANNOT CHECK: can't use {args.json} for --json: {why}. "
                   "Fix: give --json a new file name such as rules.json.")

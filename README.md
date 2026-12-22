@@ -637,7 +637,7 @@ rule won and why; nothing is silently dropped.
 3. **Record conflicts** (at `--depth medium`, with sf-mod-check): where the rules leave a choice, the plugin that
    loses fields loads after the one that wins them, when that lowers the loss score. The order stays as it is when
    the gain is small, or when it is only an estimate (0.5.0). sf-mod-check's data has had only estimates so far, so
-   today the sort makes no move for a record conflict: one note counts the possible moves. Run sf-load-order without
+   in 0.5.0 the sort makes no move for a record conflict: one note counts the possible moves. Run sf-load-order without
    `sort` to have them checked ([Suggested order](#suggested-order), "Estimates and the check run").
 4. **Vortex mod rules** are only a tie-break: a Vortex rule the sort breaks is kept when the order stays valid (and, with
    record data, the loss score doesn't rise), and otherwise gets one note.
