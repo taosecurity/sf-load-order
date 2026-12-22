@@ -573,8 +573,8 @@ def from_vortex_profile(args, env, drives, registry):
         extra = [f for f in extra if not (f.section == SECTION and "mods" in f.data and rec
                                           and f.data.get("record") == rec)]
         # point this profile's plugins at their staging folders (Data's copy, when there is one, is the deployed
-        # profile's). That is a location only (the clashes check hashes it); no check reads these files, since
-        # cli.NEEDS_DEPLOYED skips every check that would, and read() doesn't read their headers.
+        # profile's). The clashes check hashes them and read() reads their headers, which say which plugins the game
+        # loads first; cli.NEEDS_DEPLOYED skips every other check that would read them.
         moved = 0
         for p in lo.plugins:
             if not p.official:
@@ -583,7 +583,7 @@ def from_vortex_profile(args, env, drives, registry):
                     p.path = staged
                     p.name = os.path.basename(staged)  # the export's lower case name, as the file is spelled
                     moved += 1
-        log.info(SECTION, f"vortex profile: {moved} plugin(s) found in staging folders (not read)")
+        log.info(SECTION, f"vortex profile: {moved} plugin(s) found in staging folders")
         n = len(vp["extra_plugins"]) + len(vp["extra_mods"])
         if getattr(args, "zips", None) is not None:  # candidate: it compares the build with the staging folders
             what = (". So the build is compared with this profile's mods in their staging folders, not with Data, "
@@ -801,8 +801,7 @@ def read(args, env=None, drives=None, registry=None):
     log.info(SECTION, f"source {lo.source} from {why}: {len(lo.plugins)} plugins, "
                       f"{len(lo.mods) if lo.mods is not None else 'no'} mods")
     vp = getattr(lo, "_vortex_profile", None) or {}
-    # Data holds another profile: no check reads the mod plugins (cli.NEEDS_DEPLOYED), so their headers aren't read
-    plugin_header.fill(lo, official_only=vp.get("deployed") is False)
+    plugin_header.fill(lo)  # for a profile that isn't deployed too: the known clashes need the game's order
     extra = list(extra) + test_files(lo, env)
     lo._inputs_extra = extra  # not a dataclass field, so report.json never sees it; findings() returns it
     return lo, None

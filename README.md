@@ -206,8 +206,9 @@ the game drops, and the known clashes. Every check that reads the profile's plug
 since Data holds another profile's files. One caution says so, names the fix (deploy the profile in Vortex and run
 again, or pass `--data` with a folder that holds this profile's files) and replaces the "file wasn't found" problems.
 
-In `report.json` those sections say `skipped` with the reason, the mod plugins' `kind` and `masters` are `null` (their
-headers aren't read), and `recommended` is `null`.
+In `report.json` those sections say `skipped` with the reason, and `recommended` is `null`. The mod plugins' headers are
+still read (from their Vortex staging folders where they are found), since a known clash's patch is judged by where the
+game loads it; a plugin whose file isn't found goes by its file name, and its `kind` and `masters` are `null`.
 
 When the profile is the deployed one, the report notes when the export's plugin list differs from the game's own
 Plugins.txt (the export is older than the last change).

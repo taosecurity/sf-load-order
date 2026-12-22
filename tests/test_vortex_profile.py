@@ -221,12 +221,12 @@ class Deployed(Base):
             self.assertIn(words, c.text)
         self.assertIn(f"Deploy the profile {PROFILE} in Vortex", c.fix)
         self.assertIn("pass --data with a folder that holds this profile's files", c.fix)
-        # ModC points at its staging folder (a location only), and 0.2.2 doesn't read its header
+        # ModC points at its staging folder, and its header is read there (0.5.0)
         modc = next(p for p in lo.plugins if p.name == "ModC.esm")
         self.assertEqual(modc.path, os.path.join(self.staging, "modc-3", "ModC.esm"))
-        self.assertEqual((modc.kind, modc.masters), (None, None))
+        self.assertEqual((modc.kind, modc.masters, modc.master), ("F", ["Starfield.esm"], True))
         sf = next(p for p in lo.plugins if p.name == "Starfield.esm")
-        self.assertEqual(sf.kind, "F")  # official plugins are still read
+        self.assertEqual(sf.kind, "F")
 
     def test_other_profile_caution_for_candidate(self):
         """Code review round 1, 2026-11-23: a candidate run got the check command's caution, which says the archive
@@ -243,14 +243,14 @@ class Deployed(Base):
 
     def test_other_profile_shared_plugin_points_at_staging(self):
         """Code review 2026-11-23: a plugin both profiles have points at this profile's staging copy, not at
-        Data (the deployed profile's copy, maybe another version). 0.2.2: its header isn't read."""
+        Data (the deployed profile's copy, maybe another version), and its header is read there."""
         fixtures.plugin(os.path.join(self.staging, "moda-1", "ModA.esm"), masters=["Starfield.esm", "ModC.esm"])
         self.other_set()
         lo = self.ok("--vortex-profile", PROFILE, *self.common())
         moda = next(p for p in lo.plugins if p.name.lower() == "moda.esm")
         self.assertEqual(os.path.normcase(moda.path), os.path.normcase(os.path.join(self.staging, "moda-1",
                                                                                      "ModA.esm")))
-        self.assertEqual((moda.kind, moda.masters), (None, None))
+        self.assertEqual((moda.kind, moda.masters), ("F", ["Starfield.esm", "ModC.esm"]))
 
     def test_other_profile_mods_follow_the_modlist(self):
         """Bug hunt 2026-11-23: with the staging folder known only from the deployment record (no --vortex-staging,
@@ -365,8 +365,29 @@ class Run(Base):
         self.assertNotIn("vortex_json", d.get("outputs") or {})
         mods = [p for p in d["load_order"]["plugins"] if not p.get("official")]
         self.assertTrue(mods)
-        self.assertTrue(all(p.get("kind") is None and p.get("masters") is None for p in mods), mods)
+        self.assertEqual({p["name"]: p["kind"] for p in mods},  # modd.esm has no file to read
+                         {"ModA.esm": "F", "ModC.esm": "F", "modd.esm": None})
         self.assertEqual([f["level"] for f in d["findings"] if "another profile" in f["text"]], ["caution"])
+
+    def test_other_profile_known_clash_goes_by_the_header(self):
+        """0.4.4 judged the game's order by the file name here: ModC.esp has the master flag, so the game loads it
+        before the plain ModA.esp listed above it, and as a patch it doesn't settle their clash."""
+        for mod, name, flags in (("moda-1", "ModA.esp", 0), ("modc-3", "ModC.esp", fixtures.FLAG_MASTER)):
+            with open(fixtures.plugin(os.path.join(self.staging, mod, name)), "r+b") as f:
+                f.seek(8)
+                f.write(flags.to_bytes(4, "little"))
+        self.export_set("20261102-100000", [("Starfield.esm", True), ("ModA.esp", True, "moda-1"),
+                                            ("ModC.esp", True, "modc-3")],
+                        [("moda-1", True, ["ModA.esp"]), ("modc-3", True, ["ModC.esp"])])
+        cl = os.path.join(self.t, "clashes.json")
+        with open(cl, "w", encoding="utf-8") as f:
+            json.dump([{"plugins": ["ModA.esp"], "level": "problem", "note": "Same quests.",
+                        "fixed_by": "ModC.esp"}], f)
+        _report, d = self.run_tool("--clashes", cl)
+        self.assertIs(d["vortex_profile"]["deployed"], False)
+        f = [f for f in d["findings"] if "Same quests." in f["text"]][0]
+        self.assertEqual(f["level"], "problem")
+        self.assertIn("the game loads ModC.esp with the master plugins, before ModA.esp", f["fix"])
 
     def test_other_profile_loose_pairs_ignore_data(self):
         """Bug hunt 2026-11-23: when Data holds another profile, its loose copies don't say which of this profile's

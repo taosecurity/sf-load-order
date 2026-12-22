@@ -99,13 +99,13 @@ def read(path):
     return kind, masters, flags
 
 
-def fill(load_order, official_only=False):
-    """Read kind and masters for every plugin in a LoadOrder that has a path and hasn't been read yet (only the
-    official ones with official_only). Never raises: a plugin whose header can't be read gets kind "?" and no
-    masters. Plugin.master is set from the flags and the file name (is_master); a file that isn't a plugin or
-    can't be read goes by its name alone. Each file is opened once."""
+def fill(load_order):
+    """Read kind and masters for every plugin in a LoadOrder that has a path and hasn't been read yet. Never raises:
+    a plugin whose header can't be read gets kind "?" and no masters. Plugin.master is set from the flags and the
+    file name (is_master); a file that isn't a plugin or can't be read goes by its name alone. Each file is opened
+    once."""
     for p in load_order.plugins:
-        if p.path and p.kind is None and (p.official or not official_only):
+        if p.path and p.kind is None:
             try:
                 p.kind, p.masters, flags = read(p.path)
             except Exception as e:  # read() doesn't raise; this guards the run against anything it missed

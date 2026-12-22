@@ -120,7 +120,7 @@ there changes what "changed since the last run" reports.
   profile's files is skipped (order, patches, archives, loose files, rules, records and the suggested order); only the
   dropped-name and known-clash checks run. The fix is to deploy the profile in Vortex, or to pass `--data` with a
   folder that holds its files. In report.json, `vortex_profile` holds the check, the skipped sections say why, and
-  the mod plugins' `kind` and `masters` are `null`.
+  a mod plugin's `kind` and `masters` are `null` when its file wasn't found.
 - Merged patches built by `sf-mod-check patch`: a `patch-sources.json` beside the patch is found by itself; one
   somewhere else is given with `--patch-sources`. This needs sf-mod-check 0.15.0 or newer (the section says why when it
   can't run). An old `patch_sources.py` manifest isn't checked: a note names it and says to rebuild the patch with
