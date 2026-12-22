@@ -41,7 +41,8 @@ ctx.results["recommend"]:
    "rated": bool, "label": "your current order (LOOT's if you just sorted)", "flipped": [pair summaries],
    "rejected": [{"loser", "winner", "why"}], "picks": {"applied": [...], "not_applied": [{"pick", "why"}]},
    "archive_flips": [{"path", "before", "after"}], "remaining": [lost-change summaries for a merged patch],
-   "vs_loot": None or {"file", "moved", "moved_count", "score", "missing", "extra"} or {"file", "error"},
+   "vs_loot": None or {"file", "moved", "moved_count", "score", "estimate" (the score is one),
+   "missing", "extra"} or {"file", "error"},
    "files": {role: path}}
 """
 import bisect
@@ -800,10 +801,17 @@ def run(ctx):
             vs_loot = {"file": lpath, "moved": mvl, "moved_count": len(mvl),
                        "missing": [n for n in ours if n.lower() not in lset],
                        "extra": [n for n in loot if n.lower() not in {x.lower() for x in ours}
-                                 and not _fixed(lo, n)], "score": None}
+                                 and not _fixed(lo, n)], "score": None, "estimate": False}
             if rated:  # LOOT's order of the plugins it names, the rest after them, fixed files in their slots
                 loot_full = _full(current, loot_c + [n for n in ours if n.lower() not in lset], fixed)
-                vs_loot["score"] = scorer(rec, rules)(loot_full)[0]
+                # exact on the data of an order that agrees with LOOT's on every pair (yours, or the checked one);
+                # else each score is an estimate that can only be too low, so the higher one is nearer
+                rated_on = []
+                for d in filter(None, (rec, checked)):
+                    s, flips = scorer(d, rules)(loot_full)
+                    rated_on.append((any(not d["pairs"][k].get("cost_complete") for k in flips), -s))
+                vs_loot["estimate"], s = min(rated_on)
+                vs_loot["score"] = -s
             log.info(SECTION, f"vs LOOT {lpath}: {len(mvl)} plugin(s) placed differently")
 
     # the summary finding

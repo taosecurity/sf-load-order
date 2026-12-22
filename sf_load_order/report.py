@@ -403,7 +403,8 @@ def _suggested(ctx):
         s = (f"Compared with LOOT's order ({vl.get('file')}): "
              f"{_plural(vl.get('moved_count', 0), 'plugin')} placed differently")
         if vl.get("score") is not None:
-            s += f", and LOOT's order has a loss score of {_n(vl['score'])}"
+            s += (f", and LOOT's order has {'an estimated' if vl.get('estimate') else 'a'} loss score of "
+                  f"{_n(vl['score'])}")
         paras.append(s + ".")
         if vl.get("missing"):
             paras.append(f"LOOT's file doesn't list {_plural(len(vl['missing']), 'plugin')} that load here: "
@@ -845,7 +846,8 @@ def _results_summary(ctx):
                             "archive_flips": len(rr.get("archive_flips") or []),
                             "remaining": len(rr.get("remaining") or []),
                             "vs_loot": None if vl is None else {k: vl.get(k) for k in
-                                                                ("file", "moved_count", "score", "error")},
+                                                                ("file", "moved_count", "score", "estimate",
+                                                                 "error")},
                             "files": dict(rr.get("files") or {})}
     return out
 

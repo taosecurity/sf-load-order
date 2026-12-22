@@ -500,7 +500,8 @@ Moves that would change which copy of an archived file wins are pointed out.
 - **Without record data** (depth light, or no sf-mod-check), the order can't be rated: only master order and your
   picks are applied.
 - **`--loot-order <file>`**: give a Plugins.txt sorted by LOOT, and the report says how many plugins LOOT places
-  differently and, with record data, what LOOT's order would score.
+  differently and, with record data, what LOOT's order would score (marked as estimated when
+  no sf-mod-check run saw an order like it).
 
 Files written to the report folder:
 

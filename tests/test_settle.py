@@ -433,6 +433,30 @@ class TwoRounds(RealNear):
         self.assertEqual([(x["edid"], x["loser"], x["winner"], x["weight"]) for x in r["remaining"]],
                          [("RecB", "Hauler.esm", "Outpost.esm", 3)])
 
+    def test_loot_score_uses_the_check(self):
+        # 0.5.0: LOOT's order was scored on the old order's data only, so an order equal to the recommended one got
+        # another score (0) than the checked one (3)
+        from tests import fixtures
+        loot = fixtures.plugins_txt(os.path.join(self.t, "loot.txt"), [("Hauler.esm", True), ("Outpost.esm", True)])
+        v = self.checked_move(loot_order=loot)["vs_loot"]
+        self.assertEqual((v["score"], v["estimate"]), (3, False))
+        loot = fixtures.plugins_txt(os.path.join(self.t, "loot.txt"), [("Outpost.esm", True), ("Hauler.esm", True)])
+        v = self.checked_move(loot_order=loot)["vs_loot"]
+        self.assertEqual((v["score"], v["estimate"]), (15, False))  # the order the first data was made on
+
+    def test_loot_score_without_a_check_is_an_estimate(self):
+        from sf_load_order import report
+        from tests import fixtures
+        a = make_lo(["Outpost.esm", "Hauler.esm"])
+        rec = records.analyse(self.cj(a, [lost("000801:Starfield.esm", "Outpost.esm", "Hauler.esm",
+                                               [field("Keywords")])]), a)
+        loot = fixtures.plugins_txt(os.path.join(self.t, "loot.txt"), [("Hauler.esm", True), ("Outpost.esm", True)])
+        ctx, st, r = self.run_rec(a, rec, loot_order=loot)
+        self.assertEqual((r["vs_loot"]["score"], r["vs_loot"]["estimate"]), (0, True))
+        ctx.report.sections["recommend"] = st
+        self.assertTrue(report._results_summary(ctx)["recommend"]["vs_loot"]["estimate"])
+        self.assertIn("LOOT's order has an estimated loss score of 0", " ".join(report._suggested(ctx)[0]))
+
     def test_conflicts_for_another_order_is_no_check(self):
         # 0.4.1 code-review round 1: data made for another load order was compared with a new run's exact score
         a = self.lo(["Outpost.esm", "Hauler.esm"])
