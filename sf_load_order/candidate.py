@@ -519,7 +519,7 @@ def _heavy(ctx, build, report):
                         fix=f"Install the build, then run sf-mod-check check \"{name}\" yourself.", plugins=[name]))
             out[name] = {"why": "a master is a part of this build"}
             continue
-        r = sfmodcheck.run_check(prog, p["copy"], lo.data)
+        r = sfmodcheck.run_check(prog, p["copy"], lo.data, masters_dir=sfmodcheck.documents_extra(lo))
         out[name] = r
         if not r["why"] and r.get("records") is None:
             r["why"] = "its output couldn't be read (no summary line)"

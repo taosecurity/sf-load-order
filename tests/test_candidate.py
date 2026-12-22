@@ -446,7 +446,8 @@ class Heavy(Setup):
         prog = sfmodcheck.Program("C:\\fake\\sf-mod-check.exe", "--sf-mod-check")
         seen = []
 
-        def fake_check(_prog, path, data):
+        def fake_check(_prog, path, data, masters_dir=None):
+            self.assertIsNone(masters_dir)
             seen.append((os.path.basename(path), data))
             return {"exit": 0, "result": "RESULT: OK", "records": 9, "overrides": 4, "itms": 2 if "Part" not in path
                     else 0, "deleted": {"REFR": 3} if "Part" not in path else {}, "errors": 0, "warnings": 1,
@@ -469,7 +470,7 @@ class Heavy(Setup):
     def test_unread_output_is_not_clean(self):
         prog = sfmodcheck.Program("C:\\fake\\sf-mod-check.exe", "--sf-mod-check")
 
-        def fake_check(_prog, _path, _data):
+        def fake_check(_prog, _path, _data, masters_dir=None):
             return {"exit": 0, "result": "", "records": None, "overrides": None, "itms": None, "deleted": {},
                     "errors": None, "warnings": None, "why": None}
         with mock.patch.object(sfmodcheck, "find", return_value=(prog, None)), \
@@ -676,6 +677,21 @@ class Records(unittest.TestCase):
         self.assertEqual(len(got), 1)
         self.assertIn(f"its master(s) Roomy.esm are only in {docs}, which this check doesn't read", got[0]["text"])
         self.assertNotIn("Install and enable", got[0]["fix"])
+
+    def test_heavy_finds_a_master_in_the_creations_folder(self):
+        # code review round 6: the cleaning check looked in Data only, and its missing master counted as an error in
+        # the build
+        prof = os.path.join(self.t, "prof")
+        docs = os.path.join(prof, "Documents", "My Games", "Starfield", "Data")
+        fixtures.plugin(os.path.join(docs, "Roomy.esm"))
+        with open(self.ptxt, "a", encoding="utf-8") as f:
+            f.write("*Roomy.esm\n")
+        self.zips = [make_zip(os.path.join(self.t, "Needs-1.0.zip"), {"Needs.esm": ("plugin", ("Roomy.esm",))})]
+        self.cj["lost"] = []
+        with mock.patch("sf_load_order.paths.shell_documents", return_value=os.path.join(prof, "Documents")):
+            self.go("--depth", "heavy", prog=self.fake.write(conflicts=self.cj))
+        check = [c for c in self.fake.calls() if c[0] == "check"][0]
+        self.assertEqual(check[check.index("--masters-dir") + 1], docs)
 
     def test_disabled_mod_not_named(self):
         # code review round 2: the mod named is the enabled one that supplies the plugin

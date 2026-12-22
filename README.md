@@ -588,7 +588,8 @@ build overrides aren't reported. Under MO2, sf-mod-check sees the mods only when
 MO2; otherwise the record check is skipped with a caution. `--max-memory <GB>` is passed to `conflict`.
 
 At `--depth heavy` it also runs `sf-mod-check check` on each plugin of the build: deleted references are a problem,
-ITMs and errors are cautions. It reads each plugin's masters from the Data folder, so a plugin whose master is
+ITMs and errors are cautions. It reads each plugin's masters from the Data folder (and from the Creations folder in
+Documents, when an enabled plugin was read from it), so a plugin whose master is
 another part of the same build is skipped with a caution (install the build and run `sf-mod-check check` on it).
 Output it can't read is a caution, never "nothing to clean".
 
