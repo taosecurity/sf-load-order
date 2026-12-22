@@ -934,6 +934,8 @@ def _documents_findings(lo):
                            f"keeps the Creations you get from its Creations menu: {', '.join(here)}.", plugins=here,
                            data={"kind": "documents", "folder": lo.documents}))
     docs = listing(lo.documents)
+    # sf-mod-check then gets that folder, and its copies win there (sfmodcheck.documents_extra)
+    records = any(p.enabled and lo.in_documents(p) for p in lo.plugins)
     for p in lo.plugins:
         real = docs.get(p.name.lower())
         if not (p.enabled and not p.dropped and p.path and lo.data and real) or (
@@ -952,7 +954,8 @@ def _documents_findings(lo):
             "note" if same else "caution", SECTION, f"{p.name} is in both {lo.data} and {lo.documents}"
             + (", and the two files are identical." if same else
                ". Which copy the game loads isn't proven, so this report may describe the wrong one: it read the "
-               "copy in the game's Data folder."),
+               "copy in the game's Data folder"
+               + (", but its record checks can use the one in Documents." if records else ".")),
             fix=None if same else "Keep one copy: remove the other through the game's Creations menu or your mod "
             "manager.", plugins=[p.name], data={"kind": "both-folders", "paths": [p.path, other], "same": same}))
     return out

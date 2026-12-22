@@ -625,6 +625,13 @@ class DocumentsFolder(Base):
         self.assertIn(self.data, f.text)
         self.assertIn(self.docs, f.text)
         self.assertIn("isn't proven", f.text)
+        # sf-mod-check gets the Creations folder for the others read from it, and compares its copy of this one too
+        self.assertIn("record checks can use the one in Documents", f.text)
+        os.remove(os.path.join(self.docs, "BlueprintShips-Roomy.esm"))
+        write(self.pt, "*Roomy.esm\n*ModA.esm\n")  # nothing else enabled comes from there: records use Data's copy
+        lo = self.ok("--plugins-txt", self.pt, "--data", self.data)
+        self.assertEqual([p.name for p in lo.plugins if p.enabled and lo.in_documents(p)], [])
+        self.assertNotIn("record checks", self.kinds(lo)["both-folders"].text)
 
     def test_only_windows_own_documents_folder_counts(self):
         # an old Documents folder (OneDrive's, or the one before a move) can still hold Creations the game never reads
