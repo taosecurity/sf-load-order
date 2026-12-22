@@ -23,7 +23,7 @@ import os
 import textwrap
 import traceback
 
-from . import BYLINE, LICENSE, URL, __version__, log, recommend, sfmodcheck
+from . import BYLINE, LICENSE, URL, __version__, log, recommend, records, sfmodcheck
 from .model import LEVELS, SECTIONS
 
 PROJECT_URL = URL
@@ -197,9 +197,12 @@ def _summary_lines(ctx, section):
         src = "a conflicts.json you gave (--conflicts)" if st.get("source") == "file" else "an sf-mod-check run"
         navi = (f" (and {_plural(st['navi'], 'navmesh info map entry', 'navmesh info map entries')}, which aren't "
                 "lost changes)") if st.get("navi") else ""
+        shared = st.get("creation_shared", 0)  # part of official_undone, but who wins depends on the order
+        shared_words = f"{_n(shared)} change(s) of a Creation to records a mod also changes, " if shared else ""
         out.append(f"Read from {src}: {_plural(st.get('lost', 0), 'lost change entry', 'lost change entries')}{navi}, "
                    f"{_plural(st.get('pairs', 0), 'plugin pair')} ({_n(st.get('action_pairs', 0))} to act on), "
-                   f"{_n(st.get('official_undone', 0))} official change(s) undone, {_n(st.get('itms', 0))} ITM(s) and "
+                   f"{_n(st.get('official_undone', 0) - shared)} official change(s) undone, {shared_words}"
+                   f"{_n(st.get('itms', 0))} ITM(s) and "
                    f"{_n(st.get('type_changes', 0))} record type change(s).")
         ratings = _count((res.get("plugins") or {}).values(), "label")
         if ratings:
@@ -267,7 +270,7 @@ def _item_text_(x):
         return f"{x['path']}: {x['before']} wins today, {x['after']} would win"
     if "loser" in x and "winner" in x:
         what = f"{x.get('type', '')} {x.get('edid') or x.get('fk') or ''}".strip()
-        s = (f"{what}: " if what else "") + f"{x['loser']} loses to {x['winner']}"
+        s = (f"{what}: " if what else "") + records.sides(x)
         bits = []
         if x.get("label"):
             bits.append(str(x["label"]))
@@ -289,8 +292,8 @@ def _item_text_(x):
         elif f and isinstance(f, (list, tuple)):
             words = f if all(isinstance(v, str) for v in f) and "fk" not in x else _fields_words(f)
             if words:
-                bits.append("lost: " + ", ".join(words[:6]) + (f" and {len(words) - 6} more" if len(words) > 6
-                                                                 else ""))
+                bits.append(("fields: " if x.get("creation") else "lost: ") + ", ".join(words[:6])
+                            + (f" and {len(words) - 6} more" if len(words) > 6 else ""))
                 if recommend.QUEST in words:
                     bits.append("this can stop a quest or an NPC from appearing there")
         if x.get("why"):
@@ -828,8 +831,10 @@ def _results_summary(ctx):
                           "pairs": len(rc.get("pairs") or []),
                           "pairs_by_advice": _count(rc.get("pairs") or [], "advice"),
                           "ratings": _count((rc.get("plugins") or {}).values(), "rating"),
-                          "official_undone": len(rc.get("official_undone") or []), "itms": len(rc.get("itms") or []),
-                          "type_changes": len(rc.get("type_changes") or []),
+                          "official_undone": len(rc.get("official_undone") or []),
+                          "creation_shared": sum(1 for i in rc.get("official_undone") or []
+                                                 if rc["lost"][i].get("creation")),
+                          "itms": len(rc.get("itms") or []), "type_changes": len(rc.get("type_changes") or []),
                           "problems": len(rc.get("problems") or []), "differs": bool(rc.get("differs"))}
     rr = r.get("recommend")
     if rr:

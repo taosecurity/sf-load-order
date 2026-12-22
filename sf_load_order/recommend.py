@@ -763,19 +763,19 @@ def run(ctx):
                 if fs:
                     remaining.append({"fk": x["fk"], "edid": x["edid"], "type": x["type"], "loser": loser,
                                       "winner": winner, "weight": sum(f["weight"] for f in fs),
-                                      "fields": plain(fs), "official": False})
+                                      "fields": plain(fs), "official": False, "creation": False})
         for i in data.get("official_undone") or []:
             x = data["lost"][i]
             fs = [f for f in x["fields"] if f.get("weight")]
             if fs:
                 remaining.append({"fk": x["fk"], "edid": x["edid"], "type": x["type"], "loser": x["loser"],
                                   "winner": x["winner"], "weight": sum(f["weight"] for f in fs),
-                                  "fields": plain(fs), "official": True})
+                                  "fields": plain(fs), "official": True, "creation": bool(x.get("creation"))})
         remaining.sort(key=lambda r: (-r["weight"], r["edid"] or r["fk"]))
     if remaining:
         top = remaining[:8]
         names = "; ".join(f"{r['type']} {r['edid'] or r['fk']} ({', '.join(r['fields'][:4])}: "
-                          f"{r['loser']} loses to {r['winner']})" for r in top)
+                          f"{records.sides(r)})" for r in top)
         quest = [r for r in remaining if QUEST in r["fields"]]
         imp = (f" The important part: {len(quest)} location(s) where one mod's {QUEST} are dropped, which can stop a "
                "quest or an NPC from appearing there.") if quest else ""
@@ -785,7 +785,8 @@ def run(ctx):
              "Make one merged patch for these records (in xEdit or another patch tool), load it after every plugin "
              "it covers, and check it in game.",
              sorted({n for r in remaining for n in (r["loser"], r["winner"])}),
-             records=[{k: r[k] for k in ("fk", "edid", "type", "loser", "winner", "weight", "fields", "official")}
+             records=[{k: r[k] for k in ("fk", "edid", "type", "loser", "winner", "weight", "fields", "official",
+                                         "creation")}
                       for r in remaining[:100]], count=len(remaining))
 
     # compare with LOOT's order

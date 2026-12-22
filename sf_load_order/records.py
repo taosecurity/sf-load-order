@@ -53,6 +53,8 @@ ctx.results["records"] (for recommend.py and the report):
    "plugins": {lower name: {"name", "rating", "label", "why", "pairs": [pair index], "lost_records": int,
                "won_records": int, "undoes_official": int, "itms": int, "type_changes": int}},
    "lost": [{"fk", "type", "edid", "loser", "winner", "loser_official", "winner_official", "outcome",
+             "creation": the loser is a Creation, which sf-mod-check compares as if it loads before every mod, so
+             which of the two wins isn't known (sides),
              "fields": [{"field", "label", "weight", "winner_changed_too", "loser_value", "winner_value",
                          "differences": [str]}]}],
    "pairs": [{"loser", "winner", "winner_official", "advice", "label", "mod", "records": [index into lost],
@@ -271,6 +273,9 @@ def analyse(cj, lo):
                      "loser": loser, "winner": winner,
                      "loser_official": bool(e.get("LoserOfficial")) or loser.lower() in official,
                      "winner_official": winner.lower() in official,
+                     "creation": ((bool(e.get("LoserOfficial")) or loser.lower() in official)
+                                  and not inputs.is_official(loser)
+                                  and not (e.get("WinnerOfficial") or winner.lower() in official)),
                      "outcome": _outcome((e.get("RecordType") or ""), fields), "fields": fields})
 
     # sf-mod-check's WinnerOfficial on a lost entry (like the Official flag in loadOrder) makes the pair a BlueprintShips
@@ -344,6 +349,14 @@ def analyse(cj, lo):
     res["plugins"] = _ratings(lo, res, {n.lower() for n in order})
     res["differs"] = _differs(lo, cj)
     return res
+
+
+def sides(x):
+    """What to say of the two plugins of a lost entry, or of an item made from one: who loses, or for a Creation
+    ("creation") only that both change the record, because its place in the comparison isn't its place in the order."""
+    if x.get("creation"):
+        return f"the Creation {x['loser']} and {x['winner']} both change it, so see which one loads later"
+    return f"{x['loser']} loses to {x['winner']}"
 
 
 def is_blueprint(name, official=False):
@@ -842,8 +855,9 @@ def run(ctx):
               "lost": sum(1 for x in res["lost"] if x["outcome"] != "navi"),
               "navi": sum(1 for x in res["lost"] if x["outcome"] == "navi"), "pairs": len(res["pairs"]),
               "action_pairs": sum(1 for p in res["pairs"] if acts_on(p)),
-              "official_undone": len(res["official_undone"]), "itms": len(res["itms"]),
-              "type_changes": len(res["type_changes"])}
+              "official_undone": len(res["official_undone"]),
+              "creation_shared": sum(1 for i in res["official_undone"] if res["lost"][i]["creation"]),
+              "itms": len(res["itms"]), "type_changes": len(res["type_changes"])}
     if result_line:
         status["result_line"] = result_line
     if depth == "heavy":

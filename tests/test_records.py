@@ -249,6 +249,30 @@ class CreationLoser(unittest.TestCase):
         why = res["plugins"]["a.esm"]["why"]
         self.assertIn("undoes 1 official change(s) (no order fixes that); changes 1 record(s) a Creation also", why)
 
+    def test_the_summary_counts_a_creations_changes_apart(self):
+        """0.5.1: the summary counted a Creation's changes as "official change(s) undone", wherever it loads."""
+        from contextlib import redirect_stdout
+        from sf_load_order import cli
+        for creations, expected in ((1, "1 official change(s) undone, 1 change(s) of a Creation to records a mod also "
+                                        "changes, 0 ITM(s)"), (0, "1 official change(s) undone, 0 ITM(s)")):
+            t = tempfile.mkdtemp()
+            data, ptxt = fixtures.game(os.path.join(t, "game"), {n: {"masters": ["Starfield.esm"]}
+                                                                 for n in ("A.esm", "SFBGS021.esm")})
+            entries = [("Starfield.esm", True, []), ("SFBGS021.esm", True, ["Starfield.esm"]),
+                       ("A.esm", False, ["Starfield.esm"])]
+            both = [lost("000400:Starfield.esm", "Starfield.esm", "A.esm", [field("Location")], loser_official=True),
+                    lost("000500:Starfield.esm", "SFBGS021.esm", "A.esm", [field("Location")], loser_official=True)]
+            cj = fixtures.conflicts_json(os.path.join(t, "cli.json"), entries, lost=both[:1 + creations])
+            out = os.path.join(t, "report")
+            args = cli.parser().parse_args(["--plugins-txt", ptxt, "--data", data, "--conflicts", cj, "--out", out,
+                                             "--no-state"])
+            with redirect_stdout(io.StringIO()):
+                cli.run(args)
+            with open(os.path.join(out, "report.txt"), encoding="utf-8") as f:
+                self.assertIn(expected, " ".join(f.read().split()))
+            st = read_json(os.path.join(out, "report.json"))["results"]["records"]
+            self.assertEqual((st["official_undone"], st["creation_shared"]), (1 + creations, creations))
+
 
 class BlueprintWinner(unittest.TestCase):
     """0.1.2: an official BlueprintShips file loads after every mod, so a pair it wins gets sf-mod-check 0.12.0's

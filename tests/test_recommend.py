@@ -13,7 +13,7 @@ import unittest
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from sf_load_order import model, recommend, records  # noqa: E402
+from sf_load_order import model, recommend, records, report  # noqa: E402
 from sf_load_order.cli import Context  # noqa: E402
 from tests import fixtures  # noqa: E402
 
@@ -203,6 +203,36 @@ class Scoring(Base):
         ctx, st, r = self.run_rec(lo, rec_data(lost_, [], official_undone=[0]))
         self.assertEqual(r["score_current"], 3)
         self.assertTrue(r["remaining"][0]["official"])
+
+    def test_a_creation_is_not_called_the_loser(self):
+        """0.5.1: sf-mod-check compares every Creation as if it loads first, so the merged-patch note and the report's
+        lists called a Creation that loads last, and wins, the loser. They name no winner now, wherever the Creation
+        loads. An official file does load first, so its line still says who loses."""
+        for names in (["A.esm", "SFBGS021.esm"], ["SFBGS021.esm", "A.esm"]):
+            lo = make_lo(names)
+            p = fixtures.conflicts_json(
+                os.path.join(self.t, "conflicts.json"),
+                [(n, n in OFFICIAL or n == "SFBGS021.esm", []) for n in lo.enabled()],
+                lost=[lost("000400:Starfield.esm", "SFBGS003.esm", "A.esm", [field("Location")], loser_official=True,
+                           edid="DlcNpc"),
+                      lost("000500:Starfield.esm", "SFBGS021.esm", "A.esm", [field("Keywords")], loser_official=True,
+                           edid="CreationNpc")])
+            ctx, st, r = self.run_rec(lo, records.analyse(records.load(p)[0], lo))
+            [note] = [f for f in ctx.report.findings if "merged patch" in f.text]
+            both = "the Creation SFBGS021.esm and A.esm both change it, so see which one loads later"
+            self.assertIn(f"Npc CreationNpc (keywords: {both})", note.text)
+            self.assertIn("SFBGS003.esm loses to A.esm", note.text)
+            self.assertNotIn("SFBGS021.esm loses", note.text)
+            self.assertEqual({x["edid"]: x["creation"] for x in note.data["records"]},
+                             {"DlcNpc": False, "CreationNpc": True})
+            self.assertEqual({x["official"] for x in note.data["records"]}, {True})
+            # the folded lists: "Records only a merged patch can fix" and "Lost records"
+            for items in (r["remaining"], ctx.results["records"]["lost"]):
+                got = {x["edid"]: report._item_text(x) for x in items}
+                self.assertEqual(got["CreationNpc"], f"Npc CreationNpc: {both} (fields: keywords)")
+                self.assertTrue(got["DlcNpc"].startswith("Npc DlcNpc: SFBGS003.esm loses to A.esm (lost: "))
+            # words only: both entries still count in the score, and nothing moves
+            self.assertEqual((r["score_current"], r["moves"]), (6, []))
 
     def test_same_mod_and_built_pairs_never_move(self):
         lo = make_lo(["A.esm", "B.esm"])
