@@ -406,6 +406,15 @@ class TwoRounds(RealNear):
         self.assertTrue(t.startswith("The record moves that rest on an estimate were left out: the suggested moves, "
                                      "taken together, were checked with sf-mod-check"), t)
 
+    def test_no_check_note_counts_only_the_moves_held_back(self):
+        # 0.5.0: the note counted Outpost.esm too, whose saving is known exactly and which the run recommends
+        a = make_lo(["Outpost.esm", "Hauler.esm", "Dock.esm", "Shipyard.esm"])
+        ctx, st, r = self.run_rec(a, self.exact_and_estimated(a))
+        self.assertEqual(mods_of(r["order"]), ["Hauler.esm", "Outpost.esm", "Dock.esm", "Shipyard.esm"])
+        [note] = [f for f in ctx.report.findings if f.data.get("estimated_moves")]
+        self.assertEqual(note.data["estimated_moves"], 1)
+        self.assertIn("1 possible move(s) rest on estimated costs", note.text)
+
     def test_conflicts_for_another_order_is_no_check(self):
         # 0.4.1 code-review round 1: data made for another load order was compared with a new run's exact score
         a = self.lo(["Outpost.esm", "Hauler.esm"])

@@ -570,12 +570,12 @@ def settle(ctx, lo, current, movable, fixed, edges, applied, rec, rules, pl):
     Returns (plan result, verified True/False/None, score_checked or None, kept text or None)."""
     if not (rec is not None and pl["climb_estimated"] and pl["order"] != pl["start"]):
         return pl, None, None, None
-    est_full = _full(current, pl["order"], fixed)
-    n_est = len(moved(pl["order"], pl["start"]))
+    est_order = pl["order"]
+    est_full = _full(current, est_order, fixed)
     base = pl["score_start"]
     t = threshold(base)
-    log.info(SECTION, f"settle: {n_est} move(s) rest on estimated costs (score {base} -> {pl['score_recommended']} "
-                      f"estimated); checking the recommended order with sf-mod-check")
+    log.info(SECTION, f"settle: the record moves rest on estimated costs (score {base} -> "
+                      f"{pl['score_recommended']} estimated); checking the recommended order with sf-mod-check")
     if rec.get("differs"):  # a check run's exact score couldn't be compared with data made for another order
         rec2, why_not, failed = None, ("the record-conflict data was made for a different load order, so a new run's "
                                        "scores can't be compared with it"), None
@@ -611,6 +611,7 @@ def settle(ctx, lo, current, movable, fixed, edges, applied, rec, rules, pl):
     else:
         log.info(SECTION, f"settle: no check possible ({why_not})")
     pl = plan(current, movable, fixed, edges, applied, rec, rules=rules, exact_only=True)
+    n_est = len(moved(est_order, pl["order"]))  # the moves held back, not the exact ones still recommended
     if failed:
         fix = "See the caution about the check run: it says why it failed and what to try."
     elif rec.get("differs"):
