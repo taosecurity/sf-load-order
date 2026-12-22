@@ -630,7 +630,9 @@ rule won and why; nothing is silently dropped.
    found; LOOT's groups only with `--loot-groups`; `--no-loot` leaves LOOT out).
 3. **Record conflicts** (at `--depth medium`, with sf-mod-check): where the rules leave a choice, the plugin that
    loses fields loads after the one that wins them, when that lowers the loss score. The order stays as it is when
-   the gain is small.
+   the gain is small, or when it is only an estimate (0.5.0). sf-mod-check's data has had only estimates so far, so
+   today the sort makes no move for a record conflict: one note counts the possible moves. Run sf-load-order without
+   `sort` to have them checked ([Suggested order](#suggested-order), "Estimates and the check run").
 4. **Vortex mod rules** are only a tie-break: a Vortex rule the sort breaks is kept when the order stays valid (and, with
    record data, the loss score doesn't rise), and otherwise gets one note.
 5. **Your current order** breaks every tie (`--tie-break name` orders by file name instead, the same on any PC; it
@@ -696,6 +698,8 @@ Rules about it that weren't used:
   come from the rules files.
 - It doesn't rate an order without record-conflict data: without sf-mod-check, the report says so and no record-based
   move is made.
+- It doesn't run sf-mod-check on the sorted order, so it makes no move that rests on an estimated saving. The main run
+  checks such moves. When it recommends them, apply its order first: the next sort starts from that order.
 
 ## Working from a save (`from-save`, `match-saves`, `keep`)
 
@@ -893,11 +897,12 @@ names. Schema 1:
 | `rules list` | Every rule from your file, the community file and LOOT, and whether it is active in this load order (given a source option); an active rule that `sort` leaves out, because a stronger rule contradicts it, says why. `--derived` adds the game's own rules. Takes sort's `--picks`, `--clashes` and `--patch-sources` too, so it sees the rules they override. |
 | `rules explain PLUGIN` | Why the plugin is where it is in the sorted order: every rule into and out of it, and any rule about it that wasn't used. Give it the same options you gave `sort` (`--picks`, `--clashes`, `--patch-sources`, `--conflicts`, `--tie-break`) to get the same position. |
 | `rules check` | Checks the files: schema, names, limits and loops among a file's own rules; with a source option also rules the game contradicts and stale rules. Exit 0 clean, 1 something to fix, 2 a file couldn't be read. |
-| `rules propose` | Writes `rules-proposed.json` into `--out`, as `sort` does, without the order files. It doesn't run sf-mod-check itself, so the record-conflict choices need `--conflicts <conflicts.json>` (from `sf-mod-check conflict`); without it the file holds no choices and the command says so. `--kind patch` proposes each patch's targets from `--clashes`, for sharing, and names the plain plugins that a master-type patch can't load after. |
+| `rules propose` | Writes `rules-proposed.json` into `--out`, as `sort` does, without the order files. It doesn't run sf-mod-check itself, so the record-conflict choices need `--conflicts <conflicts.json>` (from `sf-mod-check conflict`); without it the file holds no choices and the command says so. A choice that rests on an estimated saving isn't proposed (0.5.0); a note counts them. `--kind patch` proposes each patch's targets from `--clashes`, for sharing, and names the plain plugins that a master-type patch can't load after. |
 | `rules accept PROPOSED.json` | Copies proposals (`--id ID`, or `--all`) into your rules file. |
 
 `sort` always writes `rules-proposed.json`: the record-conflict choices it made, each as a rule ("the loser loads
-after the winner") with the record counts and the plugins' hashes, so the same choice isn't worked out again.
+after the winner") with the record counts and the plugins' hashes, so the same choice isn't worked out again. It holds
+no choice that rests on an estimated saving (0.5.0), and sf-mod-check's data has had only those so far.
 `rules accept` is the only command that writes outside `--out`, and it writes only your rules file and its `.bak`
 copy (the old file), in one step, so a crash never leaves half a file. It refuses a proposal that contradicts a rule
 already in your file and writes nothing. Each command takes `--json FILE` to write its result as JSON. `list`, `explain` and `propose` print the same cautions `sort` gives for a bad `--picks` or `--clashes` entry (and `--json` has them under `cautions`).
@@ -1013,7 +1018,7 @@ New in 0.3.0 (nothing was renamed or removed; a normal run's file is the same as
 
 | Key | Meaning |
 |---|---|
-| `sort` | `sort` runs only: `tie_break`, `order` (plugin names), `moved`, `moves` (each `plugin`, `after`, `reason`, `source`), `score_current`, `score_sorted`, `estimate`, `rated`, `same_as_current`, `sources` (rules used, by source, one per written entry or per pair, not per edge: `game`, `mod`, `picks`, `user`, `patch`, `community`, `loot_userlist`, `loot_masterlist`, `loot_groups`, `vortex`), `rejected` (each rule left out, with the `why` and the `path` of rules that beat it), `inactive_rules`, `requires_missing`, `incompatible`, `proposed`, `stale`, `vortex_broken`, `loot_files`, `decided`, `loop` and `files` (by role). Its section is `sections.sort`; the findings have section `sort`. |
+| `sort` | `sort` runs only: `tie_break`, `order` (plugin names), `moved`, `moves` (each `plugin`, `after`, `reason`, `source`), `score_current`, `score_sorted`, `estimate`, `rated`, `same_as_current`, `sources` (rules used, by source, one per written entry or per pair, not per edge: `game`, `mod`, `picks`, `user`, `patch`, `community`, `loot_userlist`, `loot_masterlist`, `loot_groups`, `vortex`), `rejected` (each rule left out, with the `why` and the `path` of rules that beat it), `inactive_rules`, `requires_missing`, `incompatible`, `proposed`, `stale`, `vortex_broken`, `loot_files`, `decided`, `loop`, `files` (by role) and `estimated_moves` (0.5.0: how many possible moves for record conflicts weren't made because they rest on an estimate). Its section is `sections.sort`; the findings have section `sort`. |
 
 The "files its records use aren't installed" findings count the files by kind (script, model, mesh, material,
 texture, sound) in their text, and their `data` has a `kinds` count.

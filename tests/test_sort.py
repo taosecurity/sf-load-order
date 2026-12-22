@@ -521,12 +521,48 @@ class Soft(unittest.TestCase):
     def tearDown(self):
         recommend.NEAR_MIN, recommend.NEAR_SHARE = self._near
 
-    def rec(self, lo, lost_):
+    def rec(self, lo, lost_, exact=True):
+        """The records data of made-up losses. exact: each pair's cost when flipped is known in full (conflicts.json
+        can't say so yet); False is what records.analyse gives today."""
         p = fixtures.conflicts_json(os.path.join(self.t, "conflicts.json"),
                                     [(n, n in OFFICIAL, []) for n in lo.enabled()], lost=lost_)
         cj, err = records.load(p)
         self.assertIsNone(err)
-        return records.analyse(cj, lo)
+        rec = records.analyse(cj, lo)
+        for pair in rec["pairs"] if exact else []:
+            pair["cost_complete"] = True
+        return rec
+
+    def test_an_estimated_saving_moves_nothing_and_is_counted(self):
+        # 0.4.4 moved A.esm on the estimate and proposed it as a rule, though a check of the moved order can show
+        # that it saves nothing
+        recommend.NEAR_MIN, recommend.NEAR_SHARE = 0, 0
+        lo = make_lo(["A.esm", "B.esm", "C.esm"])
+        ctx = ctx_for(self.t, lo)
+        ctx.results["records"] = self.rec(lo, [lost("000100:Starfield.esm", "A.esm", "C.esm", [field("Keywords")])],
+                                          exact=False)
+        sort.run(ctx)
+        s = ctx.results["sort"]
+        self.assertTrue(s["same_as_current"])
+        self.assertEqual((s["moves"], s["proposed"], s["estimate"]), ([], 0, False))
+        self.assertEqual((s["score_current"], s["score_sorted"]), (3, 3))
+        self.assertEqual(s["estimated_moves"], 1)
+        [note] = [f for f in ctx.report.findings if f.data.get("estimated_moves")]
+        self.assertEqual((note.level, note.text, note.fix), ("note", sort.estimated_text(1), sort.ESTIMATED_FIX))
+
+    def test_an_exact_saving_moves_while_an_estimated_one_waits(self):
+        recommend.NEAR_MIN, recommend.NEAR_SHARE = 0, 0
+        lo = make_lo(["A.esm", "B.esm", "C.esm", "D.esm"])
+        ctx = ctx_for(self.t, lo)
+        rec = self.rec(lo, [lost("000100:Starfield.esm", "A.esm", "B.esm", [field("Keywords")]),
+                            lost("000200:Starfield.esm", "C.esm", "D.esm", [field("Keywords")])])
+        [cd] = [p for p in rec["pairs"] if p["loser"] == "C.esm"]
+        cd["cost_complete"] = False
+        ctx.results["records"] = rec
+        sort.run(ctx)
+        s = ctx.results["sort"]
+        self.assertEqual([n for n in s["order"] if n not in OFFICIAL], ["B.esm", "A.esm", "C.esm", "D.esm"])
+        self.assertEqual((s["proposed"], s["estimated_moves"], s["score_sorted"]), (1, 1, 3))
 
     def test_climb_flips_a_pair_and_proposes_a_rule(self):
         recommend.NEAR_MIN, recommend.NEAR_SHARE = 0, 0

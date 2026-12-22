@@ -14,7 +14,7 @@ import unittest
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from sf_load_order import model, recommend, records, sfmodcheck  # noqa: E402
+from sf_load_order import model, recommend, records, sfmodcheck, sort  # noqa: E402
 from tests.test_candidate import FakeProgram  # noqa: E402
 from tests.test_recommend import OFFICIAL, ctx_for, field, lost, make_lo, mods_of  # noqa: E402
 
@@ -32,7 +32,7 @@ def load_case():
 
 
 def plan_040(lo, rec):
-    """plan() as 0.4.0's run called it: the climb on estimates, no settle check (sort still uses it this way)."""
+    """plan() as 0.4.0's run called it: the climb on estimates, no settle check."""
     current = lo.enabled()
     fixed = {n.lower() for n in current if recommend._fixed(lo, n)}
     movable = [n for n in current if n.lower() not in fixed]
@@ -95,6 +95,16 @@ class RealDataRegression(RealNear):
                          (self.expect["score_current"], self.expect["score_recommended"]))
         self.assertTrue(pl["estimate"])
         self.assertTrue(pl["climb_estimated"])
+
+    def test_sort_makes_none_of_the_four_moves(self):
+        # 0.4.4's sort still climbed on estimates: it made these moves and proposed each choice as a rule
+        ctx = ctx_for(os.path.join(self.t, "out"), self.lo, no_loot=True)
+        ctx.results["records"] = self.rec
+        sort.run(ctx)
+        s = ctx.results["sort"]
+        self.assertEqual(s["order"], self.lo.enabled())
+        self.assertEqual((s["moves"], s["proposed"], s["estimated_moves"]), ([], 0, 4))
+        self.assertEqual(s["score_sorted"], self.expect["score_current"])
 
     def test_no_check_possible_keeps_the_order(self):
         # no Data folder, so sf-mod-check can't check the moved order: an estimated saving never moves a plugin

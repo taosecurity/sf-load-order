@@ -7,7 +7,8 @@ other check runs too. This section:
      rules file, the patch targets (--clashes fixed_by and patch-sources.json), the community rules file and LOOT's
      userlist and masterlist (groups only with --loot-groups);
   2. runs the soft climb (recommend.plan) over the record-conflict pairs with the graph's edges, leaving out the
-     pairs a hard edge already decides, and keeps the near-tie rule;
+     pairs a hard edge already decides, and keeps the near-tie rule. Only an exactly known saving moves a plugin; a
+     note counts the moves that rest on an estimate (the main run checks those with sf-mod-check, the sort doesn't);
   3. applies the Vortex mod rules as a tie-break: a rule's plugins follow the rule only when the record score stays
      the same, and each rule the order still breaks gets a note;
   4. reports the rules that weren't used (rejected), master loops, rules naming a plugin that isn't enabled
@@ -22,7 +23,8 @@ ctx.results["sort"] and the report's top-level "sort" key (report.json; keys onl
   {"tie_break", "order", "moved", "moves": [{plugin, after, reason, source}], "score_current", "score_sorted",
    "estimate", "rated", "same_as_current", "sources": {source: accepted edges}, "rejected": [{edge, source, entry,
    file, why, path, level, text}], "inactive_rules", "requires_missing", "incompatible", "proposed", "stale",
-   "vortex_broken", "loot_files", "decided", "loop", "files"}
+   "vortex_broken", "loot_files", "decided", "loop", "files", "estimated_moves" (0.5.0: possible moves not made
+   because they rest on an estimate)}
 """
 import heapq
 import os
@@ -196,23 +198,33 @@ def _reaches(g, a, b):
 def soft(ctx, b, rec=None):
     """The soft climb and the Vortex tie-break on a built graph (b.order not None). Returns {"order" (movable),
     "full", "pl" (recommend.plan's result), "flips": [pair info], "decided": n, "vortex": {"kept", "broken"},
-    "applied": picks applied, "proposals": [rules-proposed entries]}."""
+    "applied": picks applied, "proposals": [rules-proposed entries], "estimated_moves": n}.
+    A move that rests on an estimated cost isn't made: applied, or kept as a rule, it could be wrong, and the next
+    run could undo it (recommend's settle rule). estimated_moves counts them."""
     lo, g = ctx.load_order, b.graph
     rated = bool(rec and rec.get("lost") is not None)
     applied = [p for p in (ctx.results.get("picks") or []) if g.has(p["plugin"]) and g.has(p["after"])
                and not any(r["edge"].source == "picks" and r["edge"].entry == p.get("entry") for r in b.rejected)]
-    decided = []
+    decided = set()
 
-    def skip(_k, p):
+    def skip(k, p):
         if _reaches(g, p["winner"], p["loser"]) or _reaches(g, p["loser"], p["winner"]):
-            decided.append(p)
+            decided.add(k)
             return True
         return False
     arr = arranger(g)
     rules = recommend.game_rules(lo)
-    pl = recommend.plan(b.current, b.movable, b.fixed, [], applied, rec if rated else None, skip=skip,
-                        blocked_why="it would break a rule the sort must keep (a master, a mod's own plugin order, "
-                                    "a pick or a rules-file rule)", arranger=arr, rules=rules)
+
+    def climb(exact_only):
+        return recommend.plan(b.current, b.movable, b.fixed, [], applied, rec if rated else None, skip=skip,
+                              blocked_why="it would break a rule the sort must keep (a master, a mod's own plugin "
+                                          "order, a pick or a rules-file rule)", arranger=arr, rules=rules,
+                              exact_only=exact_only)
+    pl, estimated = climb(False), 0
+    if pl["climb_estimated"]:
+        est_order = pl["order"]
+        pl = climb(True)
+        estimated = len(recommend.moved(est_order, pl["order"]))
     order = pl["order"]
     pairs = (rec or {}).get("pairs") or []
     # only the climb's own pairs are record-conflict choices: a pair a master, LOOT or rules edge flipped (or one
@@ -252,24 +264,32 @@ def soft(ctx, b, rec=None):
     for k in newly:
         p = pairs[k]
         flips.append({"k": k, "loser": p["loser"], "winner": p["winner"], "records": len(p["records"]),
-                      "what": recommend._pair_text(p, rec["lost"]), "cost_complete": bool(p.get("cost_complete")),
+                      "what": recommend._pair_text(p, rec["lost"]),
                       "fks": [rec["lost"][i]["fk"] for i in p["records"] if rec["lost"][i].get("fk")]})
     proposals = [choice_proposal(lo, f) for f in flips]
     return {"order": order, "full": full, "pl": pl, "flips": flips, "decided": len(decided),
-            "vortex": {"kept": kept, "broken": broken}, "applied": applied, "proposals": proposals}
+            "vortex": {"kept": kept, "broken": broken}, "applied": applied, "proposals": proposals,
+            "estimated_moves": estimated}
+
+
+def estimated_text(n):
+    return (f"{n} possible move(s) for record conflicts rest on estimated costs, so the sort doesn't make or propose "
+            "them: sf-mod-check's conflict data lists only the losses of the order it checked.")
+
+
+ESTIMATED_FIX = ("Run sf-load-order without `sort` at --depth medium: it checks such moves with sf-mod-check on the "
+                 "moved order. If it recommends them, apply that order; the next sort starts from it.")
 
 
 def choice_proposal(lo, f):
     from .rules_cmd import proposal
-    est = " (estimated)" if not f["cost_complete"] else ""
-    text = (f"So its changes to {f['records']} record(s) ({f['what']}) win over {f['winner']}{est}: "
+    text = (f"So its changes to {f['records']} record(s) ({f['what']}) win over {f['winner']}: "
             f"{f['loser']} loads after {f['winner']}.")
     return proposal(lo, f["loser"], [f["winner"]], "choice", text, records=f["fks"])
 
 
 def flip_reason(f):
-    return (f"so its changes to {f['records']} record(s) ({f['what']}) win over {f['winner']}"
-            + (" (estimated)" if not f["cost_complete"] else ""))
+    return f"so its changes to {f['records']} record(s) ({f['what']}) win over {f['winner']}"
 
 
 # ---------- the moves and their reasons ----------
@@ -354,8 +374,8 @@ def moves(b, sf):
         elif f:
             reason, source = flip_reason(f), "records"
         elif w:
-            reason, source = (f"so {w['loser']}'s changes to {w['records']} record(s) ({w['what']}) win over it"
-                              + (" (estimated)" if not w["cost_complete"] else "")), "records"
+            reason, source = f"so {w['loser']}'s changes to {w['records']} record(s) ({w['what']}) win over it", \
+                "records"
         elif low in vort:
             reason, source = f"so the plugins keep the order of {vort[low]['rule']}", "vortex"
         elif b.graph.tie_break == "name":
@@ -451,7 +471,7 @@ def run(ctx, env=None):
            "requires_missing": req, "incompatible": inc, "proposed": 0,
            "stale": [{k: x[k] for k in ("source", "file", "entry", "id", "plugin", "changed")} for x in stale_rows],
            "vortex_broken": [], "loot_files": dict((s.loot or {}).get("files") or {}), "decided": 0, "loop": None,
-           "files": {}}
+           "files": {}, "estimated_moves": 0}
     for r in b.rejected:
         e = r["edge"]
         res["rejected"].append({"edge": [e.before, e.after], "source": sortgraph.REPORT_SOURCE.get(e.source, e.source),
@@ -489,7 +509,7 @@ def run(ctx, env=None):
         res.update(order=full, moved=[m["plugin"] for m in mv], moves=mv, score_current=pl["score_current"],
                    score_sorted=pl["score_recommended"], estimate=pl["estimate"],
                    same_as_current=[n.lower() for n in full] == [n.lower() for n in current],
-                   decided=sf["decided"], proposed=len(proposals))
+                   decided=sf["decided"], proposed=len(proposals), estimated_moves=sf["estimated_moves"])
         res["sources"]["vortex"] = len({v["key"] for v in sf["vortex"]["kept"]})  # rules, not plugin pairs
         res["vortex_broken"] = [{k: v[k] for k in ("before", "after", "rule")} for v in vbroken]
     _findings(ctx, b, res, files, stale_rows, req, inc, vbroken)
@@ -507,6 +527,9 @@ def run(ctx, env=None):
             _add(ctx, "note", f"Sorting moves {len(res['moves'])} plugin(s).{score}{est}",
                  "Apply the files in the output folder (HOW-TO-APPLY.txt), after backing up your current order.",
                  res["moved"], estimate=res["estimate"])
+        if res["estimated_moves"]:
+            _add(ctx, "note", estimated_text(res["estimated_moves"]), ESTIMATED_FIX,
+                 estimated_moves=res["estimated_moves"])
         if b.graph.tie_break == "name":
             _add(ctx, "note", "--tie-break name orders the plugins by file name wherever the rules allow, so the "
                               "same plugins and rules give the same order on any PC. It moves many plugins.")

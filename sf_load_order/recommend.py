@@ -29,7 +29,7 @@ moves stand only when that run's exact score saves at least the near-tie thresho
 (no sf-mod-check, no Data folder, MO2 mods outside Data), the check run fails or it finds the moves not worth it,
 an estimated saving never moves a plugin. An applied recommendation therefore has an exact score at least the
 threshold lower than the order it replaced, and a re-check of it says "keep" unless the plugins or their data
-changed. `sort` keeps 0.4.0's climb.
+changed. `sort` runs no check, so an estimated saving never moves a plugin there (0.5.0, sort.soft).
 
 With no records data (--depth light, sf-mod-check missing, or the section skipped) the order can't be rated beyond
 masters and archives: only master order and picks are applied, and no record-based move is suggested.
@@ -86,8 +86,8 @@ PLAIN = [
 ]
 MAX_PASSES, MAX_RESTARTS = 50, 20
 NEAR_MIN, NEAR_SHARE = 10, 0.03  # near-tie rule: a saving under max(10, 3%) keeps the order
-# a pair kept because its saving rests on an estimate the settle rule couldn't check (the note says why)
-HELD_BACK_WHY = ("its saving rests on an estimated cost, which sf-mod-check couldn't check on the moved order "
+# a pair kept because its saving rests on an estimate that no check run confirmed (the note says why)
+HELD_BACK_WHY = ("its saving rests on an estimated cost, which wasn't checked with sf-mod-check on the moved order "
                  "(see the note on estimated costs)")
 
 
@@ -375,7 +375,8 @@ def plan(current, movable, fixed, edges, applied, rec, skip=None, blocked_why=BL
          exact_only=False):
     """Arrange the movable plugins under the hard edges and picks, then run the score climb over the record-conflict
     pairs (the module docstring, steps 2 to 4, and the near-tie rule). The main run and `sort` share it.
-    exact_only: the settle rule when no check is possible or the check didn't confirm the moves: the climb takes no
+    exact_only: the settle rule when no check is possible or the check didn't confirm the moves (and `sort`, which
+    runs no check): the climb takes no
     move that flips a pair whose cost isn't complete, not even one it only passes on the way, so only exactly known
     savings move a plugin.
 

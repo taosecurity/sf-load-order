@@ -193,6 +193,9 @@ there changes what "changed since the last run" reports.
 - Write only the proposals, without the order files:
   `.\sf-load-order.cmd rules propose --conflicts "<conflicts.json>" --out "<report folder>"`. `propose` doesn't run
   sf-mod-check, so without `--conflicts` (a `sf-mod-check conflict` file) it writes no record-conflict choices.
+- `sort` and `rules propose` make and propose no move that rests on an estimated saving (0.5.0). A note counts them
+  (`sort.estimated_moves` in report.json). To have them checked, run sf-load-order without `sort` at `--depth medium`.
+  If it recommends moves, the person applies that order, and the next sort starts from it.
 - Work from a save (when the person has a save but no matching load order; these three commands need sf-save-reader,
   https://github.com/taosecurity/sf-save-reader/releases, on PATH or given with `--sf-save-reader`; they only read, and
   write to the folders named). Order files are the person's saved load orders in one folder (`Plugins.txt` copies,

@@ -10,7 +10,7 @@ import unittest
 from contextlib import redirect_stderr, redirect_stdout
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from sf_load_order import cli, rulesfile  # noqa: E402
+from sf_load_order import cli, records, rulesfile  # noqa: E402
 from tests import fixtures  # noqa: E402
 
 
@@ -383,6 +383,18 @@ class MasterPatchOfPlainPlugins(Base):
 class ChoiceProposals(Base):
     """propose and explain with --conflicts use sort's own soft climb (sort.soft), so they agree with `sort`."""
 
+    def exact_costs(self):
+        """Every pair's cost when flipped is known in full (conflicts.json can't say so yet)."""
+        real = records.analyse
+
+        def analyse(cj, lo):
+            rec = real(cj, lo)
+            for p in rec["pairs"]:
+                p["cost_complete"] = True
+            return rec
+        records.analyse = analyse
+        self.addCleanup(setattr, records, "analyse", real)
+
     def conflicts(self):
         names = fixtures.OFFICIAL + ["ExampleA.esm", "ExampleB.esm", "ExampleC.esm", "ExampleD.esm",
                                      "ExamplePatch.esm"]
@@ -395,7 +407,22 @@ class ChoiceProposals(Base):
         return fixtures.conflicts_json(os.path.join(self.tmp, "conflicts.json"),
                                        [(n, n in fixtures.OFFICIAL, []) for n in names], lost=lost)
 
+    def test_propose_leaves_out_a_choice_that_rests_on_an_estimate(self):
+        # 0.4.4 proposed it, so `rules accept` could make a rule of a move no check had confirmed
+        out, js = os.path.join(self.tmp, "out"), os.path.join(self.tmp, "x.json")
+        code, text = run("rules", "propose", "--no-rules", "--no-loot", "--conflicts", self.conflicts(), "--out", out,
+                         "--json", js, *self.src)
+        self.assertEqual(code, 0, text)
+        with open(js, encoding="utf-8") as f:
+            d = json.load(f)
+        self.assertEqual((d["proposals"], d["estimated_moves"]), ([], 1))
+        self.assertIn("Note: 1 possible move(s) for record conflicts rest on estimated costs", text)
+        code, text = run("rules", "explain", "ExampleA.esm", "--no-rules", "--no-loot", "--conflicts",
+                         self.conflicts(), *self.src)
+        self.assertIn("No record-conflict choice moves it.", text)
+
     def test_propose_writes_the_choice(self):
+        self.exact_costs()
         out = os.path.join(self.tmp, "out")
         code, text = run("rules", "propose", "--no-rules", "--no-loot", "--conflicts", self.conflicts(), "--out", out,
                          *self.src)
@@ -408,6 +435,7 @@ class ChoiceProposals(Base):
         self.assertNotIn("record-conflict choices need record data", text)
 
     def test_explain_names_the_soft_move(self):
+        self.exact_costs()
         code, text = run("rules", "explain", "ExampleA.esm", "--no-rules", "--no-loot", "--conflicts",
                          self.conflicts(), *self.src)
         self.assertEqual(code, 0, text)

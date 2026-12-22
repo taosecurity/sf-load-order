@@ -643,7 +643,8 @@ def cmd_propose(args, env=None):
     if args.kind in ("patch", "all"):
         rules, not_proposed = patch_proposals(ctx, lo)
     # choice proposals (the record-conflict pairs the soft climb flips) come from the sort's climb
-    rules += choice_proposals(ctx, lo, b) if args.kind in ("choice", "all") else []
+    choices, estimated = choice_proposals(ctx, lo, b) if args.kind in ("choice", "all") else ([], 0)
+    rules += choices
     try:
         path = write_proposed(args.out, rules)
     except OSError as e:
@@ -656,10 +657,13 @@ def cmd_propose(args, env=None):
                      "sf-mod-check conflict), or run sort, which gets it itself.")
     lines += [f"  {r['id']}: {rulesfile.describe(dict(r, before=[], requires=[], incompatible=[]))}" for r in rules]
     lines += not_proposed
+    if estimated:
+        from . import sort
+        lines.append(f"Note: {sort.estimated_text(estimated)} {sort.ESTIMATED_FIX}")
     if rules:
         lines.append(f"To keep them: sf-load-order rules accept \"{path}\" --all (or --id <id> for one).")
     return 0, lines, {"command": "propose", "file": path, "proposals": rules,
-                      "not_proposed": not_proposed, "cautions": cautions}
+                      "not_proposed": not_proposed, "estimated_moves": estimated, "cautions": cautions}
 
 
 def _records(ctx, lo):
@@ -687,9 +691,10 @@ def soft(ctx, lo, built):
 
 def choice_proposals(ctx, lo, built):
     """The soft climb's choices as proposals (the same code as `sort`'s rules-proposed.json): each record-conflict
-    pair the climb flips, loser after winner. Without --conflicts there is nothing to propose."""
+    pair the climb flips, loser after winner; and how many possible moves rest on an estimate, so aren't proposed.
+    Without --conflicts there is nothing to propose."""
     sf = soft(ctx, lo, built)
-    return sf["proposals"] if sf else []
+    return (sf["proposals"], sf["estimated_moves"]) if sf else ([], 0)
 
 
 # ---------- main ----------
