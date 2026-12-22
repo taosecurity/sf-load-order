@@ -567,9 +567,10 @@ def settle(ctx, lo, current, movable, fixed, edges, applied, rec, rules, pl):
          otherwise plan runs again with exact_only, so only exactly known savings move a plugin, and one note gives
          both scores.
       2. When no check is possible, or the check run fails, plan runs again with exact_only too; one note says how many moves rested on estimates, a failed run adds a caution.
-    Returns (plan result, verified True/False/None, score_checked or None, kept text or None)."""
+    Returns (plan result, verified True/False/None, score_checked or None, kept text or None, the check run's records
+    data or None)."""
     if not (rec is not None and pl["climb_estimated"] and pl["order"] != pl["start"]):
-        return pl, None, None, None
+        return pl, None, None, None, None
     est_order = pl["order"]
     est_full = _full(current, est_order, fixed)
     base = pl["score_start"]
@@ -590,7 +591,7 @@ def settle(ctx, lo, current, movable, fixed, edges, applied, rec, rules, pl):
         log.info(SECTION, f"settle: sf-mod-check on the recommended order: exact score {exact} vs {base} now "
                           f"(saving {saving}, threshold {t:g})")
         if exact <= base - t:
-            return pl, True, exact, None
+            return pl, True, exact, None, rec2
         what = (f"they would save {saving}, under the near-tie threshold of {t:g}" if saving > 0 else
                 "they would save nothing" if saving == 0 else f"they would lose {-saving} more")
         # base is score_start: an estimate when the picks or master fixes flip a pair whose cost isn't complete
@@ -603,7 +604,7 @@ def settle(ctx, lo, current, movable, fixed, edges, applied, rec, rules, pl):
         pl = plan(current, movable, fixed, edges, applied, rec, rules=rules, exact_only=True)
         for x in pl["rejected"]:
             x["why"] = first.get((x["loser"], x["winner"]), kept)
-        return pl, False, exact, kept
+        return pl, False, exact, kept, rec2
     if failed:
         log.info(SECTION, f"settle: the check run failed: {failed}")
         _add(ctx, "caution", f"The recommended order couldn't be checked: {failed}. Moves that rest on estimated "
@@ -626,7 +627,7 @@ def settle(ctx, lo, current, movable, fixed, edges, applied, rec, rules, pl):
     _add(ctx, "note", f"{n_est} possible move(s) rest on estimated costs, so they aren't recommended: sf-mod-check's "
                       "conflict data lists only the losses of the order it checked, and the moved order couldn't be "
                       f"checked ({failed or why_not}).", fix, estimated_moves=n_est)
-    return pl, None, None, None
+    return pl, None, None, None, None
 
 
 def run(ctx):
@@ -643,7 +644,7 @@ def run(ctx):
     mo2_officials_caution(ctx, lo, _add)
     rules = game_rules(lo)
     pl = plan(current, movable, fixed, edges, applied, rec if rated else None, rules=rules)
-    pl, verified, score_checked, kept = settle(ctx, lo, current, movable, fixed, edges, applied, rec, rules, pl)
+    pl, verified, score_checked, kept, checked = settle(ctx, lo, current, movable, fixed, edges, applied, rec, rules, pl)
     order, score_cur, score_rec = pl["order"], pl["score_current"], pl["score_recommended"]
     flipped, flipped0, rejected, estimate = pl["flipped"], pl["flipped0"], pl["rejected"], pl["estimate"]
     if verified:
@@ -732,7 +733,9 @@ def run(ctx):
     remaining = []
     if rated:
         pos = {n.lower(): i for i, n in enumerate(full)}
-        for k, p in enumerate(rec["pairs"]):
+        # once the check confirmed the moves, its own data says what the recommended order still loses
+        data, flips = (checked, scorer(checked, rules)(full)[1]) if verified else (rec, flipped)
+        for k, p in enumerate(data["pairs"]):
             # the game loads BlueprintShips files after every plugin, so a merged patch can't load after one
             # (records.analyse gives such a pair the advice "blueprint"; a hand-made pair may still say merge/conflict)
             if p.get("advice") == "blueprint" or (p.get("advice") in ACTION and (
@@ -742,12 +745,12 @@ def run(ctx):
                 continue
             if p.get("advice") not in ACTION:
                 continue
-            flip = k in flipped
+            flip = k in flips
             loser, winner = (p["winner"], p["loser"]) if flip else (p["loser"], p["winner"])
             if loser.lower() not in pos or winner.lower() not in pos:
                 continue
             for i in p["records"]:
-                x = rec["lost"][i]
+                x = data["lost"][i]
                 # flipped: the old winner now loses its own changes where both changed a field (Choice), as far
                 # as the data shows
                 fs = [f for f in x["fields"] if f.get("weight") and (not flip or f["label"] == "Choice")]
@@ -755,8 +758,8 @@ def run(ctx):
                     remaining.append({"fk": x["fk"], "edid": x["edid"], "type": x["type"], "loser": loser,
                                       "winner": winner, "weight": sum(f["weight"] for f in fs),
                                       "fields": plain(fs), "official": False})
-        for i in rec.get("official_undone") or []:
-            x = rec["lost"][i]
+        for i in data.get("official_undone") or []:
+            x = data["lost"][i]
             fs = [f for f in x["fields"] if f.get("weight")]
             if fs:
                 remaining.append({"fk": x["fk"], "edid": x["edid"], "type": x["type"], "loser": x["loser"],

@@ -415,6 +415,24 @@ class TwoRounds(RealNear):
         self.assertEqual(note.data["estimated_moves"], 1)
         self.assertIn("1 possible move(s) rest on estimated costs", note.text)
 
+    def checked_move(self, **opts):
+        """Outpost.esm moves below Hauler.esm for an estimated saving of 15, and the check run on the moved order
+        finds Hauler.esm losing one field worth 3 there."""
+        a = self.lo(["Outpost.esm", "Hauler.esm"])
+        five = [field(f) for f in ("Keywords", "Race", "Class", "Voice", "Factions")]
+        rec = records.analyse(self.cj(a, [lost("000801:Starfield.esm", "Outpost.esm", "Hauler.esm", five)]), a)
+        cj_b = self.cj(a, [lost("000801:Starfield.esm", "Hauler.esm", "Outpost.esm", five[:1], edid="RecB")])
+        rec.update(opts.pop("rec", {}))
+        return self.run_rec(a, rec, FakeProgram(self.t).write(conflicts=cj_b, version=VERSION), **opts)[2]
+
+    def test_merged_patch_list_comes_from_the_check(self):
+        # 0.5.0: after a check confirmed the moves, the merged-patch list still came from the old order's data,
+        # which doesn't know what the plugins passed on the way lose now
+        r = self.checked_move()
+        self.assertEqual((r["verified"], r["score_recommended"]), (True, 3))
+        self.assertEqual([(x["edid"], x["loser"], x["winner"], x["weight"]) for x in r["remaining"]],
+                         [("RecB", "Hauler.esm", "Outpost.esm", 3)])
+
     def test_conflicts_for_another_order_is_no_check(self):
         # 0.4.1 code-review round 1: data made for another load order was compared with a new run's exact score
         a = self.lo(["Outpost.esm", "Hauler.esm"])
