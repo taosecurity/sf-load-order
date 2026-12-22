@@ -30,7 +30,7 @@ From report.txt:
 Creations in the record report:
 
 - 0.5.1 gives no caution when a Creation was turned on or off since a `--conflicts` file was made. A caution now names the Creations that are on one side only, and moves that rest on an estimated saving are held back.
-- 0.5.1 counts a record that a mod only carries unchanged as lost, even when the Creation loads later. The merged-patch note now leaves it out then, unless the mod has another mod as a master. Elsewhere the report says that the mod "carries an unchanged copy". The records summary says "records a mod also has" (was "also changes").
+- 0.5.1 counts a record that a mod only carries unchanged as lost, even when the Creation loads later. The merged-patch note now leaves it out then, unless the mod has another mod or a Creation as a master. Elsewhere the report says that the mod "carries an unchanged copy". The records summary says "records a mod also has" (was "also changes").
 
 Advice:
 

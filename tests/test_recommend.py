@@ -274,12 +274,12 @@ class Scoring(Base):
         [entries] = [xs for t, xs in report._detail_lists(ctx, "records") if t == "Lost change entries"]
         self.assertEqual([x["edid"] for x in entries], ["SharedNpc", "SharedNpc"])
 
-    def carried(self, names, masters=None, itm=True, fields=("Keywords",), rtype="Npc"):
+    def carried(self, names, masters=None, itm=True, fields=("Keywords",), rtype="Npc", creations=("SFBGS021.esm",)):
         """A record that A.esm only carries unchanged (sf-mod-check lists it under itms) and SFBGS021.esm changes."""
         lo = make_lo(names)
         p = fixtures.conflicts_json(
             os.path.join(self.t, "conflicts.json"),
-            [(n, n in OFFICIAL or n == "SFBGS021.esm", (masters or {}).get(n, ["Starfield.esm"])) for n in lo.enabled()],
+            [(n, n in OFFICIAL or n in creations, (masters or {}).get(n, ["Starfield.esm"])) for n in lo.enabled()],
             lost=[lost("000500:Starfield.esm", "SFBGS021.esm", "A.esm", [field(f) for f in fields], rtype, True, "Copied")],
             itms=[{"Plugin": "a.esm", "formKey": "000500:Starfield.esm", "RecordType": rtype, "EditorID": "Copied"}]
             if itm else [])
@@ -313,6 +313,14 @@ class Scoring(Base):
         """A.esm carries what its master M.esm made of the record, so a Creation that loads later can undo M.esm's
         change, and conflicts.json doesn't say so anywhere else."""
         ctx, r, notes = self.carried(["M.esm", "A.esm", "SFBGS021.esm"], {"A.esm": ["Starfield.esm", "M.esm"]})
+        self.assertEqual((len(notes), len(r["remaining"])), (1, 1))
+
+    def test_an_unchanged_copy_of_another_creations_change_stays_in_the_note(self):
+        """A.esm carries what its master SFBGS022.esm, another Creation, made of the record. sf-mod-check calls every
+        Creation official, but its version isn't the game's own, so SFBGS021.esm loading later undoes a change."""
+        ctx, r, notes = self.carried(["SFBGS022.esm", "A.esm", "SFBGS021.esm"],
+                                     {"A.esm": ["Starfield.esm", "SFBGS022.esm"]},
+                                     creations=("SFBGS021.esm", "SFBGS022.esm"))
         self.assertEqual((len(notes), len(r["remaining"])), (1, 1))
 
     def test_an_unchanged_copy_and_a_creation_that_is_off(self):

@@ -448,8 +448,8 @@ loser there either, and the records summary counts a Creation's changes apart fr
 
 A mod can also hold a copy of a Creation's record that changes nothing (an ITM). The report says that the mod
 "carries an unchanged copy": the Creation's change is lost only if the mod loads later. The merged-patch note leaves
-such a record out when the Creation loads later and the mod has no other mod as a master; with one, the copy can
-hold that mod's change, so the record stays in the note (0.5.2).
+such a record out when the Creation loads later and the mod has no other mod or Creation as a master; with one, the
+copy can hold that master's change, so the record stays in the note (0.5.2).
 
 A `--conflicts` file that doesn't hold the same Creations as your load order (one was turned on or off since, or
 sf-mod-check ran by hand) gives a caution that names them. Moves that rest on an estimate are then held back.

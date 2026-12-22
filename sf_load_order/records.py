@@ -57,8 +57,8 @@ ctx.results["records"] (for recommend.py and the report):
              "creation": the loser is a Creation, which sf-mod-check compares as if it loads before every mod, so
              which of the two wins isn't known (sides),
              "carried": a creation entry whose winner only carries an unchanged copy of the record (an ITM),
-             "carried_from_game": and that copy is the game's own version, since the winner has no mod as a master: then
-             nothing is lost when the Creation loads later,
+             "carried_from_game": and that copy is the game's own version, since the winner has no mod or Creation as a
+             master: then nothing is lost when the Creation loads later,
              "fields": [{"field", "label", "weight", "winner_changed_too", "loser_value", "winner_value",
                          "differences": [str]}]}],
    "pairs": [{"loser", "winner", "winner_official", "advice", "label", "mod", "records": [index into lost],
@@ -284,7 +284,7 @@ def analyse(cj, lo):
                      "winner_official": winner.lower() in official,
                      "creation": creation, "carried": carried,
                      "carried_from_game": carried and winner.lower() in need and all(
-                         m in official or inputs.is_official(m) for m in need[winner.lower()]),
+                         inputs.is_official(m) for m in need[winner.lower()]),
                      "outcome": _outcome((e.get("RecordType") or ""), fields), "fields": fields})
 
     # sf-mod-check's WinnerOfficial on a lost entry (like the Official flag in loadOrder) makes the pair a BlueprintShips
