@@ -511,7 +511,10 @@ def analyse(lo, cache):
         for k, v in views.items():
             if k != "(game)":
                 orphan_scan.update(v)
-        orphan_scan.update(game_view if trusted else ba2s_in(lo.documents))
+        # Data isn't this load order's when it doesn't match, but the Creations folder always is (game_view: a name in
+        # both folders is Data's, so the copy in Documents isn't a leftover)
+        orphan_scan.update(game_view if trusted else {
+            n: f for n, f in game_view.items() if lo.documents and os.path.dirname(f) == lo.documents})
     owned, taken = assign(mine, lambda p: views[view_key(p)])
 
     # archives that start with an enabled plugin's name but don't fit the rule, and archives nobody loads

@@ -241,6 +241,15 @@ class DocumentsFolder(unittest.TestCase):
             r = archives.analyse(lo, archives.Cache())
         self.assertEqual(r["plugins"]["Roomy.esm"]["paths"], [mine])
 
+    def test_the_second_copy_is_no_leftover_when_data_doesnt_match(self):
+        with tempfile.TemporaryDirectory() as d:
+            lo = self.build(d, "vortex")
+            fixtures.ba2(os.path.join(lo.data, "Roomy - Main.ba2"), {"scripts\\s.pex": b"creation"})
+            fixtures.plugin(os.path.join(lo.data, "Other.esm"))  # another profile's plugin is deployed
+            r = archives.analyse(lo, archives.Cache())
+        self.assertFalse(r["data_checked"])
+        self.assertEqual([os.path.basename(o["archive"]) for o in r["orphans"]], ["Idle - Main.ba2"])
+
 
 class Vortex(unittest.TestCase):
     def test_orphans_only_when_data_matches(self):
