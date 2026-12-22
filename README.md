@@ -802,8 +802,8 @@ RESULT: 1 save(s) matched against 3 order file(s)
 ```
 
 `from-save` makes the plugin list of the save into a load order. The three lists in the save keep their order; how
-they mix is estimated, with each order file in `--orders` casting a vote, and with the plugins' masters from `--data`
-when it is given. It writes, to `--out` (default `sf-load-order-from-save`, apart from the main run's `sf-load-order-report`):
+they mix is estimated, with each order file in `--orders` casting a vote, and with the plugins' masters when `--data`
+is given. It writes, to `--out` (default `sf-load-order-from-save`, apart from the main run's `sf-load-order-report`):
 
 - `plugins.txt`, in the game's format (CRLF, a `*` on every plugin, the game's own plugins left out), when `--format`
   is `plugins-txt` or `both` (the default),
@@ -817,7 +817,8 @@ the run would replace the load order the game reads.
 
 The report says how sure each place is (`official`, `exact` and `masters` are fixed by the save and the game's rules,
 `votes` by your order files, `sort` was chosen to break a tie, `guessed` has no order file to go by; the report lists the `sort` and `guessed` places together as **Unsure places**,
-and the RESULT line counts them as unsure) and ends with **What you need**: each plugin marked as installed (found in `--data`), a Creation (with its
+and the RESULT line counts them as unsure) and ends with **What you need**: each plugin marked as installed (with `--data`: found there, or in
+the Creations folder `Documents\My Games\Starfield\Data`), a Creation that isn't in either (with its
 name: get it from the Creations menu in the game), or not found. With `--vortex-profile <name>` (and
 `--vortex-exports` when the exports aren't in the default folder), it also names the installed Vortex mod that holds
 each plugin not found in Data, and says when that mod isn't enabled in the profile.
@@ -1066,7 +1067,6 @@ before you post it.
 These are known and left as they are in 0.5.1, because they need an unusual setup or cause no harm:
 
 - Two Bethesda Creations that change the same record are not reported, because sf-mod-check lists no such pair.
-- `from-save` looks only in `--data` for plugin files, so a Creation that is only in the Creations folder in Documents isn't counted as installed in "What you need".
 - The `BlueprintShips-` file of an enabled Creation is placed last, but it isn't checked like a mod: its masters and archives aren't looked at. Its records are compared only when it has a Bethesda name (`BlueprintShips-SFBGSxxx.esm` or `BlueprintShips-SFTAxx.esm`), since sf-mod-check loads only those by itself.
 - A game update that adds an official master (a file in the game's own Data folder) needs a new release of this tool: until then it is treated as a mod. `from-save` marks every `BlueprintShips-` file and the official files with the same "official" place label.
 - `from-save`: the order of the three lists together (full, medium, light) isn't in a save; it is estimated from your order files and the plugins' masters. A place marked `sort` or `guessed` may be wrong; the report counts them.

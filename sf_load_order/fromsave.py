@@ -2,8 +2,8 @@
 
 The save's three plugin lists are mixed into one estimated order (estimate.py, helped by the order files in --orders
 and, with --data, the plugins' masters). It writes the files, prints a short report (how sure each place is, the
-unsure places, marked sort or guessed) and a "What you need" list: each plugin installed (found in --data), a Creation, in a
-Vortex mod (--vortex-profile) or not found.
+unsure places, marked sort or guessed) and a "What you need" list: each plugin installed (with --data: found there or
+in the Creations folder in Documents), a Creation, in a Vortex mod (--vortex-profile) or not found.
 
 Exit codes: 0 done; 2 couldn't run (bad options, no sf-save-reader, unreadable save, nothing could be written).
 """
@@ -14,6 +14,7 @@ import sys
 import traceback
 
 from . import BYLINE, estimate, inputs, log, orderfiles, paths, plugin_header, savefile, writers
+from .model import LoadOrder
 
 SECTION = "from-save"
 FORMATS = ("plugins-txt", "vortex", "both")
@@ -43,7 +44,8 @@ def parser():
                    help="a folder of load order files (plugins.txt copies, Vortex load order files, "
                         "sf-log-collector zips) that vote on the order; may be given more than once")
     p.add_argument("--data", metavar="FOLDER",
-                   help="the game's Data folder: finds which plugins are installed and reads their masters")
+                   help="the game's Data folder: finds which plugins are installed (there, or in the Creations "
+                        "folder in Documents) and reads their masters")
     p.add_argument("--vortex-profile", metavar="NAME",
                    help="a Vortex profile: names the installed Vortex mod that holds each plugin you need "
                         "(its newest Modlist Backup export set)")
@@ -88,11 +90,12 @@ def _vortex_mods(args, env=None):
     return held, None
 
 
-def what_you_need(save, est, data, held):
+def what_you_need(save, est, where, documents, held):
     """[{name, status, detail}] for every plugin of the save but the official ones, in the estimated order.
+    where: {lower name: full path} of the plugins found (inputs._find_plugins), None without --data; documents: the
+    Creations folder in Documents, or None.
     status: installed, creation, vortex, vortex-off, not-found or unknown (no --data and no Vortex answer)."""
     by = {p.name.lower(): p for p in save.plugins}
-    present = inputs.listing(data) if data else None
     rows = []
     for n in est.order:
         low = n.lower()
@@ -101,8 +104,10 @@ def what_you_need(save, est, data, held):
         sp = by[low]
         mods = held.get(low, [])
         row = {"name": n, "status": "unknown", "detail": ""}
-        if present is not None and low in present:
+        if where and low in where:
             row["status"] = "installed"
+            if documents and os.path.dirname(where[low]) == documents:
+                row["detail"] = f"in {documents}"
         elif sp.creation_name or sp.creation_id:
             row["status"] = "creation"
             row["detail"] = f"{sp.creation_name or sp.creation_id}: {CREATIONS_HINT}"
@@ -111,7 +116,7 @@ def what_you_need(save, est, data, held):
             row["status"] = "vortex" if on else "vortex-off"
             row["detail"] = ("in the Vortex mod " + (on or [m for m, _ in mods])[0] +
                              ("" if on else " (installed, not enabled in this profile)"))
-        elif present is not None:
+        elif where is not None:
             row["status"] = "not-found"
             row["detail"] = "not in the Data folder; install the mod that holds it"
         rows.append(row)
@@ -156,9 +161,12 @@ def report_lines(save, est, need, notes, written):
     kinds = {"installed": "installed", "creation": "a Creation", "vortex": "in a Vortex mod",
              "vortex-off": "in a Vortex mod that is not enabled", "not-found": "not found", "unknown": "not checked"}
     todo = [r for r in need if r["status"] != "installed"]
-    n_ok = len(need) - len(todo)
+    n_docs = sum(1 for r in need if r["status"] == "installed" and r["detail"])
+    n_ok = len(need) - len(todo) - n_docs
     if n_ok:
         lines.append(f"  {n_ok} plugin(s) installed in Data.")
+    if n_docs:
+        lines.append(f"  {n_docs} plugin(s) installed in the Creations folder in Documents.")
     if not need:
         lines.append("  (no mod plugins in this save)")
     for r in todo:
@@ -222,15 +230,17 @@ def run(args, env=None):
         notes.append(f"sf-save-reader read the save with {len(save.warnings)} warning(s), so its plugin list may "
                      f"be incomplete or wrong: {save.warnings[0]}. Check: run sf-save-reader dump on the save and "
                      "read its warnings before you use this order.")
-    headers = None
+    headers = where = None
+    found = LoadOrder("plugins.txt", data=args.data)
     if args.data:
+        _present, where, _docs = inputs._find_plugins(found, env)  # as the main run finds them
         names = [p.name for p in save.plugins if not inputs.placed_by_game(p.name)]
-        headers = estimate.read_headers(args.data, names)
+        headers = estimate.read_headers(where, names)
     est = estimate.estimate(save, files, headers)
     held, vnote = _vortex_mods(args, env)
     if vnote:
         notes.append(vnote)
-    need = what_you_need(save, est, args.data, held)
+    need = what_you_need(save, est, where, found.documents, held)
     try:
         os.makedirs(args.out, exist_ok=True)
     except (OSError, ValueError) as e:

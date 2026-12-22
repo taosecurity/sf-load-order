@@ -7,8 +7,10 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 from sf_load_order import cli, fromsave
+from tests import fixtures
 
 DUMP = {"schemaVersion": 1, "save": {
     "PlayerName": "Test Pilot", "PlayerLevel": 12, "SaveTimeUtc": "2026-01-02T03:04:05Z",
@@ -49,7 +51,8 @@ class FromSaveTests(unittest.TestCase):
     def go(self, *extra):
         argv = ["from-save", self.save, "--sf-save-reader", self.reader, "--out", self.out, "--quiet"] + list(extra)
         buf = io.StringIO()
-        with contextlib.redirect_stdout(buf):
+        with contextlib.redirect_stdout(buf), mock.patch("sf_load_order.paths.shell_documents",
+                                                         return_value=os.path.join(self.tmp, "Documents")):
             code = cli.main(argv)
         return code, buf.getvalue()
 
@@ -160,6 +163,29 @@ class FromSaveTests(unittest.TestCase):
         txt = self.read("from-save-report.txt").decode()
         self.assertIn("What you need:", txt)
         self.assertIn("Beta.esm: not found", txt)
+
+    def test_a_creation_in_documents_is_installed(self):
+        # 0.5.1 looked only in --data, and said to get such a Creation from the Creations menu
+        data = os.path.join(self.tmp, "Data")
+        docs = os.path.join(self.tmp, "Documents", "My Games", "Starfield", "Data")
+        fixtures.plugin(os.path.join(data, "Starfield.esm"))
+        fixtures.plugin(os.path.join(data, "Alpha.esm"))
+        fixtures.plugin(os.path.join(docs, "Gamma.esm"), masters=["Starfield.esm", "Beta.esm"], kind="L")
+        code, _ = self.go("--data", data, "--json")
+        self.assertEqual(code, 0)
+        d = json.loads(self.read("from-save.json"))
+        need = {r["name"]: r for r in d["what_you_need"]}
+        self.assertEqual((need["Gamma.esm"]["status"], need["Gamma.esm"]["detail"]), ("installed", "in " + docs))
+        self.assertEqual((need["Alpha.esm"]["status"], need["Alpha.esm"]["detail"]), ("installed", ""))
+        txt = self.read("from-save-report.txt").decode()
+        self.assertIn("  1 plugin(s) installed in Data.\r\n  1 plugin(s) installed in the Creations folder in "
+                      "Documents.\r\n", txt)
+        self.assertNotIn("Creations menu", txt)
+        order = [e["name"] for e in d["order"]]  # its masters are read there too
+        self.assertLess(order.index("Beta.esm"), order.index("Gamma.esm"))
+        self.go("--json")  # without --data nothing is looked up, as before
+        need = {r["name"]: r for r in json.loads(self.read("from-save.json"))["what_you_need"]}
+        self.assertEqual(need["Gamma.esm"]["status"], "creation")
 
     def test_no_data_says_not_checked(self):
         self.go()

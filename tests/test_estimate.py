@@ -220,7 +220,8 @@ class ReadHeadersTests(unittest.TestCase):
             f.write(b"TES4" + struct.pack("<IIIIHH", len(body), 0, 0, 0, 0, 0) + body)
         with open(os.path.join(self.tmp, "Junk.esm"), "wb") as f:
             f.write(b"not a plugin")
-        got = estimate.read_headers(self.tmp, ["alpha.esm", "Plain.esp", "Junk.esm", "Missing.esm"])
+        got = estimate.read_headers({n.lower(): os.path.join(self.tmp, n) for n in os.listdir(self.tmp)},
+                                    ["alpha.esm", "Plain.esp", "Junk.esm", "Missing.esm"])
         self.assertEqual(got["alpha.esm"], (["Starfield.esm"], True))
         self.assertEqual(got["plain.esp"], ([], False))
         self.assertEqual(got["junk.esm"], ([], None))

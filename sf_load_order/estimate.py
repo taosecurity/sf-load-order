@@ -28,7 +28,7 @@ plugin of another list); a plugin with no votes must be ordered against every pl
 that has no votes counts as that plugin's guess, and doesn't make every plugin of the other lists "sort".
 
   estimate(save, order_files, headers=None) -> Estimate
-  read_headers(data_folder, names)          -> {lower name: (masters, is_master)} for the plugins found there
+  read_headers(where, names)                -> {lower name: (masters, is_master)} for the plugins found
 """
 import os
 
@@ -70,21 +70,20 @@ class Estimate:
                 "files_used": self.files_used, "with_data": self.with_data}
 
 
-def read_headers(data_folder, names):
-    """{lower name: (masters, is_master)} for each of names whose file is in data_folder (plugin_header.read). A
-    plugin whose file isn't there is left out; one whose header can't be read gets ([], None)."""
-    present = inputs.listing(data_folder)
+def read_headers(where, names):
+    """{lower name: (masters, is_master)} for each of names whose file is in where, {lower name: full path}
+    (plugin_header.read). A plugin that isn't there is left out; one whose header can't be read gets ([], None)."""
     out = {}
     for n in names:
-        real = present.get(n.lower())
-        if not real:
+        path = where.get(n.lower())
+        if not path:
             continue
-        kind, masters, flags = plugin_header.read(os.path.join(data_folder, real))
+        kind, masters, flags = plugin_header.read(path)
         if kind in (None, "?"):
             out[n.lower()] = ([], None)
         else:
-            out[n.lower()] = (list(masters or []), plugin_header.is_master(real, flags or 0))
-    log.info(SECTION, f"headers read for {len(out)} of {len(names)} plugins from {data_folder}")
+            out[n.lower()] = (list(masters or []), plugin_header.is_master(os.path.basename(path), flags or 0))
+    log.info(SECTION, f"headers read for {len(out)} of {len(names)} plugins")
     return out
 
 
