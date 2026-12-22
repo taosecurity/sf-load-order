@@ -428,6 +428,12 @@ def _text(kind, owner, where, n, ex):
                 f"replaces the script for both mods: {ex}.",
                 "Give this build's scripts their own names (a prefix of its own), or leave out the copies the other "
                 "mod already ships.")
+    # a mod manager deploys into Data, so its rules never reach a copy in the Creations folder (always a loose one)
+    docs_fix = ("Remove the copy in that folder (Documents\\My Games\\Starfield\\Data) if nothing needs it, or give this "
+                "build's files their own paths.") if owner == DOCS_OWNER else None
+    if kind == "differ" and docs_fix:
+        return (f"{owner} ships a loose copy of {n} path(s) this build ships, with different content: both copies stay "
+                f"installed, and which one the game uses isn't proven: {ex}.", docs_fix)
     if kind == "differ":
         return (f"{owner} ships {a} copy of {n} path(s) this build ships, with different content: "
                 + ("the mod manager's rules decide which loose copy is deployed" if where == "loose"
@@ -442,8 +448,8 @@ def _text(kind, owner, where, n, ex):
     if kind == "hidden":
         return (f"{owner} ships a loose copy of {n} path(s) this build ships in an archive, with different content: "
                 f"a loose copy beats every archive, so this build's copy never shows, whatever the load order: {ex}.",
-                f"Ship these files loose and let them win over {owner}'s (the mod manager's rules), or give this "
-                "build's files their own paths.")
+                docs_fix or (f"Ship these files loose and let them win over {owner}'s (the mod manager's rules), or "
+                             "give this build's files their own paths."))
     if kind == "master-differ":
         return (f"This build overrides {n} file(s) of {owner}, which it is built on, with different content "
                 f"({where}): {ex}.", "Check that these overrides are meant.")

@@ -452,6 +452,43 @@ class PluginsTxt(unittest.TestCase):
         self.assertNotIn("(loose) (loose)", json.dumps(j))
         self.assertNotIn("(loose) ships a loose", json.dumps(j))
 
+    def test_a_differing_file_in_the_creations_folder_isnt_the_mod_managers(self):
+        """0.5.2: a mod manager deploys into Data, so its rules don't settle a copy in the Creations folder."""
+        with tempfile.TemporaryDirectory() as t:
+            data, ptxt = fixtures.game(os.path.join(t, "game"), {"Other.esm": {}})
+            creations = os.path.join(t, "Documents", "My Games", "Starfield", "Data")
+            for folder, names in ((data, ("indata",)), (creations, ("indocs", "archived"))):
+                os.makedirs(os.path.join(folder, "meshes"))
+                for n in names:
+                    with open(os.path.join(folder, "meshes", n + ".nif"), "wb") as f:
+                        f.write(b"installed")
+            ba2 = os.path.join(t, "New - Main.ba2")
+            fixtures.ba2(ba2, {"meshes\\archived.nif": b"new"})
+            with open(ba2, "rb") as f:
+                packed = f.read()
+            z = make_zip(os.path.join(t, "New-1.0.zip"), {
+                "New.esm": ("plugin", ("Starfield.esm",)), "meshes/indata.nif": b"new", "meshes/indocs.nif": b"new",
+                "New - Main.ba2": packed})
+            out = os.path.join(t, "out")
+            with mock.patch("sf_load_order.paths.shell_documents", return_value=os.path.join(t, "Documents")):
+                code, text, _e = run_cli("candidate", z, "--plugins-txt", ptxt, "--data", data, "--no-state",
+                                         "--out", out)
+            self.assertEqual(code, 0, text)
+            with open(os.path.join(out, "report.json"), encoding="utf-8") as f:
+                got = {(f["data"]["mod"], f["data"]["kind"]): f for f in json.load(f)["findings"]
+                       if f["data"].get("kind") in ("differ", "hidden")}
+        docs = "the Creations folder in Documents"
+        self.assertEqual(set(got), {("the Data folder", "differ"), (docs, "differ"), (docs, "hidden")})
+        self.assertIn("the mod manager's rules decide", got["the Data folder", "differ"]["text"])
+        self.assertIn("both copies stay installed, and which one the game uses isn't proven: meshes\\indocs.nif",
+                      got[docs, "differ"]["text"])
+        self.assertIn("this build's copy never shows", got[docs, "hidden"]["text"])
+        for kind in ("differ", "hidden"):
+            f = got[docs, kind]
+            self.assertNotIn("mod manager", f["text"] + f["fix"])
+            self.assertTrue(f["fix"].startswith("Remove the copy in that folder (Documents\\My Games\\Starfield\\Data)"),
+                            f["fix"])
+
     def test_upgrade_over_its_older_copy(self):
         """0.2.2: with a plain Plugins.txt and the build's older copy installed, Data's loose files aren't compared
         (no script or differ problem for the older copy's files) and one data-unsorted caution says so."""
