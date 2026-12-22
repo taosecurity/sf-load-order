@@ -782,6 +782,20 @@ class DocumentsFolder(unittest.TestCase):
             got = candidate.installed_files(lo, set())[0]
         self.assertEqual(got["textures\\t.dds"][0][3], loose_file)
 
+    def test_a_plugin_and_its_archive_in_different_game_folders(self):
+        """code review round 3: a Creation's plugin copied into Data still loads its archive in Documents."""
+        from sf_load_order import model
+        with tempfile.TemporaryDirectory() as d:
+            data, docs = os.path.join(d, "Data"), os.path.join(d, "Docs", "Data")
+            os.makedirs(docs)
+            path = fixtures.plugin(os.path.join(data, "Roomy.esm"))
+            full = os.path.join(docs, "Roomy - Main.ba2")
+            fixtures.ba2(full, {"scripts\\s.pex": b"1"})
+            lo = model.LoadOrder("plugins.txt", data=data, documents=docs,
+                                 plugins=[model.Plugin("Roomy.esm", True, path=path, kind="F", masters=[])])
+            got = candidate.installed_files(lo, set())[0]
+        self.assertEqual(got[("archive", full)], ("Roomy.esm", ["Roomy.esm"]))
+
 
 class Parsers(unittest.TestCase):
     def test_help_exits_0(self):

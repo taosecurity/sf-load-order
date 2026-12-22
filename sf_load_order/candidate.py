@@ -342,12 +342,12 @@ def installed_files(lo, build_names, build_stems=()):
             if not (p.endswith(loose.SKIP_EXT) or loose.DOC.search(p)):
                 out[p].append((DATA_OWNER, [], "loose", full))
     mine = [p for p in lo.plugins if p.enabled and not p.dropped and not archives.is_official(p) and p.path]
+    view = archives.game_ba2s(lo)  # a plugin and its archives can be in different game folders
     for p in mine:
         if p.name.lower() in build_names:
             replaced.append(p.name)
             continue
         checked += 1
-        view = archives.ba2s_in(os.path.dirname(p.path))
         owned, _taken = archives.assign([p], lambda _p: view)
         for full in owned.get(p.name, []):
             out[("archive", full)] = (p.name, [p.name])
