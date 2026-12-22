@@ -10,6 +10,8 @@ own folder (MO2's mods folder, or Vortex's staging folder), so it is skipped for
     the same (SHA-1, texture pixel data for .dds as archives.py compares them).
   - Stray files: loose files in Data that no enabled mod ships, counted by folder and named by source rules. Only
     when the mod list is complete: MO2 (it never copies mods into Data), or Vortex when Data matches the load order.
+  - Loose files in the Creations folder in Documents: the archived files they hide, and the ones a mod or Data has
+    too with other content (which copy the game uses isn't proven, so both places are named).
 
 Hashes are cached per file (full path + size + modification time) in <state>\\cache\\loose.json; --no-state keeps
 them in memory only. For Vortex, the deployment record (vortex_deploy.py) names each deployed file's mod; download archives are never read.
@@ -362,6 +364,16 @@ def analyse(lo, cache, arc_cache, arc_result):
             if p in dsub:
                 view[p] = ("(no mod)", dsub[p])
 
+    # the Creations folder in Documents: files only there join the view; the others are named
+    docs, in_both = data_files(lo.documents)[0] if lo.documents else {}, []
+    for p, full in sorted(docs.items()):
+        if p not in view:
+            view[p] = ("(Documents)", full)
+        elif not (p.endswith(SKIP_EXT) or DOC.search(p)):
+            a, b = info(full), info(view[p][1])
+            if not a or not b or (a["crc"], a["size"]) != (b["crc"], b["size"]):
+                in_both.append({"path": p, "other": view[p][1]})
+
     # loose files hiding archived ones
     src = archives.archived_sources(lo, arc_result, arc_cache)
     modof = {}
@@ -387,7 +399,7 @@ def analyse(lo, cache, arc_cache, arc_result):
                       f"{len(hide_list)} hide group(s), stray "
                       + (str(stray["count"]) if stray else "not checked (Data doesn't match this load order)"))
     return {"pairs": pair_list, "paths": out_paths, "hides": hide_list, "stray": stray, "data_checked": stray_ok,
-            "mods": len(mods)}
+            "mods": len(mods), "documents_both": in_both}
 
 
 def _findings(report, lo, r):
@@ -419,9 +431,16 @@ def _findings(report, lo, r):
                            f"copies, so it doesn't matter which wins: " + "; ".join(names[:10])
                            + (f"; and {len(names) - 10} more" if len(names) > 10 else "") + ".", None, [],
                            {"pairs": [pr["mods"] for pr in quiet]}))
+    both = r["documents_both"]
+    if both:
+        shown = ", ".join(x["path"] for x in both[:SAMPLES]) + (" and more" if len(both) > SAMPLES else "")
+        report.add(Finding("caution", SECTION, f"{len(both)} loose file(s) in {lo.documents} are also in a mod or the "
+                           f"game's Data folder with other content: {shown}. Which copy the game uses isn't proven.",
+                           "Keep one copy of each file.", [], {"files": both[:200]}))
     base_same, base_n = 0, 0
     for h in r["hides"]:
-        who = {"(Data)": "Loose files in Data", "(no mod)": "Loose files no mod ships",
+        who = {"(Data)": "Loose files in Data", "(Documents)": f"Loose files in {lo.documents}",
+               "(no mod)": "Loose files no mod ships",
                "(Vortex's rules)": "Loose files (deployed copy decided by Vortex's rules)"}.get(
             h["loose"], f"Loose files from {h['loose']}")
         if h["archive"] == "(base game)":

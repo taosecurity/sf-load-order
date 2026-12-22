@@ -514,6 +514,8 @@ def _header_facts(ctx, paths):
         if lo.profile:
             facts.append(("Profile", lo.profile))
         facts.append(("Data folder", lo.data or "not found"))
+        if lo.documents:
+            facts.append(("Creations", lo.documents))
         for role, p in (lo.files or {}).items():
             facts.append(("File read", f"{p} ({INPUT_WORD.get(role, role)})"))
     depth = getattr(ctx.args, "depth", None) or "medium"

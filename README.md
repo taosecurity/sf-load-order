@@ -230,6 +230,12 @@ The game's Data folder is found in this order:
 If you have more than one copy, or the game is somewhere else, give `--data` (for example
 `--data "D:\Games\Starfield\Data"`).
 
+The game keeps the Creations you get from its Creations menu in a second folder,
+`Documents\My Games\Starfield\Data`. When that folder exists, sf-load-order reads it after the Data folder (0.5.0):
+the plugins, their masters and archives, and the loose files. It looks in the Documents folder Windows shows for your
+account, then in `%USERPROFILE%\Documents` and `%OneDrive%\Documents`, and uses the first one that has the folder. The
+top of the report names it.
+
 ## What each check means
 
 Each finding has a level: **problem** (fix it before playing), **caution** (look at it) or **note** (good to know).
@@ -260,9 +266,12 @@ and manage the order through Plugins.txt or your mod manager.
 
 Official files (the 12 files in the game's own Data folder: the base game and the DLC) load in the game's own fixed
 order and are not checked. Any other `SFBGS` file is a Bethesda Creation: the game lists it in `Plugins.txt` like a
-mod, so it is checked and ordered like one. The game keeps the Creations you get from its Creations menu in
-`Documents\My Games\Starfield\Data`, which this tool doesn't read: a Creation that isn't in the game's Data folder
-keeps its place in the order, and one note names it, but its file and masters aren't checked.
+mod, so it is checked and ordered like one. A plugin found in the Creations folder in Documents (see
+[The Data folder](#the-data-folder)) is a Creation whatever its name, and one note names the plugins read from there.
+When a plugin is in both folders, the report names both: a caution when the two files differ, since which copy the
+game loads isn't proven, and a note when they are identical. The checks then read the copy in the Data folder. A
+Bethesda Creation in neither folder keeps its place in the order, and one note names it, but its file and masters
+aren't checked.
 
 ### Patches built for an older master
 
@@ -382,6 +391,8 @@ needs each mod's own folder, so it runs for MO2 and Vortex sources, not for a pl
   With Vortex its own rules decide, and when the copy in Data matches one mod's copy, that mod is named.
 - Loose files that hide a file inside a loaded archive, and whether the content is the same.
 - Stray files: loose files in Data that no enabled mod ships, counted by folder.
+- Loose files in the Creations folder in Documents that a mod or Data has too, with other content (0.5.0). Which copy
+  the game uses isn't proven, so the caution names them and picks no winner.
 
 ### Vortex mod rules
 
@@ -974,7 +985,7 @@ Schema 1. Top-level keys:
 | `author`, `license`, `url` | Who made the tool, its license (`GPL-3.0`) and its project page. |
 | `generated` | When, as local time (`2026-11-19T21:30:00`). |
 | `counts` | `{"problem": n, "caution": n, "note": n}`. |
-| `load_order` | What was read: `source` (`plugins.txt`, `vortex` or `mo2`), `profile`, `files` (each input file by role), `data` (the Data folder), `mo2_instance` (0.3.2: the MO2 instance folder, which the record check may hand to sf-mod-check with `--mo2`; `null` for other sources, and on Linux for an ini whose folder values use backslashes), `plugins` (in load order: `name`, `enabled`, `official`, `listed`, `path`, `dropped`, `kind` F/M/L or `?`, `master` (0.3.0: true when the plugin counts as a master, see [Sorting](#sorting-a-load-order-sort)), `masters`; `kind` and `masters` are `null` for a file that wasn't read, such as a mod plugin of a Vortex profile that isn't deployed), `mods` (`name`, `enabled`, `path`, `plugins`, `priority`, `id`, `files_count`; `null` for a plain Plugins.txt) and `mods_note`. |
+| `load_order` | What was read: `source` (`plugins.txt`, `vortex` or `mo2`), `profile`, `files` (each input file by role), `data` (the Data folder), `documents` (0.5.0: the Creations folder in Documents; only there when the folder exists), `mo2_instance` (0.3.2: the MO2 instance folder, which the record check may hand to sf-mod-check with `--mo2`; `null` for other sources, and on Linux for an ini whose folder values use backslashes), `plugins` (in load order: `name`, `enabled`, `official`, `listed`, `path`, `dropped`, `kind` F/M/L or `?`, `master` (0.3.0: true when the plugin counts as a master, see [Sorting](#sorting-a-load-order-sort)), `masters`; `kind` and `masters` are `null` for a file that wasn't read, such as a mod plugin of a Vortex profile that isn't deployed), `mods` (`name`, `enabled`, `path`, `plugins`, `priority`, `id`, `files_count`; `null` for a plain Plugins.txt) and `mods_note`. |
 | `findings` | Worst first. Each: `level` (`problem`, `caution`, `note`), `section`, `text` (what is wrong), `fix` (what to do, or `null`), `plugins` (names it is about) and `data` (extra detail: counts, FormIDs, paths, a ready `accept_entry`). |
 | `sections` | Per section (`inputs`, `order`, `patches`, `clashes`, `archives`, `loose`, `rules`, `records`, `recommend`; a `candidate` run has `inputs` and `candidate`): `status` (`done`, `skipped`, `failed` or `missing`), `why` when it didn't run, and a few counts (for example `patches.built_for_old`, the plugins still built for an older kind of a master). |
 | `recommended` | The suggested order as plugin names, or `null` when none was worked out. |
@@ -1065,10 +1076,6 @@ These are known and left as they are in 0.4.4, because they need an unusual setu
   profile, can differ from what the game loads. Deploy and export again
   after each change, and don't copy a plugins.txt into the game folder while a mod manager manages it (it rewrites
   the file).
-- **MO2's view also holds one folder this tool doesn't read.** MO2 builds the Data folder it shows the game from
-  the real Data folder, each enabled mod and Overwrite, and also the real `Documents\My Games\Starfield\Data`
-  folder. sf-load-order doesn't read that last one (the game keeps its Creations there), so a file kept only there is
-  missing from its loose-file and record checks.
 - **MO2 record checks need sf-mod-check 0.16.0 or newer** (0.3.2). MO2 keeps each mod in its own folder and shows
   them to the programs it starts through a virtual Data folder. With `--mo2` and sf-mod-check 0.16.0 or newer,
   sf-load-order runs `sf-mod-check conflict --mo2 <folder> --profile <name>`, which reads those folders itself, so

@@ -15,9 +15,10 @@ doesn't fit ("<plugin> - Meshes.ba2", a Main03 after a missing Main02) won't loa
 ("_xbox", "_ps") and other languages' voices are left out on purpose: the PC game never loads them for English.
 Base-game and DLC archives aren't mod archives: replacing their files is what a mod is for.
 
-Where archives are looked for: next to where each plugin was found (its Data folder, or its Vortex staging folder),
-and for MO2 in the merged view MO2 gives the game (the Data folder, then each enabled mod's folder by priority, the
-higher priority winning a name).
+Where archives are looked for: next to where each plugin was found (its Vortex staging folder, or the game's Data
+folder together with the Creations folder in Documents, where Data's copy is used when both hold a name), and for
+MO2 in the merged view MO2 gives the game (those two folders, then each enabled mod's folder by priority, the higher
+priority winning a name).
 
 Each pair of plugins sharing archive paths gets one piece of advice:
   built     the winner lists the loser as a master, directly or through its masters: it's meant to win
@@ -393,6 +394,11 @@ def ba2s_in(folder):
         return {}
 
 
+def game_ba2s(lo):
+    """ba2s_in for the game's Data folder and the Creations folder in Documents; a name in both is Data's."""
+    return {**ba2s_in(lo.documents), **ba2s_in(lo.data)}
+
+
 def wanted_names(stem, view, language=LANGUAGE):
     """The archive names the game registers for a plugin stem (lower case), given the names present."""
     stem = stem.lower()
@@ -425,7 +431,8 @@ def assign(plugins, view_of):
 
 def data_matches(lo):
     """True when the Data folder holds this load order's mod plugins and no others (so Data describes it). Plugins the
-    game places itself don't count: a Creation's BlueprintShips file is in no list while the Creation is off."""
+    game places itself don't count: a Creation's BlueprintShips file is in no list while the Creation is off. Nor do
+    Creations found in Documents, which no deploy touches."""
     if not lo.data or not os.path.isdir(lo.data):
         return False
     try:
@@ -435,7 +442,8 @@ def data_matches(lo):
         return False
     listed = {p.name.lower() for p in lo.plugins}
     official = {p.name.lower() for p in lo.plugins if is_official(p)}
-    on = {p.name.lower() for p in lo.plugins if p.enabled and not p.dropped and not is_official(p)}
+    on = {p.name.lower() for p in lo.plugins if p.enabled and not p.dropped and not is_official(p)
+          and not lo.in_documents(p)}
     return (in_data - official) <= listed and on <= in_data
 
 
@@ -476,12 +484,11 @@ def analyse(lo, cache):
     loading = order_check.effective_order(lo)
     mine = [p for p in order_check.game_order(loading) if not is_official(p) and p.path and p.kind != "?"]
     block = order_check.master_block(order_check.load_rules(loading))
-    data = lo.data if lo.data and os.path.isdir(lo.data) else None
     trusted = lo.source != "vortex" or data_matches(lo)
-    data_view = ba2s_in(data)
+    game_view = game_ba2s(lo)
 
-    if lo.source == "mo2":  # MO2's merged view: Data, then each enabled mod's folder by priority
-        merged = dict(data_view)
+    if lo.source == "mo2":  # MO2's merged view: the game's folders, then each enabled mod's folder by priority
+        merged = dict(game_view)
         for m in _enabled_mods(lo):
             merged.update(ba2s_in(m.path))
         views = {"(mo2)": merged}
@@ -491,20 +498,20 @@ def analyse(lo, cache):
         orphan_scan = merged
     else:
         views = {}
+        game = {os.path.normcase(os.path.abspath(d)) for d in (lo.data, lo.documents) if d}
 
         def view_key(p):
-            return os.path.normcase(os.path.dirname(os.path.abspath(p.path)))
+            k = os.path.normcase(os.path.dirname(os.path.abspath(p.path)))
+            return "(game)" if k in game else k
         for p in mine:
             k = view_key(p)
             if k not in views:
-                views[k] = ba2s_in(os.path.dirname(p.path))
-        dk = os.path.normcase(os.path.abspath(data)) if data else None
+                views[k] = game_view if k == "(game)" else ba2s_in(os.path.dirname(p.path))
         orphan_scan = {}
         for k, v in views.items():
-            if k != dk:
+            if k != "(game)":
                 orphan_scan.update(v)
-        if trusted:
-            orphan_scan.update(data_view)
+        orphan_scan.update(game_view if trusted else ba2s_in(lo.documents))
     owned, taken = assign(mine, lambda p: views[view_key(p)])
 
     # archives that start with an enabled plugin's name but don't fit the rule, and archives nobody loads
@@ -619,14 +626,13 @@ def analyse(lo, cache):
 
 def archived_sources(lo, result, cache):
     """{path: (owner, archive full path)} for every file inside an archive that loads: the base game's and DLC's
-    archives in Data first ("Starfield - *" first, then the rest by name; an approximation, since the game's INI
+    archives in the game's folders first ("Starfield - *" first, then the rest by name; an approximation, since the game's INI
     lists set their order), then the mods' archives in plugin order. The later archive wins a path."""
     out = {}
-    data = lo.data if lo.data and os.path.isdir(lo.data) else None
     official_stems = {os.path.splitext(n)[0] for n in BASE} | {
         os.path.splitext(p.name)[0].lower() for p in lo.plugins if is_official(p)}
     mods = {a.lower() for _p, a in result.get("loaded", [])}
-    base = [(n, full) for n, full in ba2s_in(data).items()
+    base = [(n, full) for n, full in game_ba2s(lo).items()
             if full.lower() not in mods and not skipped_on_purpose(n) and is_base_archive(n, official_stems)]
     base.sort(key=lambda nf: (not nf[0].startswith("starfield - "), nf[0]))
     for _n, full in base:

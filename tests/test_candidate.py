@@ -764,6 +764,25 @@ class Records(unittest.TestCase):
         self.assertTrue(any("Deploy B in Vortex" in (f.fix or "") for f in found))
 
 
+class DocumentsFolder(unittest.TestCase):
+    def test_installed_reads_the_creations_folder(self):
+        """0.5.0: a Creation's archives and the loose files in Documents count as installed files."""
+        from sf_load_order import model
+        with tempfile.TemporaryDirectory() as d:
+            data, docs = os.path.join(d, "Data"), os.path.join(d, "Docs", "Data")
+            os.makedirs(data)
+            path = fixtures.plugin(os.path.join(docs, "Roomy.esm"))
+            fixtures.ba2(os.path.join(docs, "Roomy - Main.ba2"), {"scripts\\s.pex": b"1"})
+            loose_file = fixtures.on_disk(docs, "textures\\t.dds")
+            os.makedirs(os.path.dirname(loose_file))
+            with open(loose_file, "wb") as f:
+                f.write(b"1")
+            lo = model.LoadOrder("plugins.txt", data=data, documents=docs,
+                                 plugins=[model.Plugin("Roomy.esm", True, path=path, kind="F", masters=[])])
+            got = candidate.installed_files(lo, set())[0]
+        self.assertEqual(got["textures\\t.dds"][0][3], loose_file)
+
+
 class Parsers(unittest.TestCase):
     def test_help_exits_0(self):
         self.assertEqual(run_cli("--help")[0], 0)

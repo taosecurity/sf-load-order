@@ -333,9 +333,11 @@ def installed_files(lo, build_names, build_stems=()):
                 for full in alist:
                     out[("archive", full)] = (m.name, plugs)
         return out, replaced, checked, no_folder
-    data = lo.data if lo.data and os.path.isdir(lo.data) else None
-    if data:
-        sub, _top = loose.data_files(data)
+    folders = [d for d in (lo.documents, lo.data) if d and os.path.isdir(d)]
+    if folders:
+        sub = {}
+        for d in folders:  # a path in both is Data's
+            sub.update(loose.data_files(d)[0])
         for p, full in sub.items():
             if not (p.endswith(loose.SKIP_EXT) or loose.DOC.search(p)):
                 out[p].append((DATA_OWNER, [], "loose", full))

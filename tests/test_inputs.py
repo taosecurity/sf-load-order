@@ -9,7 +9,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from sf_load_order import cli, inputs, paths, writers  # noqa: E402
+from sf_load_order import cli, inputs, model, paths, writers  # noqa: E402
 from tests import fixtures  # noqa: E402
 
 OFF = fixtures.OFFICIAL  # Starfield, ShatteredSpace, SFBGS003/004/006/007/008
@@ -227,8 +227,8 @@ class Rules(unittest.TestCase):
                                                                  ("BlueprintShips-Mine.esm", True)])
 
     def test_a_creation_outside_data_is_a_note_not_a_problem(self):
-        # 0.4.2 review round 2: the game keeps Creations from its Creations menu in My Games\Starfield\Data, which
-        # this tool doesn't read, so a Creation missing from Data is one note; a mod missing from Data stays a problem
+        # 0.4.2 review round 2: the game keeps Creations from its Creations menu in My Games\Starfield\Data, so a
+        # Creation that isn't found is one note; a mod missing from Data stays a problem
         from sf_load_order.model import LoadOrder, Plugin
         lo = LoadOrder("plugins.txt", data="Data", plugins=[
             Plugin("Starfield.esm", True, official=True, path="Data/Starfield.esm"), Plugin("SFBGS021.esm", True),
@@ -552,6 +552,90 @@ class MO2(Base):
         lo = self.ok("--mo2", self.inst, "--data", self.data)
         self.assertIsNone(lo.mods)
         self.assertIn("modlist.txt", lo.mods_note)
+
+
+class DocumentsFolder(Base):
+    """Documents\\My Games\\Starfield\\Data, where the game keeps the Creations from its Creations menu (0.5.0)."""
+
+    def setUp(self):
+        super().setUp()
+        self.data, _ = fixtures.game(os.path.join(self.t, "Game"), {"ModA.esm": {"masters": ["roomy.esm"]}})
+        self.env["USERPROFILE"] = os.path.join(self.t, "User")
+        self.docs = os.path.join(self.t, "User", "Documents", "My Games", "Starfield", "Data")
+        self.pt = write(os.path.join(self.t, "Plugins.txt"),
+                        "*SFBGS021.esm\n*roomy.esm\n*BlueprintShips-roomy.esm\nidle.esm\n*ModA.esm\n")
+
+    def creations(self):
+        fixtures.plugin(os.path.join(self.docs, "SFBGS021.esm"), masters=["Starfield.esm"], kind="M")
+        for n in ("Roomy.esm", "BlueprintShips-Roomy.esm", "Idle.esm", "BlueprintShips-Idle.esm", "NotListed.esm"):
+            fixtures.plugin(os.path.join(self.docs, n), masters=["Starfield.esm"])
+
+    def kinds(self, lo):
+        return {f.data.get("kind"): f for f in inputs.findings(lo) if f.data.get("kind")}
+
+    def check(self, lo):
+        self.assertEqual(lo.documents, self.docs)
+        mods = [p for p in lo.plugins if p.name not in OFF]
+        self.assertEqual([(p.name, p.enabled) for p in mods],
+                         [("SFBGS021.esm", True), ("Roomy.esm", True), ("Idle.esm", False), ("ModA.esm", True),
+                          ("BlueprintShips-Roomy.esm", True)])  # the Creation's ship file loads last, whatever its name
+        self.assertTrue(mods[-1].official and not any(p.dropped for p in mods))
+        self.assertEqual((mods[0].path, mods[0].kind, mods[0].masters),
+                         (os.path.join(self.docs, "SFBGS021.esm"), "M", ["Starfield.esm"]))
+        fs = inputs.findings(lo)
+        self.assertFalse([f.text for f in fs if f.level == "problem"])
+        note = self.kinds(lo)["documents"]
+        self.assertEqual((note.level, note.plugins),
+                         ("note", ["SFBGS021.esm", "Roomy.esm", "Idle.esm", "BlueprintShips-Roomy.esm"]))
+        self.assertIn(self.docs, note.text)
+
+    def test_plugins_txt(self):
+        self.creations()
+        self.check(self.ok("--plugins-txt", self.pt, "--data", self.data))
+
+    def test_vortex(self):
+        self.creations()
+        path = fixtures.vortex_loadorder(os.path.join(self.t, "lo.json"), [
+            ("SFBGS021.esm", True), ("roomy.esm", True), ("Idle.esm", False), ("ModA.esm", True)])
+        self.check(self.ok("--vortex-loadorder", path, "--data", self.data))
+
+    def test_mo2_mods_win_over_both_folders(self):
+        self.creations()
+        fixtures.plugin(os.path.join(self.data, "Roomy.esm"))
+        inst = fixtures.mo2(os.path.join(self.t, "MO2"), "Default", [("M", True, {"Roomy.esm": {"kind": "L"}})])
+        prof = os.path.join(inst, "profiles", "Default")
+        write(os.path.join(prof, "plugins.txt"), "*SFBGS021.esm\n*Roomy.esm\n")
+        write(os.path.join(prof, "loadorder.txt"), "SFBGS021.esm\nRoomy.esm\n")
+        lo = self.ok("--mo2", inst, "--data", self.data)
+        self.assertEqual(self.by_name(lo, "Roomy.esm").path, os.path.join(inst, "mods", "M", "Roomy.esm"))
+        self.assertEqual(self.by_name(lo, "SFBGS021.esm").path, os.path.join(self.docs, "SFBGS021.esm"))
+        self.assertNotIn("both-folders", self.kinds(lo))
+
+    def test_a_plugin_in_both_folders_names_both(self):
+        self.creations()
+        fixtures.plugin(os.path.join(self.data, "Roomy.esm"), masters=["Starfield.esm"])
+        lo = self.ok("--plugins-txt", self.pt, "--data", self.data)
+        self.assertEqual(self.by_name(lo, "Roomy.esm").path, os.path.join(self.data, "Roomy.esm"))
+        f = self.kinds(lo)["both-folders"]
+        self.assertEqual((f.level, f.plugins, f.data["same"]), ("note", ["Roomy.esm"], True))
+        fixtures.plugin(os.path.join(self.data, "Roomy.esm"), masters=["Starfield.esm"], author="older")
+        f = self.kinds(self.ok("--plugins-txt", self.pt, "--data", self.data))["both-folders"]
+        self.assertEqual((f.level, f.data["same"]), ("caution", False))
+        self.assertIn(self.data, f.text)
+        self.assertIn(self.docs, f.text)
+        self.assertIn("isn't proven", f.text)
+
+    def test_without_the_folder(self):
+        lo = self.ok("--plugins-txt", self.pt, "--data", self.data)
+        self.assertIsNone(lo.documents)
+        self.assertEqual(self.kinds(lo), {})
+        self.assertNotIn("documents", model.Report("test", lo).to_dict()["load_order"])
+        self.assertIn("no such folder was found", next(f.text for f in inputs.findings(lo) if "Creation" in f.text))
+
+    def test_data_option_naming_the_folder_itself(self):
+        self.creations()
+        lo = self.ok("--plugins-txt", self.pt, "--data", self.docs)
+        self.assertEqual((lo.data, lo.documents), (self.docs, None))
 
 
 class TestFile(Base):

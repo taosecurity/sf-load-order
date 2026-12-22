@@ -3,6 +3,7 @@
 LoadOrder comes from inputs. Findings come from each check. A Report holds both and is what report.json writes.
 """
 import dataclasses
+import os
 from dataclasses import dataclass, field
 
 SCHEMA_VERSION = 1
@@ -49,10 +50,17 @@ class LoadOrder:
     mods: list = None                            # [Mod] or None when the source has no mod manager
     mods_note: str = None                        # why mods is None
     mo2_instance: str = None                     # the MO2 instance folder (source "mo2")
+    documents: str = None                        # Documents\My Games\Starfield\Data, where the game keeps the
+                                                 # Creations from its Creations menu; None when there is none
 
     def enabled(self):
         """Names of the plugins that load, in load order (official masters included)."""
         return [p.name for p in self.plugins if p.enabled and not p.dropped]
+
+    def in_documents(self, p):
+        """True when Plugin p's file was found in the documents folder."""
+        return bool(self.documents and p.path) and (os.path.normcase(os.path.dirname(os.path.abspath(p.path)))
+                                                    == os.path.normcase(os.path.abspath(self.documents)))
 
 
 @dataclass
@@ -103,6 +111,8 @@ class Report:
         d = dataclasses.asdict(self)
         if d.get("sort") is None:  # only a `sort` run has the key, so the main run's report.json is unchanged
             d.pop("sort", None)
+        if d.get("load_order") and d["load_order"].get("documents") is None:  # only a run that read it has the key
+            d["load_order"].pop("documents", None)
         d["schema"] = SCHEMA_VERSION
         from . import AUTHOR, LICENSE, URL  # here, not at the top: the package imports nothing from model
         d.update(author=AUTHOR, license=LICENSE, url=URL)

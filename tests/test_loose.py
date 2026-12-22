@@ -187,6 +187,27 @@ class Vortex(unittest.TestCase):
             self.assertEqual(len(ctx.results["loose"]["pairs"]), 1, "pairs are still found")
 
 
+class DocumentsFolder(unittest.TestCase):
+    def test_loose_files_in_documents(self):
+        """0.5.0: a loose file in the Creations folder hides archived files, and one a mod has too is named."""
+        with tempfile.TemporaryDirectory() as d:
+            lo = build_mo2(d)
+            lo.documents = os.path.join(d, "Docs", "Data")
+            fixtures.ba2(os.path.join(d, "mods", "ModC", "ModC - Textures.ba2"), {"textures\\only.dds": b"arc"})
+            for rel, b in (("textures\\only.dds", b"doc"), ("scripts\\s.pex", b"doc"), ("textures\\x.dds", b"1")):
+                put(fixtures.on_disk(lo.documents, rel), b)
+            ctx = ctx_for(lo, d)
+            loose.run(ctx)
+            r = ctx.results["loose"]
+            self.assertEqual([(h["loose"], h["archive"]) for h in r["hides"] if h["loose"] == "(Documents)"],
+                             [("(Documents)", "ModC.esm")])
+            self.assertEqual([x["path"] for x in r["documents_both"]], ["scripts\\s.pex"])  # x.dds is identical
+            texts = [f.text for f in ctx.report.findings if lo.documents in f.text]
+            self.assertEqual(len(texts), 2)
+            self.assertTrue(any("isn't proven" in t for t in texts))
+            self.assertNotIn("textures\\only.dds", [x["path"] for x in r["stray"]["files"]])
+
+
 class StrayRules(unittest.TestCase):
     def test_rules(self):
         known = {"sfse\\plugins\\mything.dll", "scripts\\x.pex"}

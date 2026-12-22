@@ -668,7 +668,8 @@ def rx_match(rx, s):
 def search_roots(lo):
     """Folders a LOOT path (relative to Data) is looked up in, the winning copy first. MO2: the enabled mods' folders,
     highest priority first (Overwrite included), then the real Data folder, since MO2 shows them all to the game as
-    one Data folder. Vortex and Plugins.txt: the Data folder only (Vortex deploys its mods there)."""
+    one Data folder. Vortex and Plugins.txt: the Data folder (Vortex deploys its mods there). Last, for every source,
+    the Creations folder in Documents."""
     roots = []
     if lo.source == "mo2":
         mods = [(i, m) for i, m in enumerate(lo.mods or []) if m.enabled and m.path]
@@ -676,6 +677,8 @@ def search_roots(lo):
         roots += [m.path for _i, m in mods]
     if lo.data:
         roots.append(lo.data)
+    if lo.documents:
+        roots.append(lo.documents)
     return roots
 
 

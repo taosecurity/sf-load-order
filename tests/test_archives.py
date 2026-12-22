@@ -208,6 +208,40 @@ class Creations(unittest.TestCase):
                          [("SFBGS099 - Main.ba2", "SFBGS099.esm")])
 
 
+class DocumentsFolder(unittest.TestCase):
+    """The Creations folder in Documents is read together with the game's Data folder (0.5.0)."""
+
+    def build(self, d, source="plugins.txt"):
+        data, docs = os.path.join(d, "Data"), os.path.join(d, "Docs", "Data")
+        path = {n: fixtures.plugin(os.path.join(data, n)) for n in ("Starfield.esm", "Mod.esm")}
+        path.update({n: fixtures.plugin(os.path.join(docs, n)) for n in ("Roomy.esm", "Idle.esm")})
+        fixtures.ba2(os.path.join(data, "Mod - Main.ba2"), {"scripts\\s.pex": b"mod"})
+        fixtures.ba2(os.path.join(docs, "Roomy - Main.ba2"), {"scripts\\s.pex": b"creation"})
+        fixtures.ba2(os.path.join(docs, "Roomy - Meshes.ba2"), {"meshes\\m.nif": b"1"})
+        fixtures.ba2(os.path.join(docs, "Idle - Main.ba2"), {"meshes\\i.nif": b"1"})
+        return model.LoadOrder(source=source, data=data, documents=docs, mods=[], plugins=[
+            P("Starfield.esm", path["Starfield.esm"], official=True), P("Mod.esm", path["Mod.esm"]),
+            P("Roomy.esm", path["Roomy.esm"]), P("Idle.esm", path["Idle.esm"], enabled=False)])
+
+    def test_a_creations_archives(self):
+        for source in ("plugins.txt", "vortex", "mo2"):
+            with self.subTest(source), tempfile.TemporaryDirectory() as d:
+                r = archives.analyse(self.build(d, source), archives.Cache())
+                self.assertTrue(r["data_checked"])
+                self.assertEqual([(p["loser"], p["winner"], p["differ"]) for p in r["pairs"]],
+                                 [("Mod.esm", "Roomy.esm", 1)])
+                self.assertEqual([os.path.basename(m["archive"]) for m in r["misnamed"]], ["Roomy - Meshes.ba2"])
+                self.assertEqual([(os.path.basename(o["archive"]), o["plugin"]) for o in r["orphans"]],
+                                 [("Idle - Main.ba2", "Idle.esm")])
+
+    def test_an_archive_in_both_folders_counts_once(self):
+        with tempfile.TemporaryDirectory() as d:
+            lo = self.build(d)
+            mine = fixtures.ba2(os.path.join(lo.data, "Roomy - Main.ba2"), {"scripts\\s.pex": b"mod"})
+            r = archives.analyse(lo, archives.Cache())
+        self.assertEqual(r["plugins"]["Roomy.esm"]["paths"], [mine])
+
+
 class Vortex(unittest.TestCase):
     def test_orphans_only_when_data_matches(self):
         with tempfile.TemporaryDirectory() as d:

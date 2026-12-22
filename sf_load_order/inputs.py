@@ -21,7 +21,9 @@ Source choice (one source; --vortex-profile refuses any other):
 Order rules (Starfield): official masters (OFFICIAL_ORDER) first in the game's fixed order, then the listed plugins
 in file order (a Creation's SFBGS*.esm or SFTA*.esm loads only where Plugins.txt lists it), then the BlueprintShips-
 *.esm of the official masters and of the listed, enabled Creations last, oldest file first (by modified time, then
-name; a listed line for one of those BlueprintShips files is ignored, as the game ignores it). In Plugins.txt a line
+name; a listed line for one of those BlueprintShips files is ignored, as the game ignores it). A plugin found in
+Documents\My Games\Starfield\Data, where the game keeps the Creations from its Creations menu, is a Creation
+whatever its name. That folder is read after the game's Data folder. In Plugins.txt a line
 starting with * is enabled, # starts a comment, any other line is a disabled plugin. Official masters are placed by
 the game whether listed or not. A name ending in an official plugin's name, or starting with BlueprintShips-, is
 removed from Plugins.txt by the game, so it never loads ("dropped").
@@ -29,6 +31,7 @@ removed from Plugins.txt by the game, so it never loads ("dropped").
 Tests pass env (a dict like os.environ), drives (drive roots for the Game Pass search) and registry (a function
 returning Steam's folder) to read(); the command line uses the real ones.
 """
+import filecmp
 import json
 import os
 import re
@@ -169,9 +172,10 @@ def _age(path, name):
         return (1, 0, name)
 
 
-def build_order(listed, present, where):
+def build_order(listed, present, where, creations=frozenset()):
     """Turn a listed order [(name, enabled)] into ([Plugin], [extra Finding]) with Starfield's rules.
-    present: {lower name: real name} of plugin files on disk; where(lower name) -> full path or None."""
+    present: {lower name: real name} of plugin files on disk; where(lower name) -> full path or None; creations:
+    lower names of the plugins in the documents folder, Creations whatever their name."""
     extra, seen, plugins = [], set(), []
     listed_low = {n.lower() for n, _ in listed}
     head = [n for n in OFFICIAL_ORDER if n in present]
@@ -183,7 +187,7 @@ def build_order(listed, present, where):
     first = {}
     for n, on in listed:
         first.setdefault(n.lower(), on)
-    on_creations = {n for n, on in first.items() if on and CREATION_RE.match(n)}
+    on_creations = {n for n, on in first.items() if on and (CREATION_RE.match(n) or n in creations)}
     tail = sorted((n for n in present if BLUEPRINT_RE.match(n) and (is_official(n) or
                                                                      BLUEPRINT_RE.match(n).group(1) in on_creations)),
                   key=lambda n: _age(where(n), n))
@@ -200,7 +204,8 @@ def build_order(listed, present, where):
                                      "entry counts.", fix="Remove the second line.", plugins=[name]))
             continue
         bp = BLUEPRINT_RE.match(low)
-        if is_official(low) or low in tail_set or (bp and CREATION_RE.match(bp.group(1))):
+        if is_official(low) or low in tail_set or (bp and (CREATION_RE.match(bp.group(1))
+                                                           or bp.group(1) in creations)):
             # placed by the game, listed or not (Blueprint masters go at the end). A Creation's BlueprintShips line
             # never counts: its file loads last only as above (in Data, Creation listed and enabled), else not at all
             continue
@@ -233,6 +238,39 @@ def _in(folder, real):
     return os.path.join(folder, real)
 
 
+def _my_games(env, documents=None):
+    """The Documents\\My Games\\Starfield folders to look in, in order: Windows's own Documents folder (documents;
+    looked up in a real run, when env is None), then the one under the user profile and under OneDrive."""
+    if env is None:
+        env = os.environ
+        documents = paths.shell_documents() if documents is None else documents
+    docs = [documents] if documents else []
+    docs += [os.path.join(env[v], "Documents") for v in ("USERPROFILE", "OneDrive") if env.get(v)]
+    out = {}
+    for d in docs:
+        folder = os.path.join(d, "My Games", "Starfield")
+        out.setdefault(os.path.normcase(folder), folder)
+    return list(out.values())
+
+
+def _find_plugins(lo, env):
+    """Set lo.documents and return ({lower name: real name}, {lower name: full path}, {lower names in
+    lo.documents}) of the plugins in the game's Data folder, then in lo.documents. Which copy the game loads of a
+    plugin in both isn't proven: Data's is read here, and findings() names both."""
+    lo.documents = next((d for d in (os.path.join(g, "Data") for g in _my_games(env)) if os.path.isdir(d)), None)
+    if lo.documents and lo.data and os.path.samefile(lo.documents, lo.data):  # --data names that folder itself
+        lo.documents = None
+    present = listing(lo.data) if lo.data else {}
+    where = {n: _in(lo.data, real) for n, real in present.items()}
+    docs = listing(lo.documents) if lo.documents else {}
+    if lo.documents:
+        log.info(SECTION, f"Creations folder {lo.documents}: {len(docs)} plugin(s)")
+    for n, real in docs.items():
+        if n not in present:
+            present[n], where[n] = real, _in(lo.documents, real)
+    return present, where, frozenset(docs)
+
+
 # ---------- source 1: Plugins.txt ----------
 def from_plugins_txt(path, args, env, drives, registry):
     if not os.path.isfile(path):
@@ -242,11 +280,11 @@ def from_plugins_txt(path, args, env, drives, registry):
     data, extra = _find_data(args, env, drives, registry)
     extra += bad
     log.info(SECTION, f"plugins.txt {path}: {len(listed)} lines")
-    present = listing(data) if data else {}
     lo = LoadOrder("plugins.txt", files={"plugins_txt": path}, data=data,
                    mods_note="A plain Plugins.txt has no mod manager information, so mod folders and loose-file "
                              "owners are unknown.")
-    lo.plugins, more = build_order(listed, present, lambda n: _in(data, present[n]) if n in present else None)
+    present, where, creations = _find_plugins(lo, env)
+    lo.plugins, more = build_order(listed, present, where.get, creations)
     return lo, extra + more
 
 
@@ -305,12 +343,12 @@ def from_vortex(path, args, env, drives, registry):
     entries, bad = drop_bad_names(_vortex_entries(path), path)
     data, extra = _find_data(args, env, drives, registry)
     extra += bad
-    present = listing(data) if data else {}
     staging = getattr(args, "vortex_staging", None) or paths.default_vortex_staging(env)
     has_staging = bool(staging) and os.path.isdir(staging)  # no default off Windows (APPDATA isn't set)
     log.info(SECTION, f"vortex {path}: {len(entries)} entries; staging {staging} "
                       f"({'found' if has_staging else 'not found'})")
     lo = LoadOrder("vortex", files={"vortex_loadorder": path}, data=data)
+    present, where, creations = _find_plugins(lo, env)
     if has_staging:
         lo.files["vortex_staging"] = staging
     # Vortex writes mod plugin names in lower case: take the real case from Data, else from the mod's staging folder
@@ -345,13 +383,13 @@ def from_vortex(path, args, env, drives, registry):
                 m = mods[mod_id] = Mod(mod_id, False, path=mfolder, plugins=[], id=mod_id)
             m.enabled = m.enabled or on
             m.plugins.append(case)
-    lo.plugins, more = build_order(order, present, lambda n: _in(data, present[n]) if n in present else None)
+    lo.plugins, more = build_order(order, present, where.get, creations)
     lo.mods = list(mods.values())
     # mods with no plugin aren't in the export: Vortex's deployment record in Data names them
     extra += vortex_deploy.enrich(lo, vortex_deploy.read(data))
     if "vortex_staging" not in lo.files:  # neither the option, Vortex's default nor the record's stagingPath
-        where = staging or "(no default: APPDATA isn't set)"
-        extra.append(Finding("note", SECTION, f"Vortex's staging folder {where} wasn't found, so mod folders are "
+        looked = staging or "(no default: APPDATA isn't set)"
+        extra.append(Finding("note", SECTION, f"Vortex's staging folder {looked} wasn't found, so mod folders are "
                              "unknown and loose-file checks are off.",
                              fix="Pass --vortex-staging <folder> (Vortex: Settings, Mods, Mod Staging Folder)."))
     return lo, extra + more
@@ -686,9 +724,9 @@ def from_mo2(instance, args, env, drives, registry):
         lo.mods.sort(key=lambda m: m.priority)  # lowest first: the last one wins a loose-file conflict
     else:
         lo.mods_note = f"No modlist.txt in {pdir}, so mod folders and loose-file owners are unknown."
-    # where each plugin file is: the highest-priority enabled mod folder that has it, else Data
-    present = listing(data) if data else {}
-    where = {n: _in(data, real) for n, real in present.items()}
+    # where each plugin file is: the highest-priority enabled mod folder that has it, else Data, else the Creations
+    # folder in Documents (MO2 shows the game all three as one folder)
+    present, where, creations = _find_plugins(lo, env)
     for m in lo.mods or []:
         if m.enabled and m.plugins:
             for p in m.plugins:
@@ -705,7 +743,7 @@ def from_mo2(instance, args, env, drives, registry):
         order = [n for n, _ in lo_listed]
         known = {n.lower() for n in order}
         listed = [(n, on.get(n.lower(), False)) for n in order] + [(n, e) for n, e in listed if n.lower() not in known]
-    lo.plugins, more = build_order(listed, present, where.get)
+    lo.plugins, more = build_order(listed, present, where.get, creations)
     return lo, extra + more
 
 
@@ -795,11 +833,7 @@ def _ini_test_files(path):
 def test_files(lo, env=None, documents=None):
     """One caution when StarfieldCustom.ini has sTestFile lines: the game (and MO2) load those files and skip
     Plugins.txt. The INI is the MO2 profile's own copy when the profile uses local INIs, else the one in
-    Documents\\My Games\\Starfield: Windows's own Documents folder (documents; looked up in a real run, when env
-    is None), then the one under the user profile and under OneDrive. [] when there is none."""
-    if env is None:
-        env = os.environ
-        documents = paths.shell_documents() if documents is None else documents
+    Documents\\My Games\\Starfield (_my_games). [] when there is none."""
     name = "StarfieldCustom.ini"
     candidates = []
     pt = lo.files.get("plugins_txt")
@@ -814,12 +848,7 @@ def test_files(lo, env=None, documents=None):
         if local:
             candidates.append(os.path.join(pdir, name))
     if not candidates:
-        docs = [documents] if documents else []
-        docs += [os.path.join(env[v], "Documents") for v in ("USERPROFILE", "OneDrive") if env.get(v)]
-        for d in docs:
-            ini = os.path.join(d, "My Games", "Starfield", name)
-            if os.path.normcase(ini) not in {os.path.normcase(c) for c in candidates}:
-                candidates.append(ini)
+        candidates = [os.path.join(d, name) for d in _my_games(env, documents)]
     out = []
     for ini in candidates:
         if not os.path.isfile(ini):
@@ -849,12 +878,12 @@ def mo2_unpinned_officials(lo):
 
 def findings(lo):
     """[Finding] for section "inputs": names the game drops, enabled plugins whose file is missing (only when the
-    Data folder is known; one note for Creations, which the game may keep in My Games\\Starfield\\Data), plus what
-    read() noticed on the way."""
+    Data folder is known; one note for Creations in neither folder), which plugins came from the Creations folder in
+    Documents, plugins that are in both folders, plus what read() noticed on the way."""
     out = []
     vp = getattr(lo, "_vortex_profile", None)
     other_deployed = bool(vp) and vp.get("deployed") is False  # one caution from read() covers missing files
-    elsewhere = []  # Creations not in Data: the game keeps those from its Creations menu in My Games\Starfield\Data
+    elsewhere = []  # Creations in neither folder
     for p in lo.plugins:
         if p.dropped:
             # a PROBLEM only when it is meant to load; a disabled one is a note (it will be dropped if turned on)
@@ -874,14 +903,55 @@ def findings(lo):
             else:
                 fix = "Reinstall the mod that holds it, or remove the plugin from the load order."
             out.append(Finding("problem", SECTION, f"{p.name} is enabled but its file wasn't found"
-                               + (" in any enabled mod folder or the Data folder." if lo.source == "mo2"
-                                  else " in the Data folder."), fix=fix, plugins=[p.name]))
+                               + (" in any enabled mod folder or the Data folder" if lo.source == "mo2"
+                                  else " in the Data folder")
+                               + (f" or in {lo.documents}." if lo.documents else "."), fix=fix, plugins=[p.name]))
     if elsewhere:
         out.append(Finding("note", SECTION, f"{len(elsewhere)} enabled Creation(s) aren't in the Data folder "
                            f"({', '.join(elsewhere)}). The game keeps the Creations you get from its Creations menu "
-                           "in Documents\\My Games\\Starfield\\Data, which this tool doesn't read, so their files and "
-                           "masters aren't checked; they keep their place in the load order.", plugins=elsewhere))
+                           "in Documents\\My Games\\Starfield\\Data, "
+                           + (f"and they aren't in {lo.documents} either" if lo.documents else
+                              "and no such folder was found")
+                           + ", so their files and masters aren't checked; they keep their place in the load order.",
+                           plugins=elsewhere))
+    out += _documents_findings(lo)
     return out + list(getattr(lo, "_inputs_extra", []))
+
+
+def _documents_findings(lo):
+    """One note naming the plugins read from the Creations folder in Documents, and one finding per enabled plugin
+    that Data has too: a caution when the two files differ, else a note."""
+    if not lo.documents:
+        return []
+    out = []
+    here = [p.name for p in lo.plugins if lo.in_documents(p)]
+    if here:
+        out.append(Finding("note", SECTION, f"{len(here)} plugin(s) were read from {lo.documents}, where the game "
+                           f"keeps the Creations you get from its Creations menu: {', '.join(here)}.", plugins=here,
+                           data={"kind": "documents", "folder": lo.documents}))
+    docs = listing(lo.documents)
+    for p in lo.plugins:
+        real = docs.get(p.name.lower())
+        if not (p.enabled and not p.dropped and p.path and lo.data and real) or (
+                os.path.normcase(os.path.dirname(os.path.abspath(p.path)))
+                != os.path.normcase(os.path.abspath(lo.data))):
+            continue  # not in both, or an MO2 mod's copy, which MO2 puts over both
+        other = _in(lo.documents, real)
+        try:
+            if os.path.samefile(p.path, other):  # started from MO2, whose Data view already holds that folder
+                continue
+            same = filecmp.cmp(p.path, other, shallow=False)
+        except OSError as e:
+            log.info(SECTION, f"can't compare {p.path} and {other}: {e}")
+            same = False
+        out.append(Finding(
+            "note" if same else "caution", SECTION, f"{p.name} is in both {lo.data} and {lo.documents}"
+            + (", and the two files are identical." if same else
+               ". Which copy the game loads isn't proven, so this report may describe the wrong one: it read the "
+               "copy in the game's Data folder."),
+            fix=None if same else "Keep one copy: remove the other through the game's Creations menu or your mod "
+            "manager.", plugins=[p.name], data={"kind": "both-folders", "paths": [p.path, other], "same": same}))
+    return out
 
 
 def _addon_name(name):
