@@ -207,6 +207,27 @@ class DocumentsFolder(unittest.TestCase):
             self.assertTrue(any("isn't proven" in t for t in texts))
             self.assertNotIn("textures\\only.dds", [x["path"] for x in r["stray"]["files"]])
 
+    def test_a_file_in_both_folders_when_data_misses_a_plugin(self):
+        # code review round 7: an enabled plugin isn't in Data, so Data's copy was overlooked: no caution, and the copy
+        # in Documents was said to hide the archived one
+        with tempfile.TemporaryDirectory() as d:
+            data, docs = os.path.join(d, "Data"), os.path.join(d, "Docs", "Data")
+            for n in ("Starfield.esm", "ModA.esm"):
+                fixtures.plugin(os.path.join(data, n))
+            fixtures.ba2(os.path.join(data, "ModA - Textures.ba2"), {"textures\\x.dds": b"arc"})
+            put(os.path.join(data, "textures", "x.dds"), b"data")
+            put(os.path.join(docs, "textures", "x.dds"), b"doc")
+            put(os.path.join(d, "staging", "ModA", "textures", "other.dds"), b"o")
+            lo = model.LoadOrder(source="vortex", data=data, documents=docs, plugins=[
+                P("Starfield.esm", os.path.join(data, "Starfield.esm"), official=True),
+                P("ModA.esm", os.path.join(data, "ModA.esm")), P("NotDeployed.esm", None)],
+                mods=[model.Mod("ModA", True, os.path.join(d, "staging", "ModA"), ["ModA.esm"])])
+            ctx = ctx_for(lo, d, no_state=True)
+            loose.run(ctx)
+            r = ctx.results["loose"]
+            self.assertEqual([x["path"] for x in r["documents_both"]], ["textures\\x.dds"])
+            self.assertEqual(r["hides"], [])
+
 
 class StrayRules(unittest.TestCase):
     def test_rules(self):

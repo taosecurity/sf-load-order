@@ -367,12 +367,13 @@ def analyse(lo, cache, arc_cache, arc_result):
     # the Creations folder in Documents: files only there join the view; the others are named
     docs, in_both = data_files(lo.documents)[0] if lo.documents else {}, []
     for p, full in sorted(docs.items()):
-        if p not in view:
+        other = view[p][1] if p in view else dsub.get(p)  # Data's copy isn't in the view when Data doesn't match
+        if other is None:
             view[p] = ("(Documents)", full)
         elif not (p.endswith(SKIP_EXT) or DOC.search(p)):
-            a, b = info(full), info(view[p][1])
+            a, b = info(full), info(other)
             if not a or not b or (a["crc"], a["size"]) != (b["crc"], b["size"]):
-                in_both.append({"path": p, "other": view[p][1]})
+                in_both.append({"path": p, "other": other})
 
     # loose files hiding archived ones
     src = archives.archived_sources(lo, arc_result, arc_cache)
