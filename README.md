@@ -449,7 +449,9 @@ loser there either, and the records summary counts a Creation's changes apart fr
 A mod can also hold a copy of a Creation's record that changes nothing (an ITM). The report says that the mod
 "carries an unchanged copy": the Creation's change is lost only if the mod loads later. The merged-patch note leaves
 such a record out when the Creation loads later and the mod has no other mod or Creation as a master; with one, the
-copy can hold that master's change, so the record stays in the note (0.5.2).
+copy can hold that master's change, so the record stays in the note (0.5.2). sf-mod-check doesn't list an unchanged
+copy of a cell, a worldspace, a dialogue topic or a quest that holds dialogue, because a mod needs that copy to add
+something under it. The report then says only that both include the record, and the record stays in the note.
 
 A `--conflicts` file that doesn't hold the same Creations as your load order (one was turned on or off since, or
 sf-mod-check ran by hand) gives a caution that names them. Moves that rest on an estimate are then held back.
@@ -590,7 +592,7 @@ the normal record check, not `candidate`).
 | Build archives no plugin of the build loads, a fomod installer, an installed archive that can't be read | caution |
 | Files in a fomod installer's option folders (such as `00 Core\`): not compared, since where they land depends on the installer's choices | caution (counted in `not_compared`) |
 | Records the build changes that an installed mod also changes, with fields a conflict patch can forward (Forwardable) or fields both changed (Choice) | caution, one per installed mod (kind `shared-records`) |
-| Records the build changes that an installed Creation (an `SFBGS` or `SFTA` name) also changes (0.5.0) | caution, one per Creation (kind `shared-records`); it names no winner, and asks you to see which one loads later |
+| Records the build includes that an installed Creation (an `SFBGS` or `SFTA` name) changes (0.5.0) | caution, one per Creation (kind `shared-records`); it names no winner, and asks you to see which one loads later |
 | Records shared with an installed mod or Creation that differ in nothing that matters (No effect) | note (kind `shared-records`) |
 | The record check couldn't run (no sf-mod-check, no Data folder, a Vortex profile that isn't deployed, MO2 started from outside MO2) or failed, or a build plugin couldn't be loaded (a missing master) | caution |
 | No shared records, or `--depth light` (the record check doesn't run) | note |

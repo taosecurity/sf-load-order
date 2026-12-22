@@ -219,7 +219,7 @@ class Scoring(Base):
                            edid="CreationNpc")])
             ctx, st, r = self.run_rec(lo, records.analyse(records.load(p)[0], lo))
             [note] = [f for f in ctx.report.findings if "merged patch" in f.text]
-            both = "the Creation SFBGS021.esm and A.esm both change it, so see which one loads later"
+            both = "the Creation SFBGS021.esm and A.esm both include it, so see which one loads later"
             self.assertIn(f"Npc CreationNpc (keywords: {both})", note.text)
             self.assertIn("SFBGS003.esm loses to A.esm", note.text)
             self.assertNotIn("SFBGS021.esm loses", note.text)
@@ -261,7 +261,7 @@ class Scoring(Base):
         self.assertIn("1 record(s) still lose changes", note.text)
         self.assertEqual(note.text.count("SharedNpc"), 1)  # one record, both Creations named with it
         for c in ("SFBGS021.esm", "SFBGS022.esm"):
-            self.assertIn(f"keywords: the Creation {c} and A.esm both change it", note.text)
+            self.assertIn(f"keywords: the Creation {c} and A.esm both include it", note.text)
         self.assertEqual((note.data["count"], len(note.data["records"])), (1, 2))
         # the list under the note in report.html holds one item for each losing plugin, so its title isn't "Records"
         self.assertEqual([(t, len(xs)) for t, xs in report._data_lists(note)], [("Lost change entries", 2)])
@@ -269,7 +269,7 @@ class Scoring(Base):
         self.assertTrue(any(x.startswith("1 record still loses changes") for x in paras), paras)
         self.assertEqual({t: len(xs) for t, xs in folds}, {"Lost changes only a merged patch can keep": 2})
         self.assertEqual(report._results_summary(ctx)["recommend"]["remaining"], 1)
-        self.assertIn("changes 1 record(s) a Creation also changes", ctx.results["records"]["plugins"]["a.esm"]["why"])
+        self.assertIn("includes 1 record(s) a Creation changes", ctx.results["records"]["plugins"]["a.esm"]["why"])
         # the list of entries leaves the navmesh info map out, as the summary line's count does
         [entries] = [xs for t, xs in report._detail_lists(ctx, "records") if t == "Lost change entries"]
         self.assertEqual([x["edid"] for x in entries], ["SharedNpc", "SharedNpc"])
@@ -354,8 +354,8 @@ class Scoring(Base):
         why = ctx.results["records"]["plugins"]["a.esm"]["why"]
         self.assertIn("carries an unchanged copy of 1 record(s) a Creation changes", why)
         for text in [why] + [f.text for f in ctx.report.findings]:
-            self.assertNotIn("change the same", text)
-            self.assertNotIn("a Creation also changes", text)
+            self.assertNotIn("both include it", text)
+            self.assertNotIn("includes 1 record(s)", text)
             self.assertNotIn("both change", text)
 
     def test_a_creations_quest_objects_are_not_called_dropped(self):

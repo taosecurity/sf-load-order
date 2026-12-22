@@ -787,8 +787,8 @@ def _records(ctx, build, replaced):
                     f"{m['build_loses']} (the build's changes are lost)")
         ships = records.is_blueprint(m["plugin"], m["creation"])
         if m["creation"] and not ships and (m["forwardable"] or m["choice"]):  # worded as records.add_findings does
-            add(Finding("caution", SECTION, f"This build and the Creation {who} change the same {m['records']} "
-                        "record(s). sf-mod-check compares every Creation as if it loads before all mods, so it can't "
+            add(Finding("caution", SECTION, f"This build includes {m['records']} record(s) that the Creation {who} "
+                        "changes. sf-mod-check compares every Creation as if it loads before all mods, so it can't "
                         f"say which of the two wins in your order. Examples: {ex}.",
                         fix="See which one loads later in your order once the build is installed: that one wins. To "
                             "keep the changes of both, make a patch that loads after both.",

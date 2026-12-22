@@ -363,12 +363,13 @@ def analyse(cj, lo):
 
 def sides(x):
     """What to say of the two plugins of a lost entry, or of an item made from one: who loses, or for a Creation
-    ("creation") only that both change the record, because its place in the comparison isn't its place in the order."""
+    ("creation") only that both include the record: its place in the comparison isn't its place in the order, and the mod's
+    copy of a cell or another parent record can be unchanged (sf-mod-check never lists such a copy as an ITM)."""
     if x.get("carried"):
         return (f"the Creation {x['loser']} changes it and {x['winner']} only carries an unchanged copy, so the change "
                 f"is lost if {x['winner']} loads later")
     if x.get("creation"):
-        return f"the Creation {x['loser']} and {x['winner']} both change it, so see which one loads later"
+        return f"the Creation {x['loser']} and {x['winner']} both include it, so see which one loads later"
     return f"{x['loser']} loses to {x['winner']}"
 
 
@@ -435,11 +436,11 @@ def _ratings(lo, res, loaded):
                     if x["winner"].lower() == n and not inputs.is_official(x["loser"]):
                         shared.setdefault(bool(x["carried"]), set()).add(x["fk"])
                 if False in shared:
-                    bits.append(f"changes {len(shared[False])} record(s) a Creation also changes")
+                    bits.append(f"includes {len(shared[False])} record(s) a Creation changes")
                 if True in shared:
                     bits.append(f"carries an unchanged copy of {len(shared[True])} record(s) a Creation changes")
             if False in shares:
-                bits.append(f"changes {len(shares[False])} record(s) a mod also changes")
+                bits.append(f"changes {len(shares[False])} record(s) a mod includes")
             if True in shares:
                 bits.append(f"changes {len(shares[True])} record(s) a mod carries an unchanged copy of")
             if itms:
@@ -643,7 +644,7 @@ def add_findings(ctx, res, source):
             fix = (f"See which one loads later. If {w} loads later in your order, clean it (see the note "
                    "on its ITM records) or ask its author for a cleaned version.")
         else:  # sf-mod-check counts a Creation official too, but the player's order places it like a mod
-            text = (f"{w} and the Creation(s) {', '.join(offs)} change the same {len(recs)} record(s) (fields: "
+            text = (f"{w} includes {len(recs)} record(s) that the Creation(s) {', '.join(offs)} change (fields: "
                     f"{_names(real)}). sf-mod-check compares every Creation as if it loads before all mods, so it "
                     "lists the Creation's changes as lost, whatever its place in your order.")
             fix = (f"See which one loads later in your order: that one wins. To keep the changes of both, look for an "

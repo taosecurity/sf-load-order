@@ -769,7 +769,7 @@ class Records(unittest.TestCase):
                          [("SFBGS901.esm", True, 1)])
         f, = self.shared(j)
         self.assertEqual((f["level"], f["plugins"]), ("caution", ["SFBGS901.esm"]))
-        self.assertIn("This build and the Creation SFBGS901.esm change the same 1 record(s)", f["text"])
+        self.assertIn("This build includes 1 record(s) that the Creation SFBGS901.esm changes", f["text"])
         self.assertIn("CreationNpc (Npc)", f["text"])
         self.assertNotIn("the build wins", f["text"])  # sf-mod-check's order isn't the player's
         self.assertIn("See which one loads later in your order", f["fix"])

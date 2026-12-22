@@ -243,11 +243,11 @@ class CreationLoser(unittest.TestCase):
         dlc, creation = by[("A.esm", "SFBGS003.esm")], by[("A.esm", "SFBGS021.esm")]
         self.assertIn("A.esm undoes official changes from SFBGS003.esm on 1 record(s)", dlc.text)
         self.assertIn("official files always load first", dlc.fix)
-        self.assertIn("A.esm and the Creation(s) SFBGS021.esm change the same 1 record(s)", creation.text)
+        self.assertIn("A.esm includes 1 record(s) that the Creation(s) SFBGS021.esm change", creation.text)
         self.assertNotIn("always load first", creation.fix)
         self.assertIn("which one loads later", creation.fix)
         why = res["plugins"]["a.esm"]["why"]
-        self.assertIn("undoes 1 official change(s) (no order fixes that); changes 1 record(s) a Creation also", why)
+        self.assertIn("undoes 1 official change(s) (no order fixes that); includes 1 record(s) a Creation changes", why)
 
     def test_a_creation_whose_changes_are_listed_as_lost_is_neutral_here(self):
         """0.5.2: it was rated "neutral", which says that nothing of it is lost."""
@@ -263,9 +263,28 @@ class CreationLoser(unittest.TestCase):
         got = records.analyse(cj, make_lo(["SFBGS901.esm", "SFBGS902.esm", "A.esm", "B.esm"]))["plugins"]
         self.assertEqual(got["sfbgs901.esm"]["rating"], "neutral-here")
         # one record that two mods change counts once, and no winner is named: that depends on the order
-        self.assertEqual(got["sfbgs901.esm"]["why"], "changes 1 record(s) a mod also changes; changes 1 record(s) a mod "
+        self.assertEqual(got["sfbgs901.esm"]["why"], "changes 1 record(s) a mod includes; changes 1 record(s) a mod "
                                                      "carries an unchanged copy of")
         self.assertEqual(got["sfbgs902.esm"]["rating"], "neutral")
+
+    def test_a_cell_the_mod_only_copies_is_not_called_changed_by_it(self):
+        """0.5.2: a mod that places an object in a cell holds a copy of the cell, and sf-mod-check never lists such a copy
+        as an ITM. The report said that the mod changes the cell too."""
+        t = tempfile.mkdtemp()
+        entries = [("Starfield.esm", True, []), ("SFBGS901.esm", True, []), ("A.esm", False, ["Starfield.esm"])]
+        cj, err = records.load(fixtures.conflicts_json(os.path.join(t, "conflicts.json"), entries, lost=[
+            lost("000400:Starfield.esm", "SFBGS901.esm", "A.esm", [field("Lighting", winner_too=False)], "Cell", True)]))
+        self.assertIsNone(err)
+        lo = make_lo(["A.esm", "SFBGS901.esm"])
+        ctx = ctx_for(t, lo)
+        res = records.analyse(cj, lo)
+        records.add_findings(ctx, res, "run")
+        [f] = ctx.report.findings
+        self.assertIn("A.esm includes 1 record(s) that the Creation(s) SFBGS901.esm change", f.text)
+        self.assertEqual(records.sides(res["lost"][0]),
+                         "the Creation SFBGS901.esm and A.esm both include it, so see which one loads later")
+        self.assertEqual([res["plugins"][n]["why"] for n in ("a.esm", "sfbgs901.esm")],
+                         ["includes 1 record(s) a Creation changes", "changes 1 record(s) a mod includes"])
 
     def test_the_summary_counts_a_creations_changes_apart(self):
         """0.5.1: the summary counted a Creation's changes as "official change(s) undone", wherever it loads."""
