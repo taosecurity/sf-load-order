@@ -65,6 +65,12 @@ def same_input(path, args, skip, more=()):
     return None
 
 
+def order_file_name(name):
+    """Is this a file name a source reads without the command line naming it: the game's own Plugins.txt (no source
+    option), an MO2 profile's files (--mo2 names the folder), the exports --vortex-profile finds, or a `keep` copy?"""
+    return bool(name.lower() in LOAD_ORDER_FILE_NAMES or VORTEX_EXPORT_RE.match(name) or KEEP_COPY_RE.match(name))
+
+
 def out_refusal(args, env=None):
     """Why --out must not be used (a file this run writes there is a load order file the run reads: the game's own
     Plugins.txt, an MO2 profile's files or a file named on the command line), else None. Checked before anything is
@@ -110,9 +116,7 @@ def refusal(log_file, args=None):
         ext = os.path.splitext(name.split(":")[0])[1].lower()
         if ext in MOD_FILE_EXTENSIONS:
             return f"it names a {ext} file, and the log is plain text"
-        if name.lower() in LOAD_ORDER_FILE_NAMES or VORTEX_EXPORT_RE.match(name) or KEEP_COPY_RE.match(name):
-            # files a source reads without the command line naming them: the game's own Plugins.txt (no source
-            # option), an MO2 profile's files (--mo2 names the folder) and the exports --vortex-profile finds
+        if order_file_name(name):
             return "it names a load order file, which a run may read"
         if os.name == "nt" and ":" in os.path.splitdrive(name)[1]:
             return "its name holds a colon (a Windows file stream)"

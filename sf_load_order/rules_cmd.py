@@ -20,7 +20,7 @@ import json
 import os
 import sys
 
-from . import BYLINE, __version__, log, paths, rulesfile, sortgraph
+from . import BYLINE, __version__, log, rulesfile, sortgraph
 from .model import Report
 
 SOURCE_OPTIONS = ("plugins_txt", "mo2", "vortex_loadorder", "vortex_profile")
@@ -711,13 +711,15 @@ def main(argv, env=None):
               "sf-load-order rules --help shows them all.")
         return 2
     args = p.parse_args(argv)
-    # the files a run reads by default: the user rules file and the game's Plugins.txt
-    defaults = (user_path(args, env)[0], paths.default_plugins_txt(env))
-    same = log.same_input(args.json, args, ("json",), defaults) if args.json else None
-    if same:  # before the command runs, so nothing is printed and the input is never opened for writing
-        print(f"RESULT: CANNOT CHECK: can't use {args.json} for --json: it is the same file as the input {same}. "
-              "Fix: give --json a new file name such as rules.json.")
-        return 2
+    if args.json:  # before the command runs, so nothing is printed and the input is never opened for writing
+        same = log.same_input(args.json, args, ("json",), (rulesfile.default_path(getattr(args, "state", None), env),))
+        why = f"it is the same file as the input {same}" if same else (
+            "it names a load order file, which a run may read" if log.order_file_name(os.path.basename(args.json))
+            else None)
+        if why:
+            print(f"RESULT: CANNOT CHECK: can't use {args.json} for --json: {why}. "
+                  "Fix: give --json a new file name such as rules.json.")
+            return 2
     err = log.setup(args.verbose, args.log, args)
     if err:
         print(f"RESULT: CANNOT CHECK: {err}")

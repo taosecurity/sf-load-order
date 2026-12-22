@@ -50,6 +50,23 @@ class RulesJsonDefaults(test_roundfour.Base):
             old = put(os.path.join(self.tmp, "out.json"), "{}")
             code, out = run("rules", "list", "--no-loot", "--json", old)
             self.assertEqual(code, 0, out)
+            # code review round 5: the default rules file is kept when --rules names another one too
+            other = put(os.path.join(self.tmp, "other-rules.json"), read(rules).decode())
+            before = read(rules)
+            code, out = run("rules", "list", "--no-loot", "--rules", other, "--json", rules)
+            self.assertEqual(code, 2, out)
+            self.assertEqual(read(rules), before)
+
+    def test_json_over_a_load_order_file_the_source_finds_is_refused(self):
+        """code review round 5: --mo2 and --vortex-profile name a folder or a profile, not the files they read."""
+        for name in ("loadorder.txt", "plugins.txt", "vortex-starfield-Default-loadorder-20260101-000000.txt"):
+            with self.subTest(name):
+                target = put(os.path.join(self.tmp, "mo2", "profiles", "Default", name), "ExampleA.esm\n")
+                before = read(target)
+                code, out = run("rules", "list", "--no-loot", "--json", target)
+                self.assertEqual(code, 2, out)
+                self.assertIn("load order file", out)
+                self.assertEqual(read(target), before)
 
 
 class FromSaveOut(test_fromsave.FromSaveTests):
