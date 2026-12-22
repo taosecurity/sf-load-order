@@ -83,16 +83,14 @@ def out_refusal(args, env=None):
                 inputs += [os.path.join(profiles, prof, n) for n in ("plugins.txt", "loadorder.txt")]
         except (OSError, ValueError):
             pass
-    try:
-        for n in ("plugins.txt", "loadorder.txt", "vortex-loadorder-recommended.json"):
-            target = os.path.join(out, n)
-            if not os.path.exists(target):
-                continue
-            for inp in inputs:
-                if os.path.exists(inp) and os.path.samefile(target, inp):
+    for n in ("plugins.txt", "loadorder.txt", "vortex-loadorder-recommended.json"):
+        target = os.path.join(out, n)
+        for inp in inputs:
+            try:  # one file that can't be compared doesn't stop the check of the others
+                if os.path.exists(target) and os.path.exists(inp) and os.path.samefile(target, inp):
                     return f"this run writes {n} there, and that is the input file {inp}"
-    except (OSError, ValueError):
-        return None
+            except (OSError, ValueError):
+                pass
     return None
 
 

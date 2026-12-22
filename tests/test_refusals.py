@@ -65,3 +65,25 @@ class FromSaveOut(test_fromsave.FromSaveTests):
 for _name in dir(test_fromsave.FromSaveTests):
     if _name.startswith("test_"):
         setattr(FromSaveOut, _name, None)
+
+
+class OutPastAnError(test_roundfour.Base):
+    def test_one_file_that_cant_be_compared_doesnt_end_the_check(self):
+        out_dir = os.path.join(self.tmp, "appdata", "Starfield")
+        put(os.path.join(out_dir, "plugins.txt"), "*ExampleA.esm\n")
+        put(os.path.join(self.tmp, "appdata", "Starfield", "Plugins.txt"), "*ExampleA.esm\n")
+        args = type("A", (), {})()
+        args.out, args.plugins_txt = out_dir, self.ptxt
+        real = os.path.samefile
+
+        def samefile(a, b):
+            if b == self.ptxt:
+                raise OSError("can't stat")
+            return real(a, b)
+
+        put(os.path.join(out_dir, "plugins.txt"), "*ExampleA.esm\n")
+        with mock.patch("os.path.samefile", samefile):
+            why = log.out_refusal(args, {"LOCALAPPDATA": os.path.join(self.tmp, "appdata")})
+        if why is None and os.name != "nt":
+            self.skipTest("case-sensitive disk: the game's Plugins.txt is another file")
+        self.assertIn("writes plugins.txt there", why or "")
