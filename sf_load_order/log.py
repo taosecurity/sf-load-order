@@ -56,6 +56,7 @@ def same_input(path, args, skip, more=()):
     try:
         if os.path.exists(path):
             for inp in _input_files(args, skip) + [m for m in more if m and os.path.isfile(m)]:
+                if os.path.samefile(path, inp):
                     return inp
     except (OSError, ValueError):
         pass

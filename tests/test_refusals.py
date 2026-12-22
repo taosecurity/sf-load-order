@@ -46,6 +46,10 @@ class RulesJsonDefaults(test_roundfour.Base):
                 self.assertEqual(code, 2, out)
                 self.assertIn("can't use", out)
                 self.assertEqual(read(target), before)
+            # an earlier run's own output is no input, so it is written over as before
+            old = put(os.path.join(self.tmp, "out.json"), "{}")
+            code, out = run("rules", "list", "--no-loot", "--json", old)
+            self.assertEqual(code, 0, out)
 
 
 class FromSaveOut(test_fromsave.FromSaveTests):
