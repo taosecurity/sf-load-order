@@ -709,6 +709,23 @@ class Soft(unittest.TestCase):
         self.assertEqual(s["moves"][0]["source"], "vortex")
         self.assertEqual(s["vortex_broken"], [])
 
+    def test_a_move_a_vortex_rule_makes_is_not_counted_as_held_back(self):
+        # 0.5.0: the estimated move was made for the Vortex rule, and the note still said the sort doesn't make it
+        def case(rules):
+            lo = make_lo(["A.esm", "B.esm"], mods={"ModA": ["A.esm"], "ModB": ["B.esm"]})
+            lo._vortex_modlist = [{"vortexId": "moda", "enabled": True, "rules": rules},
+                                  {"vortexId": "modb", "enabled": True}]
+            ctx = ctx_for(self.t, lo)
+            ctx.results["records"] = self.rec(lo, [lost("000100:Starfield.esm", "A.esm", "B.esm", [
+                field(f) for f in ("Keywords", "Race", "Class", "Voice", "Factions", "Perks")])])
+            for p in ctx.results["records"]["pairs"]:
+                p["cost_complete"] = False
+            sort.run(ctx)
+            s = ctx.results["sort"]
+            return [n for n in s["order"] if n not in OFFICIAL], s["estimated_moves"]
+        self.assertEqual(case([]), (["A.esm", "B.esm"], 1))
+        self.assertEqual(case([{"type": "after", "reference": {"id": "modb"}}]), (["B.esm", "A.esm"], 0))
+
     def test_vortex_rule_a_hard_rule_breaks_gets_a_note(self):
         lo = make_lo(["A.esm", "B.esm"], mods={"ModA": ["A.esm"], "ModB": ["B.esm"]})
         lo._vortex_modlist = [{"vortexId": "moda", "enabled": True, "rules": [{"type": "after",

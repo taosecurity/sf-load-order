@@ -254,6 +254,8 @@ def soft(ctx, b, rec=None):
         else:
             broken.append(v)
     # a rule kept earlier can't be broken by a later one (each trial keeps every kept edge), so `broken` is final
+    if estimated:  # a move a kept Vortex rule made after all isn't one the sort held back
+        estimated = min(estimated, len(recommend.moved(est_order, order)))
     full = recommend._full(b.current, order, b.fixed)
     if score is not None:
         pl["score_recommended"], flipped = score(full)
