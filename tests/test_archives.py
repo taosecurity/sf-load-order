@@ -293,6 +293,24 @@ class Vortex(unittest.TestCase):
             fixtures.plugin(os.path.join(lo.data, "Other.esm"))
             self.assertFalse(archives.data_matches(lo))
 
+    def test_blueprint_archive_of_a_creation_that_is_off_names_the_creation(self):
+        """0.5.2: the note named no plugin for it, so "enable its plugin" didn't say which."""
+        with tempfile.TemporaryDirectory() as d:
+            lo = build_main(d)
+            for n in ("SFBGS021.esm", "Mine.esm", "BlueprintShips-Listed.esm"):
+                lo.plugins.append(P(n, fixtures.plugin(os.path.join(lo.data, n)), enabled=False))
+            for n in ("SFBGS021 - Main.ba2", "BlueprintShips-SFBGS021 - Main.ba2", "BlueprintShips-Mine - Main.ba2",
+                      "BlueprintShips-Listed - Main.ba2"):
+                fixtures.ba2(os.path.join(lo.data, n), {"meshes\\s.nif": b"1"})
+            ctx = ctx_for(lo, d)
+            archives.run(ctx)
+        [note] = [f for f in ctx.report.findings if "No enabled plugin loads" in f.text]
+        self.assertIn("BlueprintShips-SFBGS021 - Main.ba2 (its Creation SFBGS021.esm doesn't load)", note.text)
+        self.assertIn("; SFBGS021 - Main.ba2 (its plugin SFBGS021.esm doesn't load)", note.text)
+        self.assertIn("BlueprintShips-Mine - Main.ba2;", note.text)  # the game never loads a mod's BlueprintShips file
+        self.assertIn("(its plugin BlueprintShips-Listed.esm doesn't load)", note.text)
+        self.assertEqual(note.plugins.count("SFBGS021.esm"), 1)
+
     def test_plugin_in_staging(self):
         with tempfile.TemporaryDirectory() as d:
             data = os.path.join(d, "Data")

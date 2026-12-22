@@ -570,6 +570,9 @@ def analyse(lo, cache):
             continue
         owner = next((pn for s, pn in sorted(idle.items(), key=lambda kv: -len(kv[0])) if nl.startswith(s + " - ")),
                      None)
+        creation = f"{nl[len('blueprintships-'):].split(' - ')[0]}.esm" if nl.startswith("blueprintships-") else ""
+        if owner is None and inputs.CREATION_RE.match(creation):  # its BlueprintShips file loads only with it
+            owner = idle.get(creation[:-len(".esm")])
         orphans.append({"archive": full, "plugin": owner})
 
     # what each plugin's archives hold
@@ -725,13 +728,17 @@ def _add_findings(report, r, lo):
                            f"files weren't checked.", "Reinstall the mod that ships it; the file may be damaged.",
                            [u["plugin"]], {"archive": u["archive"]}))
     if r["orphans"]:
-        names = [os.path.basename(o["archive"]) + (f" (its plugin {o['plugin']} doesn't load)" if o["plugin"] else "")
-                 for o in r["orphans"]]
+        names = []
+        for o in r["orphans"]:
+            name = os.path.basename(o["archive"])
+            own = o["plugin"] and name.lower().startswith(os.path.splitext(o["plugin"])[0].lower())
+            names.append(name + (f" (its {'plugin' if own else 'Creation'} {o['plugin']} doesn't load)"
+                                 if o["plugin"] else ""))
         shown = "; ".join(names[:10]) + (f"; and {len(names) - 10} more" if len(names) > 10 else "")
         report.add(Finding("note", SECTION, f"No enabled plugin loads {len(names)} archive(s): {shown}.",
                            "If you still use the mod, enable its plugin; otherwise the archive is a leftover you can "
                            "remove. (An archive listed in an INI's archive list loads anyway.)",
-                           [o["plugin"] for o in r["orphans"] if o["plugin"]],
+                           sorted({o["plugin"] for o in r["orphans"] if o["plugin"]}),
                            {"archives": [o["archive"] for o in r["orphans"]]}))
     quiet = []
     for pr in r["pairs"]:
