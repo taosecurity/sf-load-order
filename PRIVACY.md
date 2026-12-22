@@ -16,7 +16,11 @@ sf-load-order runs on your own computer, offline. It collects no data and sends 
 ## What it reads
 
 - The load order you point it at: the game's `%LOCALAPPDATA%\Starfield\Plugins.txt`, an MO2 instance's
-  `ModOrganizer.ini` and profile files, or a Vortex Load Order export and Vortex's staging folder.
+  `ModOrganizer.ini`, profile files and mod folders, or a Vortex load order file and Vortex's staging folder.
+- With `--vortex-profile` (`from-save` has it too): the settings file of Vortex's Modlist Backup extension
+  (`%APPDATA%\Vortex\modlist-backup-auto-export.json`), which names its export folder, and the profile's modlist,
+  load order and plugins exports there or in `--vortex-exports`. The main run compares them with the game's
+  Plugins.txt. With `--vortex-modlist`: that modlist export.
 - The game's Data folder: plugin headers and records, archive (.ba2) indexes and the archived files it compares,
   loose files, and Vortex's deployment record (`vortex.deployment.*.json`) when there is one.
 - The Creations folder `Documents\My Games\Starfield\Data`, when it exists: the same kinds of files as in the Data
