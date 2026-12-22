@@ -644,6 +644,12 @@ def settle(ctx, lo, current, movable, fixed, edges, applied, rec, rules, pl):
     return pl, None, None, None, None
 
 
+def only_copies(remaining):
+    """Every item left is a Creation's change under an unchanged copy of the game's own version: the mod before the
+    Creation, or a cleaned mod, keeps it, so no merged patch is needed."""
+    return bool(remaining) and all(r.get("carried_from_game") for r in remaining)
+
+
 def run(ctx):
     lo = ctx.load_order
     rec = ctx.results.get("records")
@@ -805,12 +811,26 @@ def run(ctx):
             + ([f"{shared} location(s) that a Creation and a mod both include, where the one that loads first can lose "
                 f"its {QUEST}, which can stop a quest or an NPC from appearing there, so see which one loads later"]
                if shared else []))
+        head = (f"No load order keeps every change: {len(recs)} record(s) still lose changes under the recommended "
+                "order. A merged patch would keep both sides' changes.")
+        fix = ("Make one merged patch for these records (in xEdit or another patch tool), load it after every plugin "
+               "it covers, and check it in game.")
+        if only_copies(remaining):
+            # moving helps only a mod the game can load before the Creation (not a plain plugin)
+            can_move = all(keys[r["winner"].lower()][0] <= keys[r["loser"].lower()][0] for r in remaining
+                           if r["winner"].lower() in keys and r["loser"].lower() in keys)
+            mods = ", ".join(sorted({r["winner"] for r in remaining}))
+            head = (f"{len(recs)} record(s) lose a Creation's change under the recommended order, only because a mod "
+                    f"carries an unchanged copy. Cleaning the mod{', or loading it before the Creation,' if can_move else ''} "
+                    "keeps the change.")
+            fix = (f"Clean {mods} with xEdit's QuickAutoClean (Remove \"Identical to Master\" records)"
+                   + (", or load it before the Creation." if can_move else "."))
+            n = sum(bool(rs) for rs in quest)
+            imp = f"{n} location(s) lose a Creation's {QUEST}, which can stop a quest or an NPC from appearing there" if n else ""
         imp = f" The important part: {imp}." if imp else ""
-        _add(ctx, "note", f"No load order keeps every change: {len(recs)} record(s) still lose changes under the "
-                          f"recommended order. A merged patch would keep both sides' changes.{imp} The most important: "
-                          f"{names}" + (f"; and {len(recs) - 8} more." if len(recs) > 8 else "."),
-             "Make one merged patch for these records (in xEdit or another patch tool), load it after every plugin "
-             "it covers, and check it in game.",
+        _add(ctx, "note", f"{head}{imp} The most important: {names}"
+                          + (f"; and {len(recs) - 8} more." if len(recs) > 8 else "."),
+             fix,
              sorted({n for r in remaining for n in (r["loser"], r["winner"])}),
              records=[{k: r[k] for k in ("fk", "edid", "type", "loser", "winner", "weight", "fields", "official",
                                          "creation", "carried")}

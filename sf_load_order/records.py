@@ -85,6 +85,7 @@ import os
 import sys
 
 from . import inputs, log, sfmodcheck
+from . import order as order_check
 from .model import Finding
 
 SECTION = "records"
@@ -582,6 +583,15 @@ def _kinds_text(kinds):
     return bits[0] if len(bits) == 1 else ", ".join(bits[:-1]) + " and " + bits[-1]
 
 
+def _all_load_after(ctx, plugin, others):
+    """Every one of others loads after plugin in the user's order (False when one of them doesn't load)."""
+    lo = ctx.load_order
+    names = (ctx.results.get("order") or {}).get("effective") or lo.enabled()
+    keys = order_check.load_keys(names, order_check.load_rules(order_check.effective_order(lo)))
+    mine = keys.get(plugin.lower())
+    return mine is not None and all(o.lower() in keys and mine < keys[o.lower()] for o in others)
+
+
 def add_findings(ctx, res, source):
     add = ctx.report.add
     lost = res["lost"]
@@ -633,11 +643,21 @@ def add_findings(ctx, res, source):
             continue
         offs = sorted({x["loser"] for x in xs})
         recs = sorted({x["fk"] for x in xs})
+        level = "caution" if any(f["weight"] >= 3 for f in real) else "note"
         if official:
             text = (f"{w} undoes official changes from {', '.join(offs)} on {len(recs)} record(s) (fields: "
                     f"{_names(real)}): it wasn't built with them as masters.")
             fix = (f"Look for an update of {w} made for the current game and DLCs, or a patch that carries the "
                    "official changes forward. Moving it won't help: official files always load first.")
+        elif carried and xs[0]["carried_from_game"] and _all_load_after(ctx, w, offs):
+            level = "note"
+            text = (f"{w} carries an unchanged copy of {len(recs)} record(s) that the Creation(s) {', '.join(offs)} "
+                    f"change (fields: {_names(real)}). Nothing is lost in your order: "
+                    f"{'the Creation loads' if len(offs) == 1 else 'those Creations load'} after {w}. sf-mod-check "
+                    "compares every Creation as if it loads before all mods, so it lists them as lost.")
+            fix = (f"Nothing to do in this order. Before you move {w} after "
+                   f"{'the Creation' if len(offs) == 1 else 'one of those Creations'}, clean it (see the note on its "
+                   "ITM records).")
         elif carried:  # an ITM: the mod changes nothing there, but it undoes the Creation's change when it loads later
             masters = not xs[0]["carried_from_game"]  # the same for every record of one winner
             kept = (f"If such a Creation loads later, a change that the copy takes from one of {w}'s masters can be "
@@ -656,7 +676,7 @@ def add_findings(ctx, res, source):
                     "lists the Creation's changes as lost, whatever its place in your order.")
             fix = (f"See which one loads later in your order: that one wins. To keep the changes of both, look for an "
                    f"update of {w} made for the Creation, or a patch that loads after both.")
-        add(Finding("caution" if any(f["weight"] >= 3 for f in real) else "note", SECTION, text, fix=fix,
+        add(Finding(level, SECTION, text, fix=fix,
                     plugins=[w] + offs, data={"records": recs[:50]}))
 
     for t in res["type_changes"]:

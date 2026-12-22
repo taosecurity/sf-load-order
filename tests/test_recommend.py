@@ -245,6 +245,10 @@ class Scoring(Base):
         ctx, _, _ = self.run_rec(lo, records.analyse(records.load(p)[0], lo))
         [note] = [f for f in ctx.report.findings if "merged patch" in f.text]
         self.assertEqual((note.data["count"], len(note.data["records"]), note.data["records_total"]), (60, 100, 120))
+        # 0.5.3: report.html's fold says that the list is cut, and from how many
+        self.assertIn("<summary>Lost change entries (first 100 of 120)</summary>", report._finding_html(note))
+        whole = model.Finding("note", "recommend", "t", data={"records": note.data["records"][:3], "records_total": 3})
+        self.assertIn("<summary>Lost change entries (3)</summary>", report._finding_html(whole))
 
     def test_a_record_two_plugins_lose_counts_once(self):
         """0.5.1: sf-mod-check lists a record once for each plugin that loses it, and the merged-patch note, the
@@ -285,7 +289,8 @@ class Scoring(Base):
             if itm else [])
         ctx, st, r = self.run_rec(lo, records.analyse(records.load(p)[0], lo))
         records.add_findings(ctx, ctx.results["records"], "run")
-        return ctx, r, [f for f in ctx.report.findings if "merged patch" in f.text]
+        return ctx, r, [f for f in ctx.report.findings
+                        if f.section == "recommend" and ("merged patch" in f.text or "unchanged copy" in f.text)]
 
     def test_an_unchanged_copy_before_the_creation_loses_nothing(self):
         """0.5.2: the merged-patch note, its list and the suggested order counted a record that a mod only carries
@@ -311,6 +316,53 @@ class Scoring(Base):
             self.assertEqual(report._item_text(x), f"Npc Copied: {words} (fields: keywords)")
         [f] = [f for f in ctx.report.findings if f.section == "records" and "Creation" in f.text]
         self.assertNotIn("masters", f.text + f.fix)
+
+    def test_only_unchanged_copies_left_is_not_called_unfixable(self):
+        """0.5.3: with only unchanged copies of the game's own version left, the note said that no load order keeps
+        every change and asked for a merged patch. Cleaning the mod or moving it keeps them."""
+        ctx, r, [note] = self.carried(["SFBGS021.esm", "A.esm"])
+        self.assertNotIn("No load order", note.text)
+        self.assertNotIn("merged patch", note.text + note.fix)
+        self.assertIn("1 record(s) lose a Creation's change under the recommended order", note.text)
+        self.assertIn("Cleaning the mod, or loading it before the Creation, keeps", note.text)
+        self.assertEqual(note.fix, "Clean A.esm with xEdit's QuickAutoClean (Remove \"Identical to Master\" records), "
+                                   "or load it before the Creation.")
+        paras, _, folds = report._suggested(ctx)
+        self.assertEqual([x for x in paras if "merged patch" in x], [])
+        self.assertIn("1 record still loses a Creation's change under the suggested order, because a mod carries an "
+                      "unchanged copy of it. Cleaning the mod keeps the change.", paras)
+        self.assertEqual([title for title, _ in folds], ["Creation changes that an unchanged copy undoes"])
+
+    def test_a_plain_plugin_that_carries_a_copy_can_only_be_cleaned(self):
+        """0.5.3: the game loads a plain plugin after every master plugin, so it can't load before the Creation."""
+        lo = make_lo(["A.esp", "SFBGS021.esm"])
+        p = fixtures.conflicts_json(
+            os.path.join(self.t, "conflicts.json"), [(n, n != "A.esp", ["Starfield.esm"]) for n in lo.enabled()],
+            lost=[lost("000500:Starfield.esm", "SFBGS021.esm", "A.esp", [field("Keywords")], "Npc", True, "Copied")],
+            itms=[{"Plugin": "A.esp", "formKey": "000500:Starfield.esm", "RecordType": "Npc", "EditorID": "Copied"}])
+        for x in lo.plugins:
+            x.master = not x.name.endswith(".esp")
+        ctx, st, r = self.run_rec(lo, records.analyse(records.load(p)[0], lo))
+        [note] = [f for f in ctx.report.findings if "unchanged copy" in f.text]
+        self.assertNotIn("before the Creation", note.text + note.fix)
+        self.assertIn("Cleaning the mod keeps", note.text)
+
+    def test_an_unchanged_copy_before_the_creation_is_no_caution(self):
+        """0.5.3: the records finding on an unchanged copy of the game's own version was a caution also when every
+        Creation it names loads after the mod, so nothing is lost."""
+        ctx, _, _ = self.carried(["A.esm", "SFBGS021.esm"])
+        [f] = [f for f in ctx.report.findings if f.section == "records" and "Creation" in f.text]
+        self.assertEqual(f.level, "note")
+        self.assertIn("Nothing is lost in your order: the Creation loads after A.esm.", f.text)
+        self.assertNotIn("changes are lost if", f.text)
+        # the Creation loads first: still a caution
+        ctx, _, _ = self.carried(["SFBGS021.esm", "A.esm"])
+        [f] = [f for f in ctx.report.findings if f.section == "records" and "Creation" in f.text]
+        self.assertEqual(f.level, "caution")
+        # a copy that can hold a master's change stays a caution wherever the Creation loads
+        ctx, _, _ = self.carried(["M.esm", "A.esm", "SFBGS021.esm"], {"A.esm": ["Starfield.esm", "M.esm"]})
+        [f] = [f for f in ctx.report.findings if f.section == "records" and "Creation" in f.text]
+        self.assertEqual(f.level, "caution")
 
     def test_an_unchanged_copy_of_a_mods_change_stays_in_the_note(self):
         """A.esm carries what its master M.esm made of the record, so a Creation that loads later can undo M.esm's
@@ -359,8 +411,8 @@ class Scoring(Base):
     def test_the_words_never_say_that_an_unchanged_copy_changes_the_record(self):
         ctx, r, [note] = self.carried(["SFBGS021.esm", "A.esm"], fields=("AddedPersistentReferences",),
                                       rtype="Location")
-        self.assertIn("1 location(s) that a Creation and a mod both include, where the one that loads first can lose",
-                      note.text)
+        self.assertIn("The important part: 1 location(s) lose a Creation's quest objects", note.text)
+        self.assertNotIn("see which one loads later", note.text)
         [f] = [f for f in ctx.report.findings if f.section == "records" and "Creation" in f.text]
         self.assertIn("A.esm carries an unchanged copy of 1 record(s) that the Creation(s) SFBGS021.esm change", f.text)
         self.assertIn("If A.esm loads later in your order, clean it", f.fix)
