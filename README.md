@@ -273,6 +273,10 @@ game loads isn't proven, and a note when they are identical. The checks then rea
 Bethesda Creation in neither folder keeps its place in the order, and one note names it, but its file and masters
 aren't checked.
 
+The record checks see those Creations too: when an enabled plugin was read from the Creations folder, sf-mod-check
+gets that folder with `--extra-data` (its copy of a plugin in both folders is then the one compared). `candidate`
+doesn't read it for its record check, nor, with MO2 or Vortex, for the files it compares the build with.
+
 ### Patches built for an older master
 
 Inside a plugin, each record says which master it belongs to by a number that counts masters of one kind (full,

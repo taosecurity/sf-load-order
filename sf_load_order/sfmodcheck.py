@@ -276,11 +276,18 @@ def _num(x):
     return format(float(x), "g")
 
 
+def documents_extra(lo):
+    """The --extra-data folder for a load order: the Creations folder in Documents when an enabled plugin was read
+    from it (sf-mod-check looks there by itself only with --mo2), else None."""
+    return lo.documents if any(p.enabled and lo.in_documents(p) for p in lo.plugins) else None
+
+
 def run_conflict(prog, plugins_txt, data, out_dir, max_memory=None, timeout=CONFLICT_TIMEOUT, extra=None,
                  no_assets=False, mo2=None, profile=None):
     """Run `conflict` into out_dir. An old conflicts.json there is removed first, so a failed run is never mistaken
-    for a finished one. extra: an --extra-data folder (plugins read before Data; `candidate` puts the build's plugins
-    there). no_assets: pass --no-assets (records only). mo2 (+ profile): the MO2 instance folder, passed as
+    for a finished one. extra: an --extra-data folder (plugins read before Data: documents_extra, and `candidate` puts
+    the build's plugins there). no_assets: pass --no-assets (records only). mo2 (+ profile): the MO2 instance folder,
+    passed as
     --mo2 --profile instead of --plugins, so sf-mod-check sees MO2's mod folders (0.16.0)."""
     os.makedirs(out_dir, exist_ok=True)
     cj = os.path.join(out_dir, "conflicts.json")
@@ -302,11 +309,12 @@ def run_conflict(prog, plugins_txt, data, out_dir, max_memory=None, timeout=CONF
     return r
 
 
-def run_patch_check(prog, patch, manifest, plugins_txt, data, json_out, timeout=600):
+def run_patch_check(prog, patch, manifest, plugins_txt, data, json_out, timeout=600, extra=None):
     """Run `patch check <patch> --manifest <m> --plugins <txt> --data <folder> --json <file>` (sf-mod-check 0.15.0;
-    exit 0 up to date, 1 rebuild or review, 2 couldn't check). merged.py reads the --json file."""
+    exit 0 up to date, 1 rebuild or review, 2 couldn't check). merged.py reads the --json file. extra: as for
+    run_conflict."""
     cmd = [prog.path, "patch", "check", patch, "--manifest", manifest, "--plugins", plugins_txt, "--data", data,
-           "--json", json_out]
+           "--json", json_out] + (["--extra-data", extra] if extra else [])
     return _run(cmd, timeout)
 
 
@@ -315,10 +323,12 @@ CHECK_DELETED = re.compile(r"^WARNING \[records\] (\d+) deleted (\w{4}) record")
 CHECK_RESULT = re.compile(r"^RESULT: (\w[\w ]*?), (\d+) errors?, (\d+) warnings?")
 
 
-def run_check(prog, plugin_path, data, timeout=CHECK_TIMEOUT):
+def run_check(prog, plugin_path, data, timeout=CHECK_TIMEOUT, masters_dir=None):
     """Run `check <plugin>` (no hints, no assets, every line) and read what --depth heavy uses from it:
-    {"exit", "result", "records", "overrides", "itms", "deleted": {sig: count}, "errors", "warnings", "why"}."""
+    {"exit", "result", "records", "overrides", "itms", "deleted": {sig: count}, "errors", "warnings", "why"}.
+    masters_dir: a second folder to look for masters in (documents_extra)."""
     cmd = [prog.path, "check", plugin_path, "--data", data, "--no-hints", "--no-assets", "--max", "100000"]
+    cmd += ["--masters-dir", masters_dir] if masters_dir else []
     r = _run(cmd, timeout)
     out = {"exit": r.exit, "result": r.result, "records": None, "overrides": None, "itms": None, "deleted": {},
            "errors": None, "warnings": None, "why": None}

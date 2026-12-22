@@ -929,6 +929,25 @@ class Program(unittest.TestCase):
         self.assertTrue(any("OnlyInMO2.esm" in f.plugins for f in ctx.report.findings))
         self.assertEqual(self.calls(), [["--version"]])
 
+    def test_documents_folder_is_passed(self):
+        """0.5.0: with a Creation read from Documents, conflict and the check of a recommended order get that folder
+        as --extra-data, and --depth heavy checks the Creation's own file; without one nothing is added."""
+        from sf_load_order import recommend
+        exe = self.fake()
+        docs = os.path.join(self.t, "Docs", "Data")
+        roomy = fixtures.plugin(os.path.join(docs, "Roomy.esm"))
+        self.lo.documents = docs
+        records.run(ctx_for(self.t, self.lo, sf_mod_check=exe))
+        self.assertFalse([c for c in self.calls() if "--extra-data" in c])
+        self.lo.plugins.append(model.Plugin("Roomy.esm", True, path=roomy))
+        records.run(ctx_for(self.t, self.lo, sf_mod_check=exe, depth="heavy"))
+        recommend.check_order(ctx_for(self.t, self.lo, sf_mod_check=exe), self.lo, self.lo.enabled())
+        runs = [c for c in self.calls() if c[0] == "conflict"][1:]
+        self.assertEqual([c[c.index("--extra-data") + 1] for c in runs], [docs, docs])
+        checks = [c for c in self.calls() if c[0] == "check"]
+        self.assertIn(roomy, [c[1] for c in checks])
+        self.assertEqual({c[c.index("--masters-dir") + 1] for c in checks}, {docs})
+
     def mo2_case(self, more_cj=(), more_lo=()):
         """An MO2 load order (A..E in Data, OnlyInMO2.esm in a mod folder) and a fake sf-mod-check 0.17.0 whose
         conflicts.json has the same order, plus more_cj; more_lo: plugins only sf-load-order lists."""

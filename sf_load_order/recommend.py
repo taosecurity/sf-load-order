@@ -541,7 +541,7 @@ def check_order(ctx, lo, full):
         r = sfmodcheck.run_conflict(prog, ptxt, lo.data, os.path.join(ctx.work, CHECK_DIR),
                                     getattr(args, "max_memory", None),
                                     timeout=getattr(args, "sf_mod_check_timeout", None) or sfmodcheck.CONFLICT_TIMEOUT,
-                                    no_assets=True)
+                                    no_assets=True, extra=sfmodcheck.documents_extra(lo))
     except OSError as e:
         return None, None, (f"its files couldn't be written in {ctx.work} ({e.strerror or e})",
                             "Give --out a folder you can write to, with room on its drive, and run again.")

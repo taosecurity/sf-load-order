@@ -638,11 +638,11 @@ def heavy(ctx, prog, res):
     for i, p in enumerate(todo, 1):
         if not quiet:  # stderr, never stdout (stdout holds only the byline-free RESULT line); a long run isn't a hang
             print(f"[records] sf-mod-check check {i}/{len(todo)}: {p.name}", file=sys.stderr, flush=True)
-        path = os.path.join(lo.data, p.name)
+        path = p.path if lo.in_documents(p) else os.path.join(lo.data, p.name)
         if not os.path.isfile(path):
             failed.append(f"{p.name} (not in the Data folder)")
             continue
-        r = sfmodcheck.run_check(prog, path, lo.data)
+        r = sfmodcheck.run_check(prog, path, lo.data, masters_dir=sfmodcheck.documents_extra(lo))
         out[p.name.lower()] = r
         if r["why"]:
             failed.append(f"{p.name} ({r['why']})")
@@ -755,7 +755,8 @@ def run(ctx):
         r = sfmodcheck.run_conflict(prog, ptxt, lo.data, os.path.join(ctx.work, "conflict"),
                                     getattr(args, "max_memory", None),
                                     timeout=getattr(args, "sf_mod_check_timeout", None) or sfmodcheck.CONFLICT_TIMEOUT,
-                                    mo2=lo.mo2_instance if mo2 else None, profile=lo.profile if mo2 else None)
+                                    mo2=lo.mo2_instance if mo2 else None, profile=lo.profile if mo2 else None,
+                                    extra=None if mo2 else sfmodcheck.documents_extra(lo))
         result_line, exit_code = r.result, r.exit
         failed = None
         if getattr(r, "refused", False):

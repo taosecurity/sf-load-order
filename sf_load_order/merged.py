@@ -269,7 +269,8 @@ def run(ctx):
         out_json = os.path.join(work, f"{n}.json")
         if os.path.exists(out_json):
             os.remove(out_json)
-        r = sfmodcheck.run_patch_check(prog, patch, man, ptxt, lo.data, out_json, timeout=TIMEOUT)
+        r = sfmodcheck.run_patch_check(prog, patch, man, ptxt, lo.data, out_json, timeout=TIMEOUT,
+                                       extra=sfmodcheck.documents_extra(lo))
         got, jerr = (read_json(out_json) if os.path.isfile(out_json) else (None, "it wrote no --json file"))
         if r.start_error or r.timed_out or r.exit not in (0, 1, 2) or (got is None and r.exit != 2):
             why = (f"sf-mod-check couldn't be started ({r.start_error})" if r.start_error else

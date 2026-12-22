@@ -165,6 +165,15 @@ class Runs(Base):
         self.assertEqual([f.level for f in fs], ["note"])
         self.assertIn("up to date", fs[0].text)
 
+    def test_documents_folder_is_passed(self):
+        """0.5.0: with a Creation read from Documents, patch check gets that folder as --extra-data."""
+        lo = self.lo()
+        lo.documents = os.path.join(self.t, "Docs", "Data")
+        lo.plugins.append(model.Plugin("Roomy.esm", True, path=os.path.join(lo.documents, "Roomy.esm")))
+        merged.run(self.ctx(lo, sf_mod_check=self.fake()))
+        call = [a for a in self.calls() if a[:2] == ["patch", "check"]][0]
+        self.assertEqual(call[call.index("--extra-data") + 1], lo.documents)
+
     def test_rebuild_review_and_note(self):
         j = check_json("rebuild", [finding("REVIEW", "new-editor", "new plugin ModB.esm changes 1 record.",
                                            plugin="ModB.esm"),
