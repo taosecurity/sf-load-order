@@ -2,7 +2,7 @@
 
 ## 0.5.1 (unreleased)
 
-Two fixes. 0.5.0 could say that a Bethesda Creation "loses to" a mod when both change a record, even when the Creation loads later and wins. 0.4.4 says it too, for a Creation in the game's Data folder. Only the words were wrong: no plugin was ever moved because of them. The other fix lets `--mo2` take a relative folder.
+Three fixes. 0.5.0 could say that a Bethesda Creation "loses to" a mod when both change a record, even when the Creation loads later and wins. 0.4.4 says it too, for a Creation in the game's Data folder. Only the words were wrong: no plugin was ever moved because of them. The second fix counts a record once when two or more plugins lose it. The third lets `--mo2` take a relative folder.
 
 ### Example
 
@@ -22,8 +22,10 @@ From report.txt:
 
 ### Fixes
 
-- The merged-patch note ("No load order keeps every change") and the report's lists "Records only a merged patch can fix" and "Lost records" no longer call either side the loser when a mod and a Creation change one record. They say that both change it, and to see which one loads later.
+- The merged-patch note ("No load order keeps every change") and the report's two lists of lost changes no longer call either side the loser when a mod and a Creation change one record. They say that both change it, and to see which one loads later.
 - The records summary counted such changes as "official change(s) undone". It now counts them apart, as a Creation's changes to records a mod also changes.
+- A record that two or more plugins lose counts once. sf-mod-check lists it once for each plugin that loses it, and the merged-patch note, its "location(s)" count, the "Suggested order" part and a plugin's rating counted those entries as records, so the numbers were too high (on one real order it said 21 records where there are 14). The merged-patch note now names each record once, with every plugin it concerns. In report.json, that note's `count` and `results.recommend.remaining` are the number of records now; the note's `records` list still has one item for each plugin that loses.
+- Two lists in the report have new names, because they hold one line for each plugin that loses a change: "Lost changes only a merged patch can keep" (was "Records only a merged patch can fix") and "Lost change entries" (was "Lost records"). The second leaves out the navmesh info map, which is never a lost change, so its count matches the summary's.
 - New report.json keys, with none removed or renamed: `creation` on each record of the merged-patch note, and `creation_shared` in the records section and its results.
 - `--mo2` with a relative folder works, as in the README's `candidate` example. Before, `--mo2 mo2` looked for the profile in `mo2\mo2\profiles` and the run stopped with "CANNOT CHECK: no MO2 profile folder". 0.5.0 has this bug, and so do 0.4.4, 0.4.0 and 0.3.2 (other versions weren't tried). With those, give `--mo2` the full path.
 - The README says that two Creations that change the same record are not reported.

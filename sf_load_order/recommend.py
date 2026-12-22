@@ -180,6 +180,14 @@ def arrange(base, edges, picks):
     return order
 
 
+def by_record(items):
+    """The "remaining" items grouped by record, in their order: a record has one item for each plugin that loses."""
+    out = {}
+    for x in items:
+        out.setdefault(x["fk"], []).append(x)
+    return list(out.values())
+
+
 def moved(order, current):
     """Plugins that really move: those outside the longest run kept in the current relative order (plugins that only
     slide one place because another plugin moved past them don't count). Names missing from current are moved."""
@@ -773,21 +781,22 @@ def run(ctx):
                                   "fields": plain(fs), "official": True, "creation": bool(x.get("creation"))})
         remaining.sort(key=lambda r: (-r["weight"], r["edid"] or r["fk"]))
     if remaining:
-        top = remaining[:8]
-        names = "; ".join(f"{r['type']} {r['edid'] or r['fk']} ({', '.join(r['fields'][:4])}: "
-                          f"{records.sides(r)})" for r in top)
-        quest = [r for r in remaining if QUEST in r["fields"]]
+        recs = by_record(remaining)
+        names = "; ".join(f"{rs[0]['type']} {rs[0]['edid'] or rs[0]['fk']} ("
+                          + "; ".join(f"{', '.join(r['fields'][:4])}: {records.sides(r)}" for r in rs) + ")"
+                          for rs in recs[:8])
+        quest = [rs for rs in recs if any(QUEST in r["fields"] for r in rs)]
         imp = (f" The important part: {len(quest)} location(s) where one mod's {QUEST} are dropped, which can stop a "
                "quest or an NPC from appearing there.") if quest else ""
-        _add(ctx, "note", f"No load order keeps every change: {len(remaining)} record(s) still lose changes under the "
+        _add(ctx, "note", f"No load order keeps every change: {len(recs)} record(s) still lose changes under the "
                           f"recommended order. A merged patch would keep both sides' changes.{imp} The most important: "
-                          f"{names}" + (f"; and {len(remaining) - 8} more." if len(remaining) > 8 else "."),
+                          f"{names}" + (f"; and {len(recs) - 8} more." if len(recs) > 8 else "."),
              "Make one merged patch for these records (in xEdit or another patch tool), load it after every plugin "
              "it covers, and check it in game.",
              sorted({n for r in remaining for n in (r["loser"], r["winner"])}),
              records=[{k: r[k] for k in ("fk", "edid", "type", "loser", "winner", "weight", "fields", "official",
                                          "creation")}
-                      for r in remaining[:100]], count=len(remaining))
+                      for r in remaining[:100]], count=len(recs))
 
     # compare with LOOT's order
     vs_loot = None

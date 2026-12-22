@@ -413,7 +413,9 @@ def _ratings(lo, res, loaded):
             if undo_dlc:
                 bits.append(f"undoes {undo_dlc} official change(s) (no order fixes that)")
             if undo > undo_dlc:
-                bits.append(f"changes {undo - undo_dlc} record(s) a Creation also changes")
+                shared = {res["lost"][i]["fk"] for i in res["official_undone"]  # two Creations can change one record
+                          if res["lost"][i]["winner"].lower() == n and not inputs.is_official(res["lost"][i]["loser"])}
+                bits.append(f"changes {len(shared)} record(s) a Creation also changes")
             if itms:
                 bits.append(f"{itms} ITM record(s)")
             if tcs:

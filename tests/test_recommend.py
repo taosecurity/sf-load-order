@@ -226,13 +226,39 @@ class Scoring(Base):
             self.assertEqual({x["edid"]: x["creation"] for x in note.data["records"]},
                              {"DlcNpc": False, "CreationNpc": True})
             self.assertEqual({x["official"] for x in note.data["records"]}, {True})
-            # the folded lists: "Records only a merged patch can fix" and "Lost records"
+            # the folded lists: "Lost changes only a merged patch can keep" and "Lost change entries"
             for items in (r["remaining"], ctx.results["records"]["lost"]):
                 got = {x["edid"]: report._item_text(x) for x in items}
                 self.assertEqual(got["CreationNpc"], f"Npc CreationNpc: {both} (fields: keywords)")
                 self.assertTrue(got["DlcNpc"].startswith("Npc DlcNpc: SFBGS003.esm loses to A.esm (lost: "))
             # words only: both entries still count in the score, and nothing moves
             self.assertEqual((r["score_current"], r["moves"]), (6, []))
+
+    def test_a_record_two_plugins_lose_counts_once(self):
+        """0.5.1: sf-mod-check lists a record once for each plugin that loses it, and the merged-patch note, the
+        suggested order, the plugin's rating and report.json counted those entries as records."""
+        lo = make_lo(["SFBGS021.esm", "SFBGS022.esm", "A.esm"])
+        info = lost("000600:Starfield.esm", "SFBGS021.esm", "A.esm", [field("NavmeshInfo")], "NavigationMeshInfoMap", True)
+        p = fixtures.conflicts_json(
+            os.path.join(self.t, "conflicts.json"),
+            [(n, n in OFFICIAL or n.startswith("SFBGS02"), []) for n in lo.enabled()],
+            lost=[lost("000500:Starfield.esm", c, "A.esm", [field("Keywords")], loser_official=True, edid="SharedNpc")
+                  for c in ("SFBGS021.esm", "SFBGS022.esm")] + [info])
+        ctx, st, r = self.run_rec(lo, records.analyse(records.load(p)[0], lo))
+        [note] = [f for f in ctx.report.findings if "merged patch" in f.text]
+        self.assertIn("1 record(s) still lose changes", note.text)
+        self.assertEqual(note.text.count("SharedNpc"), 1)  # one record, both Creations named with it
+        for c in ("SFBGS021.esm", "SFBGS022.esm"):
+            self.assertIn(f"keywords: the Creation {c} and A.esm both change it", note.text)
+        self.assertEqual((note.data["count"], len(note.data["records"])), (1, 2))
+        paras, _, folds = report._suggested(ctx)
+        self.assertTrue(any(x.startswith("1 record still lose changes") for x in paras), paras)
+        self.assertEqual({t: len(xs) for t, xs in folds}, {"Lost changes only a merged patch can keep": 2})
+        self.assertEqual(report._results_summary(ctx)["recommend"]["remaining"], 1)
+        self.assertIn("changes 1 record(s) a Creation also changes", ctx.results["records"]["plugins"]["a.esm"]["why"])
+        # the list of entries leaves the navmesh info map out, as the summary line's count does
+        [entries] = [xs for t, xs in report._detail_lists(ctx, "records") if t == "Lost change entries"]
+        self.assertEqual([x["edid"] for x in entries], ["SharedNpc", "SharedNpc"])
 
     def test_same_mod_and_built_pairs_never_move(self):
         lo = make_lo(["A.esm", "B.esm"])

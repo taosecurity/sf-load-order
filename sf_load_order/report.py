@@ -340,8 +340,9 @@ def _detail_lists(ctx, section):
     elif section == "records":
         if res.get("pairs"):
             out.append(("Plugin pairs with lost changes", res["pairs"]))
-        if res.get("lost"):
-            out.append(("Lost records", res["lost"]))
+        lost = [x for x in res.get("lost") or [] if x.get("outcome") != "navi"]  # as the summary line counts them
+        if lost:
+            out.append(("Lost change entries", lost))
     return out
 
 
@@ -393,9 +394,9 @@ def _suggested(ctx):
     if res.get("rejected"):
         folds.append(("Pairs kept in their current order", res["rejected"]))
     if res.get("remaining"):
-        paras.append(f"{_plural(len(res['remaining']), 'record')} still lose changes under the suggested order; only "
-                     "a merged patch keeps both sides.")
-        folds.append(("Records only a merged patch can fix", res["remaining"]))
+        paras.append(f"{_plural(len(recommend.by_record(res['remaining'])), 'record')} still lose changes under the "
+                     "suggested order; only a merged patch keeps both sides.")
+        folds.append(("Lost changes only a merged patch can keep", res["remaining"]))
     vl = res.get("vs_loot")
     if vl is None:
         paras.append("No LOOT order was compared (pass --loot-order with a Plugins.txt that LOOT sorted to "
@@ -849,7 +850,7 @@ def _results_summary(ctx):
                             "picks_applied": len(picks.get("applied") or []),
                             "picks_not_applied": len(picks.get("not_applied") or []),
                             "archive_flips": len(rr.get("archive_flips") or []),
-                            "remaining": len(rr.get("remaining") or []),
+                            "remaining": len(recommend.by_record(rr.get("remaining") or [])),
                             "vs_loot": None if vl is None else {k: vl.get(k) for k in
                                                                 ("file", "moved_count", "score", "estimate",
                                                                  "error")},
