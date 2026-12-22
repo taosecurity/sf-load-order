@@ -975,6 +975,20 @@ class Program(unittest.TestCase):
         self.assertIn(roomy, [c[1] for c in checks])
         self.assertEqual({c[c.index("--masters-dir") + 1] for c in checks}, {docs})
 
+    def test_a_creation_that_is_off_is_written_as_off(self):
+        """0.5.0: sf-mod-check loads every SFBGS and SFTA file it finds unless --plugins lists it without the '*', so
+        a Creation that is off was compared as if it loads."""
+        docs = os.path.join(self.t, "Docs", "Data")
+        path = {n: fixtures.plugin(os.path.join(docs, n)) for n in (
+            "SFBGS901.esm", "SFBGS902.esm", "SFBGS903.esm", "BlueprintShips-SFBGS902.esm", "Roomy.esm")}
+        fixtures.plugin(os.path.join(self.data, "SFTA09.esm"))
+        self.lo.documents = docs
+        self.lo.plugins += [model.Plugin("SFBGS901.esm", True, path=path["SFBGS901.esm"]),
+                            model.Plugin("SFBGS902.esm", False, path=path["SFBGS902.esm"])]
+        lines = sfmodcheck.plugins_txt_lines(self.lo)
+        self.assertIn("*SFBGS901.esm", lines)
+        self.assertEqual(sorted(x for x in lines if x[0] not in "*#"), ["SFBGS902.esm", "SFBGS903.esm", "SFTA09.esm"])
+
     def mo2_case(self, more_cj=(), more_lo=()):
         """An MO2 load order (A..E in Data, OnlyInMO2.esm in a mod folder) and a fake sf-mod-check 0.17.0 whose
         conflicts.json has the same order, plus more_cj; more_lo: plugins only sf-load-order lists."""

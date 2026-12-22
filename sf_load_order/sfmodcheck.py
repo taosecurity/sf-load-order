@@ -25,7 +25,7 @@ import re
 import subprocess
 import time
 
-from . import log, progfind
+from . import inputs, log, progfind
 
 SECTION = "records"
 MIN_VERSION = (0, 8, 0)
@@ -244,8 +244,9 @@ def too_old(prog):
 def plugins_txt_lines(lo, order=None):
     """What sf-mod-check conflict gets as --plugins: the enabled mod plugins in load order ('*' lines). Official
     masters are left out because sf-mod-check loads Bethesda's own files first by itself, as the game does; an
-    official one turned off is written without '*' so it stays off. Names the game drops are left out: they never
-    load. order: plugin names in another order (recommend.py's check of a recommended order); the enabled mod
+    official one turned off is written without '*' so it stays off. So is each Creation in Data or Documents that isn't
+    enabled: sf-mod-check loads every SFBGS and SFTA file it finds that has no such line (and leaves out the
+    BlueprintShips file of one that has). Names the game drops are left out: they never load. order: plugin names in another order (recommend.py's check of a recommended order); the enabled mod
     plugins are written in that order, in the slots lo.plugins gives them, and a plugin order doesn't name keeps
     its place after the ones it names."""
     mods = [p for p in lo.plugins if p.enabled and not p.official and not p.dropped]
@@ -262,6 +263,10 @@ def plugins_txt_lines(lo, order=None):
                 out.append(p.name)
         elif p.enabled:
             out.append("*" + next(it).name)
+    written = {p.name.lower() for p in lo.plugins if p.official or p.enabled}
+    found = {n: real for d in (lo.data, lo.documents) if d for n, real in inputs.listing(d).items()}
+    out += [real for n, real in sorted(found.items())
+            if inputs.modcheck_official(n) and not inputs.placed_by_game(n) and n not in written]
     return out
 
 
