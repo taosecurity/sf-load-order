@@ -484,8 +484,8 @@ Moves that would change which copy of an archived file wins are pointed out.
   Instead, when the moves rest on estimated costs and sf-mod-check can run, sf-load-order runs `sf-mod-check conflict`
   once more on the recommended order. The moves stand only when that exact score is lower than your current one
   (with your picks and master fixes applied) by at least the near-tie threshold; the report then says the score was
-  checked. Otherwise your order is kept, and a note gives both exact scores. Because every recommended move rests on
-  an exact score, a re-check of an order you applied never leads back to your earlier order, unless your plugins or
+  checked. Otherwise only moves whose saving is known exactly are left (0.5.0; sf-mod-check's data has had none so
+  far, so your order is kept), and a note gives both scores. Because every recommended move rests on an exact score, a re-check of an order you applied never leads back to your earlier order, unless your plugins or
   their data changed; it says there is nothing to change unless it finds a move that is better still.
 - **No check possible** (depth light, no sf-mod-check, no Data folder, mods outside Data under MO2, a `--conflicts`
   file made for another load order, or the check run failed or timed out): a move is recommended only when its
@@ -996,7 +996,7 @@ Schema 1. Top-level keys:
 | `sections` | Per section (`inputs`, `order`, `patches`, `clashes`, `archives`, `loose`, `rules`, `records`, `recommend`; a `candidate` run has `inputs` and `candidate`): `status` (`done`, `skipped`, `failed` or `missing`), `why` when it didn't run, and a few counts (for example `patches.built_for_old`, the plugins still built for an older kind of a master). |
 | `recommended` | The suggested order as plugin names, or `null` when none was worked out. |
 | `outputs` | Each file written, by role (`txt`, `html`, `json`, `plugins_txt`, `loadorder_txt` for MO2, `vortex_json` for Vortex, `how_to`). |
-| `results` | A summary per section, counts only (for example `records.ratings`, `archives.pairs_by_advice`, `recommend.score_current` and `score_recommended`, `recommend.estimate`, `recommend.moves`, and (0.4.1) `recommend.verified` (`true` when the check run confirmed the moves, `false` when it found them not worth it, `null` when no check ran) and `recommend.score_checked` (that run's exact score)). |
+| `results` | A summary per section, counts only (for example `records.ratings`, `archives.pairs_by_advice`, `recommend.score_current` and `score_recommended`, `recommend.estimate`, `recommend.moves`, and (0.4.1) `recommend.verified` (`true` when the check run confirmed the moves, `false` when it found them not worth it, so those that rest on an estimate were left out, `null` when no check ran) and `recommend.score_checked` (that run's exact score)). |
 | `left_out` | What the summary leaves out and where to find it (for example the lost records with their field values, which stay in sf-mod-check's conflicts.json and report.html). |
 
 New in 0.2.0 (nothing was renamed):

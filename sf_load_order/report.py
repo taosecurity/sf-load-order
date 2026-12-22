@@ -364,8 +364,9 @@ def _suggested(ctx):
         if res.get("verified") is True:
             paras.append("The recommended score was checked: sf-mod-check ran on the recommended order.")
         elif res.get("verified") is False:
-            paras.append(f"The moves an estimate suggested were checked with sf-mod-check on the moved order "
-                         f"(loss score {_n(res.get('score_checked'))}) and weren't worth it, so they were left out.")
+            paras.append(f"The suggested moves were checked with sf-mod-check on the moved order (loss score "
+                         f"{_n(res.get('score_checked'))}) and weren't worth it, so those that rest on an estimate "
+                         "were left out.")
     else:
         paras.append("The order wasn't rated, because there is no record-conflict data (run at --depth medium with "
                      "sf-mod-check 0.8.0 or later, or pass --conflicts). Only master order and your picks were "

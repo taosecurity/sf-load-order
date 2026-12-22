@@ -388,6 +388,23 @@ class TwoRounds(RealNear):
         self.assertIn("too small to be worth re-importing (estimated score 20 vs 23)", why["Outpost.esm"])
         self.assertEqual(r["score_recommended"], 23)
 
+    def test_check_that_misses_the_threshold_keeps_the_exact_moves(self):
+        # 0.5.0: when the check run found the moves together not worth it, a move whose saving is known exactly was
+        # left out with the estimated ones
+        a = self.lo(["Outpost.esm", "Hauler.esm", "Dock.esm", "Shipyard.esm"])
+        rec = self.exact_and_estimated(a)
+        five = [field(f) for f in ("Keywords", "Race", "Class", "Voice", "Factions")]
+        cj_b = self.cj(a, [lost("000802:Starfield.esm", "Shipyard.esm", "Dock.esm", five * 2)])
+        ctx, st, r = self.run_rec(a, rec, FakeProgram(self.t).write(conflicts=cj_b, version=VERSION))
+        self.assertEqual(mods_of(r["order"]), ["Hauler.esm", "Outpost.esm", "Dock.esm", "Shipyard.esm"])
+        self.assertEqual((r["verified"], r["score_current"], r["score_recommended"], r["estimate"]),
+                         (False, 24, 12, False))
+        [why] = [x["why"] for x in r["rejected"]]
+        self.assertIn("checked with sf-mod-check on the recommended order: they would lose 6 more", why)
+        [t] = [x for x in self.texts(ctx) if "left out" in x]
+        self.assertTrue(t.startswith("The record moves that rest on an estimate were left out: the suggested moves, "
+                                     "taken together, were checked with sf-mod-check"), t)
+
     def test_conflicts_for_another_order_is_no_check(self):
         # 0.4.1 code-review round 1: data made for another load order was compared with a new run's exact score
         a = self.lo(["Outpost.esm", "Hauler.esm"])
