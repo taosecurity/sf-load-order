@@ -47,7 +47,7 @@ Words and report.json:
 - `candidate` with a plain Plugins.txt names the folder a loose file is in. 0.5.1 said "the Data folder (loose) (loose)", for files in the Creations folder in Documents too. In report.json, `data.mod` of such a finding is now "the Data folder" or "the Creations folder in Documents".
 - A `settled_if_current` plugin whose name the game drops is no longer called "not enabled".
 - Sentences about a count of 1 are grammatical ("1 plugin loads").
-- New report.json keys, with none removed or renamed: `carried` on each record of the merged-patch note, and `records_total` on that note, since `records` holds the first 100.
+- New report.json keys, with none removed or renamed: `carried` on each record of the merged-patch note, `carried_from_game` on each one that is carried, and `records_total` on that note, since `records` holds the first 100.
 - PRIVACY.md now also names the other files the tool reads and writes, sf-save-reader, 7-Zip and `taskkill.exe`, and it no longer says that sf-mod-check never runs with `--conflicts`. The README's "Loose files" part is correct about a plain Plugins.txt.
 
 ## 0.5.1 (2026-12-22)

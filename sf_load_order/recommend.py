@@ -814,6 +814,7 @@ def run(ctx):
              sorted({n for r in remaining for n in (r["loser"], r["winner"])}),
              records=[{k: r[k] for k in ("fk", "edid", "type", "loser", "winner", "weight", "fields", "official",
                                          "creation", "carried")}
+                      | ({"carried_from_game": r["carried_from_game"]} if r["carried"] else {})
                       for r in remaining[:100]], records_total=len(remaining), count=len(recs))
 
     # compare with LOOT's order

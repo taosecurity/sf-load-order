@@ -306,7 +306,8 @@ class Scoring(Base):
                  "if A.esm loads later")
         self.assertIn(f"Npc Copied (keywords: {words})", note.text)
         self.assertEqual([(x["creation"], x["carried"]) for x in note.data["records"]], [(True, True)])
-        for x in (r["remaining"][0], ctx.results["records"]["lost"][0]):
+        # the note's own list too: report.html shows it folded under the note
+        for x in (r["remaining"][0], ctx.results["records"]["lost"][0], note.data["records"][0]):
             self.assertEqual(report._item_text(x), f"Npc Copied: {words} (fields: keywords)")
 
     def test_an_unchanged_copy_of_a_mods_change_stays_in_the_note(self):
@@ -318,7 +319,7 @@ class Scoring(Base):
         words = ("so the change is lost if A.esm loads later; if SFBGS021.esm loads later, a change that the copy takes "
                  "from one of A.esm's masters can be lost")
         self.assertIn(words, notes[0].text)
-        for x in (r["remaining"][0], ctx.results["records"]["lost"][0]):
+        for x in (r["remaining"][0], ctx.results["records"]["lost"][0], notes[0].data["records"][0]):
             self.assertIn(words, report._item_text(x))
 
     def test_an_unchanged_copy_of_another_creations_change_stays_in_the_note(self):

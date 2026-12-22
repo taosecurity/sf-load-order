@@ -268,10 +268,10 @@ All in `--out` (default `sf-load-order-report` in the current folder):
   In the merged-patch note's `data.records` (0.5.1), `creation` true means a mod and a Creation both include the
   record, and `loser` and `winner` don't say which one wins: tell the user to see which one loads later. When
   `carried` is also true (0.5.2), only the Creation changes it and the mod carries an unchanged copy, so the
-  Creation's change is lost only if the mod loads later (the copy can hold a change of the mod's own masters, which
-  is lost if the Creation loads later). An unchanged copy of a cell, a worldspace, a dialogue topic or a quest that holds
-  dialogue has `carried` false, because sf-mod-check doesn't list it. `data.records_total` (0.5.2) counts the whole list; `data.records` holds the
-  first 100.
+  Creation's change is lost only if the mod loads later. When its `carried_from_game` is false, the copy can hold a
+  change of the mod's own masters, which is lost if the Creation loads later. An unchanged copy of a cell, a
+  worldspace, a dialogue topic or a quest that holds dialogue has `carried` false, because sf-mod-check doesn't list
+  it. `data.records_total` (0.5.2) counts the whole list; `data.records` holds the first 100.
 - A `candidate` run writes `report.txt`, `report.html` and `report.json` only (no plugins.txt, no HOW-TO-APPLY.txt),
   and puts the copies it makes in `work\candidate`.
 - `plugins.txt` (the suggested order in the game's format) and `HOW-TO-APPLY.txt`.
