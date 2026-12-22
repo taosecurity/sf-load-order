@@ -133,7 +133,7 @@ there changes what "changed since the last run" reports.
   or a file with different content is a problem; a build part clashing with another part of the same build is a
   problem for scripts and a caution for other files; one archive name in two zips is a problem. At the default
   depth it also runs `sf-mod-check conflict` with the build's plugins where its installed copy sat (else last) and reports, per installed mod, the
-  records the build also changes (kind `shared-records`: a caution when any is Forwardable or Choice, else a note;
+  records the build also includes (kind `shared-records`: a caution when any is Forwardable or Choice, else a note;
   report.json `candidate.records`). A Creation's finding names no winner (`creation` is true in its data): tell the
   person to see which one loads later. Without sf-mod-check, or under MO2 run from outside MO2, one caution says the
   record check was skipped. `--depth heavy` adds
@@ -267,8 +267,9 @@ All in `--out` (default `sf-load-order-report` in the current folder):
   (0.5.0) is the Creations folder in Documents that was read; the key is only there when it was.
   In the merged-patch note's `data.records` (0.5.1), `creation` true means a mod and a Creation both include the
   record, and `loser` and `winner` don't say which one wins: tell the user to see which one loads later. When
-  `carried` is also true (0.5.2), only the Creation changes it and the mod carries an unchanged copy, so the change is
-  lost only if the mod loads later. An unchanged copy of a cell, a worldspace, a dialogue topic or a quest that holds
+  `carried` is also true (0.5.2), only the Creation changes it and the mod carries an unchanged copy, so the
+  Creation's change is lost only if the mod loads later (the copy can hold a change of the mod's own masters, which
+  is lost if the Creation loads later). An unchanged copy of a cell, a worldspace, a dialogue topic or a quest that holds
   dialogue has `carried` false, because sf-mod-check doesn't list it. `data.records_total` (0.5.2) counts the whole list; `data.records` holds the
   first 100.
 - A `candidate` run writes `report.txt`, `report.html` and `report.json` only (no plugins.txt, no HOW-TO-APPLY.txt),

@@ -657,11 +657,15 @@ class Records(unittest.TestCase):
         fs = self.shared(j)
         self.assertEqual([(f["level"], f["data"]["plugin"]) for f in fs], [("caution", "Other.esm"),
                                                                           ("note", "Third.esm")])
-        self.assertIn("This build changes 2 record(s) that Other.esm also changes", fs[0]["text"])
+        self.assertIn("This build and Other.esm both include 2 record(s) that at least one of them changes. ",
+                      fs[0]["text"])
         self.assertIn("1 with fields a conflict patch can forward (Forwardable), 1 where both", fs[0]["text"])
         self.assertIn("OtherNpc (Npc)", fs[0]["text"])
         self.assertIn("sf-mod-check patch", fs[0]["fix"])
-        self.assertIn("No effect", fs[1]["text"])
+        self.assertIn("This build and Third.esm both include 1 record(s), with no difference that matters (No effect)",
+                      fs[1]["text"])
+        for f in fs:  # the build's copy of a cell or another parent record can be unchanged
+            self.assertNotIn("This build changes", f["text"])
         self.assertFalse(any(x in f["text"] for f in j["findings"] for x in ("Vanilla", "ModVsMod", "OwnParts")))
         with open(os.path.join(self.out, "report.txt"), encoding="utf-8") as f:
             self.assertIn("Record check (sf-mod-check conflict): 3 records shared with 2 installed plugins.", f.read())
@@ -853,7 +857,7 @@ class Records(unittest.TestCase):
         self.assertEqual(self.fake.plugins_seen(), ["*Other.esm", "*Third.esm", "*New.esm", "*NewPart.esm"])
         fs = self.shared(j)
         self.assertEqual([f["data"]["mod"] for f in fs], ["OtherMod", "ThirdMod"])
-        self.assertIn("that OtherMod (Other.esm) also changes", fs[0]["text"])
+        self.assertIn("This build and OtherMod (Other.esm) both include", fs[0]["text"])
 
     def test_mo2_a_creation_in_documents_is_not_hidden(self):
         # code review round 6: started from MO2, a Creation that is only in Documents skipped the record check

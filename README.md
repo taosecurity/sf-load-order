@@ -449,7 +449,8 @@ loser there either, and the records summary counts a Creation's changes apart fr
 A mod can also hold a copy of a Creation's record that changes nothing (an ITM). The report says that the mod
 "carries an unchanged copy": the Creation's change is lost only if the mod loads later. The merged-patch note leaves
 such a record out when the Creation loads later and the mod has no other mod or Creation as a master; with one, the
-copy can hold that master's change, so the record stays in the note (0.5.2). sf-mod-check doesn't list an unchanged
+copy can hold that master's change, which is lost if the Creation loads later, so the record stays in the note and
+the report says so (0.5.2). sf-mod-check doesn't list an unchanged
 copy of a cell, a worldspace, a dialogue topic or a quest that holds dialogue, because a mod needs that copy to add
 something under it. The report then says only that both include the record, and the record stays in the note.
 
@@ -591,7 +592,7 @@ the normal record check, not `candidate`).
 | Files that can't be compared, or `--depth light` (names only) | caution |
 | Build archives no plugin of the build loads, a fomod installer, an installed archive that can't be read | caution |
 | Files in a fomod installer's option folders (such as `00 Core\`): not compared, since where they land depends on the installer's choices | caution (counted in `not_compared`) |
-| Records the build changes that an installed mod also changes, with fields a conflict patch can forward (Forwardable) or fields both changed (Choice) | caution, one per installed mod (kind `shared-records`) |
+| Records that the build and an installed mod both include, with fields a conflict patch can forward (Forwardable) or fields both changed (Choice) | caution, one per installed mod (kind `shared-records`) |
 | Records the build includes that an installed Creation (an `SFBGS` or `SFTA` name) changes (0.5.0) | caution, one per Creation (kind `shared-records`); it names no winner, and asks you to see which one loads later |
 | Records shared with an installed mod or Creation that differ in nothing that matters (No effect) | note (kind `shared-records`) |
 | The record check couldn't run (no sf-mod-check, no Data folder, a Vortex profile that isn't deployed, MO2 started from outside MO2) or failed, or a build plugin couldn't be loaded (a missing master) | caution |
@@ -603,7 +604,7 @@ installed patches built on it still load after it), or added at the end, where a
 installed. A build plugin that sf-mod-check couldn't load (a master that isn't installed) gets a caution naming the
 missing master, and its records aren't compared. The build's plugins, and copies of the enabled plugins that are only
 in the Creations folder in Documents, are read from `<out>\work\candidate\extra` (`--extra-data`), and
-only records are compared (`--no-assets`). For each installed mod whose records the build also changes, one
+only records are compared (`--no-assets`). For each installed mod whose records the build also includes, one
 finding gives the count, how many are Forwardable or Choice, and up to five examples. A Creation gets such a finding
 too (0.5.0), but without a winner, because sf-mod-check compares every `SFBGS` or `SFTA` Creation as if it loads
 before all mods. The Creation's `BlueprintShips-` file does load after every mod, so its finding says that no order or

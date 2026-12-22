@@ -30,8 +30,8 @@ From report.txt:
 Creations in the record report:
 
 - 0.5.1 gives no caution when a Creation was turned on or off since a `--conflicts` file was made. A caution now names the Creations that are on one side only, and moves that rest on an estimated saving are held back.
-- 0.5.1 counts a record that a mod only carries unchanged as lost, even when the Creation loads later. The merged-patch note now leaves it out then, unless the mod has another mod or a Creation as a master. Elsewhere the report says that the mod "carries an unchanged copy". The records summary says "records a mod also has" (was "also changes").
-- 0.5.1 can say that a mod and a Creation "both change" a record that the mod only copies, such as the cell it places an object in. The report and `candidate` now say that the mod "includes" a record the Creation changes. sf-mod-check doesn't tell whether such a copy of a cell, a worldspace, a dialogue topic or a quest that holds dialogue is unchanged, so the record stays in the merged-patch note.
+- 0.5.1 counts a record that a mod only carries unchanged as lost, even when the Creation loads later. The merged-patch note now leaves it out then, unless the mod has another mod or a Creation as a master: the copy can hold that master's change, and the report says when it can be lost. Elsewhere the report says that the mod "carries an unchanged copy". The records summary says "records a mod also has" (was "also changes").
+- 0.5.1 can say that a mod and a Creation "both change" a record that the mod only copies, such as the cell it places an object in. The report and `candidate` now say that the mod "includes" a record the Creation changes. For an installed mod, `candidate` says that the build and the mod "both include" the records (was "This build changes ... also changes"). sf-mod-check doesn't tell whether such a copy of a cell, a worldspace, a dialogue topic or a quest that holds dialogue is unchanged, so the record stays in the merged-patch note.
 
 Advice:
 

@@ -794,8 +794,8 @@ def _records(ctx, build, replaced):
                             "keep the changes of both, make a patch that loads after both.",
                         plugins=[m["plugin"]], data=data))
         elif m["forwardable"] or m["choice"]:
-            add(Finding("caution", SECTION, f"This build changes {m['records']} record(s) that {who} also changes. "
-                        f"{side}" + ("" if ships else
+            add(Finding("caution", SECTION, f"This build and {who} both include {m['records']} record(s) that at "
+                        f"least one of them changes. {side}" + ("" if ships else
                         f": {m['forwardable']} with fields a conflict patch can forward (Forwardable), {m['choice']} "
                         "where both mods changed the same field (Choice)") + f". Examples: {ex}.",
                         fix=f"Nothing to change in the load order: the game loads {m['plugin']} after every mod, so "
@@ -804,8 +804,8 @@ def _records(ctx, build, replaced):
                             "build; for Choice fields, decide which mod should win and order the plugins so it loads "
                             "last.", plugins=[m["plugin"]], data=data))
         else:
-            add(Finding("note", SECTION, f"This build changes {m['records']} record(s) that {who} also changes, with "
-                        f"no difference that matters (No effect). Examples: {ex}.", plugins=[m["plugin"]], data=data))
+            add(Finding("note", SECTION, f"This build and {who} both include {m['records']} record(s), with no "
+                        f"difference that matters (No effect). Examples: {ex}.", plugins=[m["plugin"]], data=data))
     if not mods and len(not_loaded) < len(names):
         add(Finding("note", SECTION, "The build's plugins share no changed records with the installed mods "
                     f"(sf-mod-check conflict, {loaded} mod plugin(s) loaded)."))
