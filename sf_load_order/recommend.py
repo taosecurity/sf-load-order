@@ -517,7 +517,7 @@ CHECK_PLUGINS = "sf-mod-check-plugins-recommended.txt"
 
 def check_order(ctx, lo, full):
     """Run sf-mod-check conflict once on the order `full` (the settle rule's check), with the inputs records.py
-    uses for the current order (--data, --max-memory, --sf-mod-check-timeout), records only (--no-assets), into
+    uses for the current order (--data, --max-memory), records only (--no-assets), into
     work\\conflict-recommended. Returns (records data for that order, None, None) when it ran; (None, why, None)
     when no check is possible here (the reason goes in the log and the note); (None, None, why) when the run
     failed (a caution), where why is a text or (text, fix) when the failure has its own fix."""

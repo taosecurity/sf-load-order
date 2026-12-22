@@ -27,13 +27,20 @@ sf-load-order runs on your own computer, offline. It collects no data and sends 
   `libraryfolders.vdf`, and whether `<drive>:\XboxGames\Starfield\Content\Data` and each drive's `.GamingRoot`
   exist.
 - LOOT's masterlist and userlist on your PC, and any `--clashes`, `--accept`, `--picks`, `--loot-order` or
-  `--conflicts` file you give.
+  `--conflicts` file you give. Your rules file (`sf-load-order-rules.json`), when there is one.
+- With `candidate`: the build zips you name.
+- With `match-saves` and `from-save`: the saves you name (read by sf-save-reader, below) and the load order files in the
+  `--orders` folders: Plugins.txt copies, Vortex load order files, and the Plugins.txt inside sf-log-collector zips.
+  `from-save --data` also reads the names and headers of the plugins in the Data folder and in the Creations folder.
+- With `keep`: the Plugins.txt and the Vortex load order file it copies, and the newest copies in the `--orders` folder.
 
 ## What it runs
 
 - sf-mod-check, only when it is found on PATH or given with `--sf-mod-check`, and not when you pass `--conflicts`
   or `--depth light`. sf-mod-check is a separate program with its own privacy notes; it also works offline. When a
   plugin was read from the Creations folder, sf-mod-check is given that folder too.
+- sf-save-reader, only for `match-saves` and `from-save`, when it is found on PATH or given with `--sf-save-reader`. It
+  is a separate program too, and gets the path of each save.
 
 ## What it writes
 
@@ -41,7 +48,10 @@ sf-load-order runs on your own computer, offline. It collects no data and sends 
   input and output in `work\`.
 - The snapshot and cache in the state folder (`--state`, default `%LOCALAPPDATA%\sf-load-order`). `--no-state`
   writes nothing there.
-- The log file, only when you give `--log`.
+- With `from-save`: its files in its own `--out` folder (default `sf-load-order-from-save`). With `keep`: the dated
+  copies in the `--orders` folder.
+- Your rules file and a backup of it, only when you run `rules accept`.
+- The log file, only when you give `--log`, and the JSON file you name with `rules ... --json`.
 
 Nothing else.
 

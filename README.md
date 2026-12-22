@@ -234,9 +234,10 @@ If you have more than one copy, or the game is somewhere else, give `--data` (fo
 
 The game keeps the Creations you get from its Creations menu in a second folder,
 `Documents\My Games\Starfield\Data`. When that folder exists, sf-load-order reads it after the Data folder (0.5.0):
-the plugins, their masters and archives, and the loose files. It looks in the Documents folder Windows shows for your
-account. Only when Windows names none does it try `%USERPROFILE%\Documents`, then `%OneDrive%\Documents`. The top of
-the report names the folder. When the game's Data folder isn't found, this one isn't read either.
+the plugins, their masters and archives, and the loose files (for a plain Plugins.txt only in a
+[`candidate`](#checking-a-new-mod-build) run, see [Loose files](#loose-files)). It looks in the
+Documents folder Windows shows for your account. Only when Windows names none does it try `%USERPROFILE%\Documents`,
+then `%OneDrive%\Documents`. The top of the report names the folder. When the game's Data folder isn't found, this one isn't read either.
 
 ## What each check means
 
@@ -394,7 +395,8 @@ conflict view checks loose files only, so it never shows these.
 ### Loose files
 
 Files a mod ships outside archives. A loose file in Data beats every archive, whatever the plugin order. This check
-needs each mod's own folder, so it runs for MO2 and Vortex sources, not for a plain Plugins.txt.
+needs each mod's own folder, so it runs for MO2 and Vortex sources, not for a plain Plugins.txt. A `candidate` run
+does compare a build with the loose files of a plain Plugins.txt's game folders (Data and the Creations folder).
 
 - Mods shipping the same loose file: identical copies need nothing. With MO2 the mod with the higher priority wins.
   With Vortex its own rules decide, and when the copy in Data matches one mod's copy, that mod is named.
