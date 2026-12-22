@@ -205,6 +205,7 @@ the game drops, and the known clashes. Every check that reads the profile's plug
 (load order and masters, patches, archives, loose files, Vortex mod rules, record conflicts and the suggested order),
 since Data holds another profile's files. One caution says so, names the fix (deploy the profile in Vortex and run
 again, or pass `--data` with a folder that holds this profile's files) and replaces the "file wasn't found" problems.
+An export older than the profile's last change looks the same, so for the deployed profile, export it again.
 
 In `report.json` those sections say `skipped` with the reason, and `recommended` is `null`. The mod plugins' headers are
 still read (from their Vortex staging folders where they are found), since a known clash's patch is judged by where the

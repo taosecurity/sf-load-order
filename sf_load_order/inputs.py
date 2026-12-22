@@ -598,7 +598,8 @@ def from_vortex_profile(args, env, drives, registry):
             f"{profile}" + (f", and Vortex's deployment record names {len(vp['extra_mods'])} mod(s) it doesn't enable"
                            if vp["extra_mods"] else "") + what + " Plugins missing from Data aren't listed as problems.",
             fix=f"Deploy the profile {profile} in Vortex and run again, or pass --data with a folder that holds this "
-                "profile's files.",
+                f"profile's files. If {profile} is the deployed profile, its export is older than its last change: "
+                "export it again with Modlist Backup, then run again.",
             data={"extra_plugins": vp["extra_plugins"][:50], "extra_mods": vp["extra_mods"][:50], "count": n,
                   "missing_plugins": len(vp["missing_plugins"])}))
     if vp.get("plugins_txt_matches") is False and vp["deployed"] is not False:

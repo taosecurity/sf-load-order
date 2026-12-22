@@ -8,8 +8,8 @@ from contextlib import redirect_stderr, redirect_stdout
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from sf_load_order import cli, log  # noqa: E402
-from tests import test_fromsave, test_roundfour  # noqa: E402
+from sf_load_order import cli, inputs, log  # noqa: E402
+from tests import test_fromsave, test_roundfour, test_vortex_profile  # noqa: E402
 
 
 def run(*argv):
@@ -147,3 +147,17 @@ class LogInAnOrdersFolder(unittest.TestCase):
             self.assertIn("--orders", log.refusal(os.path.join(folder, name), args) or "", name)
         # a .zip is refused anywhere, as a mod file
         self.assertIn(".zip", log.refusal(os.path.join(folder, "logs.zip"), args) or "")
+
+
+class StaleExport(test_vortex_profile.Deployed):
+    def test_the_fix_also_names_an_old_export(self):
+        self.deployed_set()
+        put(os.path.join(self.data, "Newer.esm"), "x")
+        lo = self.ok("--vortex-profile", test_vortex_profile.PROFILE, *self.common())
+        fix = [f.fix for f in inputs.findings(lo) if "another profile" in f.text]
+        self.assertIn("export it again", fix[0])
+
+
+for _name in dir(test_vortex_profile.Deployed):
+    if _name.startswith("test_") and _name != "test_the_fix_also_names_an_old_export":
+        setattr(StaleExport, _name, None)
