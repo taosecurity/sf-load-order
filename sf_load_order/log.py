@@ -77,8 +77,9 @@ def out_refusal(args, env=None):
         inputs.append(default)
     mo2 = getattr(args, "mo2", None)
     if isinstance(mo2, str) and mo2:
+        from . import inputs as sources  # lazy too: it reads ModOrganizer.ini as the run does
         try:
-            profiles = os.path.join(mo2, "profiles")
+            profiles = sources._mo2_dir(sources._mo2_ini(mo2), "profiles_directory", mo2, "profiles")
             for prof in os.listdir(profiles):
                 inputs += [os.path.join(profiles, prof, n) for n in ("plugins.txt", "loadorder.txt")]
         except (OSError, ValueError):

@@ -87,3 +87,16 @@ class OutPastAnError(test_roundfour.Base):
         if why is None and os.name != "nt":
             self.skipTest("case-sensitive disk: the game's Plugins.txt is another file")
         self.assertIn("writes plugins.txt there", why or "")
+
+
+class OutInMo2ProfilesDirectory(test_roundfour.Base):
+    def test_the_inis_profiles_directory_is_honored(self):
+        mo2 = os.path.join(self.tmp, "mo2")
+        put(os.path.join(mo2, "ModOrganizer.ini"), "[Settings]\nprofiles_directory=%BASE_DIR%/elsewhere\n")
+        ptxt = put(os.path.join(mo2, "elsewhere", "Main", "plugins.txt"), "*ExampleA.esm\n")
+        before = read(ptxt)
+        code, out = run("--mo2", mo2, "--profile", "Main", "--data", self.data, "--no-state", "--depth", "light",
+                        "--out", os.path.dirname(ptxt))
+        self.assertEqual(code, 2, out)
+        self.assertIn("can't use", out)
+        self.assertEqual(read(ptxt), before)
