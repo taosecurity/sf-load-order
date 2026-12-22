@@ -57,7 +57,7 @@ Run in the unzipped folder:
 Expect exit code 0 and these four lines (the byline, then three credit lines):
 
 ```
-sf-load-order 0.5.1 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
+sf-load-order 0.5.2 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
 Reads LOOT's Starfield masterlist (CC0 1.0) from your own LOOT install when it's there.
 Record conflicts come from sf-mod-check (https://github.com/taosecurity/sf-mod-check), when installed.
 This is free software: you may share and change it under the GPL-3.0. It comes with no warranty.
@@ -151,6 +151,8 @@ there changes what "changed since the last run" reports.
   `.\sf-load-order.cmd --depth heavy --sf-mod-check "<path to sf-mod-check.exe>"`
 - Reuse a conflicts.json from an earlier `sf-mod-check conflict` run (needed for MO2 when the tool isn't started from
   MO2): `.\sf-load-order.cmd --conflicts "<conflicts.json>"`
+  If the report cautions that the file doesn't hold the same Creations as the load order (0.5.2), leave out
+  `--conflicts` and run again.
 - LOOT's files in another place:
   `.\sf-load-order.cmd --loot-masterlist "<masterlist.yaml>" --loot-userlist "<userlist.yaml>"`
 - The person's own clashes, acceptances and picks (formats in the README; samples in `examples\`):
@@ -210,6 +212,8 @@ there changes what "changed since the last run" reports.
   a Creation, or not found; `--format plugins-txt|vortex|both`, `--vortex-profile` to name the Vortex mod that holds a
   plugin, `--json` for `from-save.json`):
   `.\sf-load-order.cmd from-save "<save.sfs>" --orders "<orders folder>" --data "<Data folder>" --sf-save-reader "<path to sf-save-reader.exe>"`.
+  With `--data`, a Creation in `Documents\My Games\Starfield\Data` counts as installed (0.5.2). `--out` can't be a
+  Mod Organizer 2 profile's folder unless `--format vortex`, since its `plugins.txt` would be replaced: exit 2 (0.5.2).
   Show the person `from-save-report.txt` first: places marked `sort` or `guessed` are estimates, and without `--data` the game may move a plugin whose master loads later. Saves are in `Documents\My Games\Starfield\Saves`. Never copy the files
   into place without the person agreeing (Plugins.txt by hand after a backup, or the Load Order page's Import button in
   Vortex, which orders only installed plugins).
@@ -261,8 +265,11 @@ All in `--out` (default `sf-load-order-report` in the current folder):
   manifest; `{"not_checked": why}` when it couldn't run), `rules` and `candidate` (see the README, "report.json").
   The missing-file findings count scripts, models, materials, textures and sounds separately. `load_order.documents`
   (0.5.0) is the Creations folder in Documents that was read; the key is only there when it was.
-  In the merged-patch note's `data.records` (0.5.1), `creation` true means a mod and a Creation both change the
-  record, and `loser` and `winner` don't say which one wins: tell the user to see which one loads later.
+  In the merged-patch note's `data.records` (0.5.1), `creation` true means a mod and a Creation both include the
+  record, and `loser` and `winner` don't say which one wins: tell the user to see which one loads later. When
+  `carried` is also true (0.5.2), only the Creation changes it and the mod carries an unchanged copy, so the change is
+  lost only if the mod loads later. `data.records_total` (0.5.2) counts the whole list; `data.records` holds the
+  first 100.
 - A `candidate` run writes `report.txt`, `report.html` and `report.json` only (no plugins.txt, no HOW-TO-APPLY.txt),
   and puts the copies it makes in `work\candidate`.
 - `plugins.txt` (the suggested order in the game's format) and `HOW-TO-APPLY.txt`.

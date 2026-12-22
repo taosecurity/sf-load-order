@@ -1,5 +1,54 @@
 # Changelog
 
+## 0.5.2 (unreleased)
+
+Fixes for things 0.5.1 gets wrong: reports about a Creation that is off or a change that isn't lost, advice nobody can follow, a run that replaces a Mod Organizer 2 profile's plugins.txt, and a few wrong words. No command or option is new. See Behavior changes.
+
+### Example
+
+A made-up load order with a mod, a Creation, the Creation's BlueprintShips file and a patch for the mod, plus your own clash entry that names the patch as `fixed_by`:
+
+    > .\sf-load-order.cmd --plugins-txt Plugins.txt --data Data --clashes clashes.json --depth light --no-state
+    sf-load-order 0.5.2 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
+    RESULT: 0 problem(s), 1 caution(s), 1 note(s) (report: sf-load-order-report\report.txt)
+
+From report.txt:
+
+    1. [Caution] Known clash (caution): BlueprintShips-SFBGS901.esm + ShipMod.esm. Both change one ship. The patch
+    ShipPatch.esm is enabled but the game doesn't load it after all of them.
+    Fix: No load order fixes this: the game loads BlueprintShips-SFBGS901.esm after every mod, so ShipPatch.esm can't
+    load after it. Look for a version of the clashing mod made for it, or disable one of the clashing plugins.
+
+0.5.1 ended it with "Make sure ShipPatch.esm loads after BlueprintShips-SFBGS901.esm + ShipMod.esm in the game's load order", which no order can do.
+
+### Behavior changes
+
+- `from-save --out` refuses a Mod Organizer 2 profile's folder (one that holds `plugins.txt` and `modlist.txt`), with exit 2, unless `--format vortex`. 0.5.1 replaced the profile's `plugins.txt`.
+
+### Fixes
+
+Creations in the record report:
+
+- 0.5.1 gives no caution when a Creation was turned on or off since a `--conflicts` file was made. A caution now names the Creations that are on one side only, and moves that rest on an estimated saving are held back.
+- 0.5.1 counts a record that a mod only carries unchanged as lost, even when the Creation loads later. The merged-patch note now leaves it out then, unless the mod has another mod as a master. Elsewhere the report says that the mod "carries an unchanged copy". The records summary says "records a mod also has" (was "also changes").
+
+Advice:
+
+- With no Data folder found, 0.5.1 can report official masters as missing and say to install them. It no longer does.
+- For a clash with a BlueprintShips file, 0.5.1 asks for an order the game can't give (see the example).
+- When a clashing plugin needs the patch through another master, or needs a patch that is off, 0.5.1 asks to load the patch after it. The report now says that no load order fixes it.
+- 0.5.1's `from-save` lists a Creation that is in the Creations folder in Documents as not installed, and leaves its masters out of the estimate.
+
+Words and report.json:
+
+- 0.5.1 can rate a Creation "neutral" when a mod has one of its records. It is now "neutral here".
+- The archive of a turned-off Creation's BlueprintShips file now names the Creation.
+- `candidate` with a plain Plugins.txt names the folder a loose file is in. 0.5.1 said "the Data folder (loose) (loose)", for files in the Creations folder in Documents too. In report.json, `data.mod` of such a finding is now "the Data folder" or "the Creations folder in Documents".
+- A `settled_if_current` plugin whose name the game drops is no longer called "not enabled".
+- Sentences about a count of 1 are grammatical ("1 plugin loads").
+- New report.json keys, with none removed or renamed: `carried` on each record of the merged-patch note, and `records_total` on that note, since `records` holds the first 100.
+- PRIVACY.md lists everything the tool reads, runs and writes, and the README's "Loose files" part is correct about a plain Plugins.txt.
+
 ## 0.5.1 (2026-12-22)
 
 Three fixes. 0.5.0 could say that a Bethesda Creation "loses to" a mod when both change a record, even when the Creation loads later and wins. 0.4.4 says it too, for a Creation in the game's Data folder. Only the words were wrong: no plugin was ever moved because of them. The second fix counts a record once when two or more plugins lose it. The third lets `--mo2` take a relative folder.

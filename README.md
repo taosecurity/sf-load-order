@@ -21,7 +21,7 @@ never loads.
 
 ```
 > .\sf-load-order.cmd --plugins-txt Plugins.txt --data Data --depth light --no-state
-sf-load-order 0.5.1 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
+sf-load-order 0.5.2 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
 RESULT: 1 problem(s), 2 caution(s), 1 note(s) (report: sf-load-order-report\report.txt)
 ```
 
@@ -88,7 +88,7 @@ RESULT line like the one below; the counts depend on your load order:
 
 ```
 > .\sf-load-order.cmd
-sf-load-order 0.5.1 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
+sf-load-order 0.5.2 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
 RESULT: 0 problem(s), 2 caution(s), 5 note(s) (report: sf-load-order-report\report.txt)
 ```
 
@@ -114,12 +114,12 @@ Two details matter only if a script reads the output:
 1. Install Python 3.11 or newer from [python.org](https://www.python.org/downloads/). On the first screen of the
    installer, tick **Add python.exe to PATH**. To check that it worked, open a new Command Prompt and type
    `python --version`. It should print a version number. (The tool itself needs Python 3.11 or newer.)
-2. Download `sf-load-order-0.5.1.zip` from the [GitHub releases](https://github.com/taosecurity/sf-load-order/releases).
-   If you like, check it against the `.sha256` file next to it with `certutil -hashfile sf-load-order-0.5.1.zip SHA256`.
+2. Download `sf-load-order-0.5.2.zip` from the [GitHub releases](https://github.com/taosecurity/sf-load-order/releases).
+   If you like, check it against the `.sha256` file next to it with `certutil -hashfile sf-load-order-0.5.2.zip SHA256`.
 3. Unzip it anywhere, for example into your Documents folder.
 4. Open the unzipped folder in File Explorer, click the address bar at the top, type `cmd` and press Enter. A Command
    Prompt window opens in that folder, ready for the commands in this README.
-5. Run `.\sf-load-order.cmd --version`. It should print the byline, starting `sf-load-order 0.5.1 by Richard Bejtlich`.
+5. Run `.\sf-load-order.cmd --version`. It should print the byline, starting `sf-load-order 0.5.2 by Richard Bejtlich`.
 
 `.\sf-load-order.cmd` works in both Command Prompt and PowerShell. It only starts `python -I sf-load-order.py` with
 the options you give it, so you can also run that line yourself (on Linux you must: see [Linux](#linux)).
@@ -237,7 +237,8 @@ The game keeps the Creations you get from its Creations menu in a second folder,
 the plugins, their masters and archives, and the loose files (for a plain Plugins.txt only in a
 [`candidate`](#checking-a-new-mod-build) run, see [Loose files](#loose-files)). It looks in the
 Documents folder Windows shows for your account. Only when Windows names none does it try `%USERPROFILE%\Documents`,
-then `%OneDrive%\Documents`. The top of the report names the folder. When the game's Data folder isn't found, this one isn't read either.
+then `%OneDrive%\Documents`. The top of the report names the folder. When the game's Data folder isn't found, this
+one isn't read either.
 
 ## What each check means
 
@@ -346,7 +347,7 @@ still runs.
 | `level` | yes | `problem`, `caution` or `pick-one` (only one of them should win: reported as a caution). |
 | `note` | yes | A sentence saying what goes wrong. |
 | `min` | no | How many of the plugins must be enabled for the clash to show (default: all of them). |
-| `fixed_by` | no | A patch plugin. When it is enabled and loads after all of them, the clash is reported as settled. It can be one of the `plugins` itself: it then has to load after the others. |
+| `fixed_by` | no | A patch plugin. When it is enabled and loads after all of them, the clash is reported as settled. It can be one of the `plugins` itself: it then has to load after the others. A patch can't settle a clash with a `BlueprintShips-` file, which the game loads after every mod, or a clash where a clashing plugin needs the patch (directly or through its masters): the report then says that no load order fixes it (0.5.2). |
 | `link` | no | A web page about the clash, copied into the report. |
 | `settled_if_current` | no | `{"plugin": "<patch>.esm", "sha256": "<64 hex digits>"}` (`sha256` may be a list). The clash is settled while the enabled plugin has one of these hashes, so a patch you rebuilt shows up as settled and an old build of it doesn't. When the entry's `fixed_by` patch is enabled but loads before one of the plugins, the clash stays open whatever the hash. A bad value skips the entry with a caution. |
 
@@ -388,7 +389,8 @@ conflict view checks loose files only, so it never shows these.
   "order decides" (different content: the one loading last is what you see).
 - Contents are compared by unpacking the shared files (general archives stored or zlib-packed, texture archives by
   their pixel data, LZ4 archives when `lz4` is installed).
-- Archives in Data that no enabled plugin loads are listed too.
+- Archives in Data that no enabled plugin loads are listed too, with the plugin they belong to when it is turned off.
+  The archive of a turned-off Creation's `BlueprintShips-` file is listed with the Creation's name (0.5.2).
 - An archive in both the Data folder and the Creations folder in Documents, with other content (0.5.0). Which copy the
   game loads isn't proven, so a caution names it. The checks read the copy in Data.
 
@@ -434,7 +436,8 @@ too. Each field that is lost is labeled:
 - **No effect**: the difference doesn't matter in game (list order, letter case).
 
 Each enabled mod plugin gets a rating: **neutral** (nothing of it is lost and it undoes nothing), **neutral here**
-(it is involved, but in nothing the order can change), **order matters** (it is in a pair where moving one of them
+(it is involved, but in nothing the order can change; or it is a Creation whose record a mod has too, and then
+which of the two wins does depend on the order, 0.5.2), **order matters** (it is in a pair where moving one of them
 changes what you get), or **not checked** (sf-mod-check couldn't load it). Each pair gets advice: no action (built on
 it, same mod, same edit), **patch candidate**, or **pick a winner**. Official changes that a mod undoes are listed
 too: no order fixes those. sf-mod-check compares every Bethesda Creation (`SFBGS` or `SFTA` names) as if it loads
@@ -442,6 +445,15 @@ before all mods, so a Creation's changes are listed as lost even when it loads l
 and asks you to see which one loads later (0.5.0). The merged-patch note and the report's record lists name no
 loser there either, and the records summary counts a Creation's changes apart from the official changes undone
 (0.5.1).
+
+A mod can also hold a copy of a Creation's record that changes nothing (an ITM). The report says that the mod
+"carries an unchanged copy": the Creation's change is lost only if the mod loads later. The merged-patch note leaves
+such a record out when the Creation loads later and the mod has no other mod as a master; with one, the copy can
+hold that mod's change, so the record stays in the note (0.5.2).
+
+A `--conflicts` file that doesn't hold the same Creations as your load order (one was turned on or off since, or
+sf-mod-check ran by hand) gives a caution that names them. Moves that rest on an estimate are then held back.
+Leave out `--conflicts` to compare the Creations that are enabled (0.5.2).
 
 When the winner is an official `BlueprintShips-*.esm` file, the pair gets neither label: its advice is "no action:
 BlueprintShips file wins". The game loads those files after every mod, so no load order or patch brings the mod's
@@ -556,7 +568,7 @@ its own (OldShipMod), so it is left out of the comparison:
 
 ```
 > .\sf-load-order.cmd candidate ShipMod-0.3.0.zip --mo2 mo2 --data game\Data --no-state --out out
-sf-load-order 0.5.1 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
+sf-load-order 0.5.2 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
 RESULT: 0 problem(s), 2 caution(s), 1 note(s) (report: out\report.txt)
 ```
 
@@ -662,7 +674,7 @@ after `ExampleArmor.esm`. Its second rule, that `ExampleQuests.esm` loads after 
 
 ```
 > .\sf-load-order.cmd sort --plugins-txt Plugins.txt --data Data --depth light --no-state --no-loot --rules my-rules.json
-sf-load-order 0.5.1 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
+sf-load-order 0.5.2 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
 RESULT: 0 problem(s), 1 caution(s), 1 note(s) (report: out\report.txt)
 ```
 
@@ -1020,7 +1032,7 @@ Schema 1. Top-level keys:
 | `generated` | When, as local time (`2026-11-19T21:30:00`). |
 | `counts` | `{"problem": n, "caution": n, "note": n}`. |
 | `load_order` | What was read: `source` (`plugins.txt`, `vortex` or `mo2`), `profile`, `files` (each input file by role), `data` (the Data folder), `documents` (0.5.0: the Creations folder in Documents; only there when the folder was read), `mo2_instance` (0.3.2: the MO2 instance folder, which the record check may hand to sf-mod-check with `--mo2`; `null` for other sources, and on Linux for an ini whose folder values use backslashes), `plugins` (in load order: `name`, `enabled`, `official`, `listed`, `path`, `dropped`, `kind` F/M/L or `?`, `master` (0.3.0: true when the plugin counts as a master, see [Sorting](#sorting-a-load-order-sort)), `masters`; `kind` and `masters` are `null` for a file that wasn't read, such as a plugin whose file isn't found), `mods` (`name`, `enabled`, `path`, `plugins`, `priority`, `id`, `files_count`; `null` for a plain Plugins.txt) and `mods_note`. |
-| `findings` | Worst first. Each: `level` (`problem`, `caution`, `note`), `section`, `text` (what is wrong), `fix` (what to do, or `null`), `plugins` (names it is about) and `data` (extra detail: counts, FormIDs, paths, a ready `accept_entry`). On the merged-patch note, (0.5.1) `data.records[].creation` is `true` when a mod and a Creation both change the record: its `loser` and `winner` then don't say which one wins. |
+| `findings` | Worst first. Each: `level` (`problem`, `caution`, `note`), `section`, `text` (what is wrong), `fix` (what to do, or `null`), `plugins` (names it is about) and `data` (extra detail: counts, FormIDs, paths, a ready `accept_entry`). On the merged-patch note, (0.5.1) `data.records[].creation` is `true` when a mod and a Creation both change the record: its `loser` and `winner` then don't say which one wins. (0.5.2) `data.records[].carried` is `true` when the Creation changes the record and the mod only carries an unchanged copy, and `data.records_total` is how many items the whole list has (`data.records` holds the first 100). |
 | `sections` | Per section (`inputs`, `order`, `patches`, `clashes`, `archives`, `loose`, `rules`, `records`, `recommend`; a `candidate` run has `inputs` and `candidate`): `status` (`done`, `skipped`, `failed` or `missing`), `why` when it didn't run, and a few counts (for example `patches.built_for_old`, the plugins still built for an older kind of a master). |
 | `recommended` | The suggested order as plugin names, or `null` when none was worked out. |
 | `outputs` | Each file written, by role (`txt`, `html`, `json`, `plugins_txt`, `loadorder_txt` for MO2, `vortex_json` for Vortex, `how_to`). |
@@ -1067,7 +1079,7 @@ before you post it.
 
 ## Known limits
 
-These are known and left as they are in 0.5.1, because they need an unusual setup or cause no harm:
+These are known and left as they are in 0.5.2, because they need an unusual setup or cause no harm:
 
 - Two Bethesda Creations that change the same record are not reported, because sf-mod-check lists no such pair.
 - The `BlueprintShips-` file of an enabled Creation is placed last, but it isn't checked like a mod: its masters and archives aren't looked at. Its records are compared only when it has a Bethesda name (`BlueprintShips-SFBGSxxx.esm` or `BlueprintShips-SFTAxx.esm`), since sf-mod-check loads only those by itself.
