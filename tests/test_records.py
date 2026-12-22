@@ -223,6 +223,33 @@ class Mapping(unittest.TestCase):
 BP = "BlueprintShips-SFBGS003.esm"
 
 
+class CreationLoser(unittest.TestCase):
+    """0.5.0: sf-mod-check counts every Creation official and compares it as if it loads first, but a Creation has its
+    own place in the order, so the finding must not say that official files always load first."""
+
+    def test_a_creation_is_not_called_an_official_file_that_loads_first(self):
+        t = tempfile.mkdtemp()
+        entries = [("Starfield.esm", True, []), ("SFBGS003.esm", True, []), ("SFBGS021.esm", True, []),
+                   ("A.esm", False, ["Starfield.esm"])]
+        cj, err = records.load(fixtures.conflicts_json(os.path.join(t, "conflicts.json"), entries, lost=[
+            lost("000400:Starfield.esm", "SFBGS003.esm", "A.esm", [field("Location")], loser_official=True),
+            lost("000500:Starfield.esm", "SFBGS021.esm", "A.esm", [field("Location")], loser_official=True)]))
+        self.assertIsNone(err)
+        lo = make_lo(["A.esm", "SFBGS021.esm"])
+        ctx = ctx_for(t, lo)
+        res = records.analyse(cj, lo)
+        records.add_findings(ctx, res, "run")
+        by = {tuple(f.plugins): f for f in ctx.report.findings}
+        dlc, creation = by[("A.esm", "SFBGS003.esm")], by[("A.esm", "SFBGS021.esm")]
+        self.assertIn("A.esm undoes official changes from SFBGS003.esm on 1 record(s)", dlc.text)
+        self.assertIn("official files always load first", dlc.fix)
+        self.assertIn("A.esm and the Creation(s) SFBGS021.esm change the same 1 record(s)", creation.text)
+        self.assertNotIn("always load first", creation.fix)
+        self.assertIn("which one loads later", creation.fix)
+        why = res["plugins"]["a.esm"]["why"]
+        self.assertIn("undoes 1 official change(s) (no order fixes that); changes 1 record(s) a Creation also", why)
+
+
 class BlueprintWinner(unittest.TestCase):
     """0.1.2: an official BlueprintShips file loads after every mod, so a pair it wins gets sf-mod-check 0.12.0's
     wording (BlueprintAdvice), never "patch candidate", "pick a winner" or "a patch that loads after it can"."""

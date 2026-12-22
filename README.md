@@ -432,7 +432,9 @@ Each enabled mod plugin gets a rating: **neutral** (nothing of it is lost and it
 (it is involved, but in nothing the order can change), **order matters** (it is in a pair where moving one of them
 changes what you get), or **not checked** (sf-mod-check couldn't load it). Each pair gets advice: no action (built on
 it, same mod, same edit), **patch candidate**, or **pick a winner**. Official changes that a mod undoes are listed
-too: no order fixes those.
+too: no order fixes those. sf-mod-check compares every Bethesda Creation (`SFBGS` or `SFTA` names) as if it loads
+before all mods, so a Creation's changes are listed as lost even when it loads later in your order. That finding says so
+and asks you to see which one loads later (0.5.0).
 
 When the winner is an official `BlueprintShips-*.esm` file, the pair gets neither label: its advice is "no action:
 BlueprintShips file wins". The game loads those files after every mod, so no load order or patch brings the mod's

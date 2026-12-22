@@ -378,7 +378,8 @@ def _ratings(lo, res, loaded):
                 and x["records"]]
         lost_r = sum(len(res["pairs"][i]["records"]) for i in mine if res["pairs"][i]["loser"].lower() == n)
         won_r = sum(len(res["pairs"][i]["records"]) for i in mine if res["pairs"][i]["winner"].lower() == n)
-        undo = sum(1 for i in res["official_undone"] if res["lost"][i]["winner"].lower() == n)
+        undone = [res["lost"][i]["loser"] for i in res["official_undone"] if res["lost"][i]["winner"].lower() == n]
+        undo, undo_dlc = len(undone), sum(1 for x in undone if inputs.is_official(x))
         itms = sum(1 for x in res["itms"] if x["plugin"].lower() == n)
         # a type change counts for both plugins it names (the finding names both)
         tcs = sum(1 for x in res["type_changes"] if n in (x["plugin"].lower(), x["first"].lower()))
@@ -396,8 +397,10 @@ def _ratings(lo, res, loaded):
             if mine:
                 bits.append(f"{len(mine)} overlap(s) the order doesn't change ("
                             + ", ".join(sorted({res['pairs'][i]['label'] for i in mine})) + ")")
-            if undo:
-                bits.append(f"undoes {undo} official change(s) (no order fixes that)")
+            if undo_dlc:
+                bits.append(f"undoes {undo_dlc} official change(s) (no order fixes that)")
+            if undo > undo_dlc:
+                bits.append(f"changes {undo - undo_dlc} record(s) a Creation also changes")
             if itms:
                 bits.append(f"{itms} ITM record(s)")
             if tcs:
@@ -558,18 +561,25 @@ def add_findings(ctx, res, source):
 
     by_winner = {}
     for i in res["official_undone"]:
-        by_winner.setdefault(lost[i]["winner"], []).append(lost[i])
-    for w, xs in by_winner.items():
+        by_winner.setdefault((lost[i]["winner"], inputs.is_official(lost[i]["loser"])), []).append(lost[i])
+    for (w, official), xs in by_winner.items():
         real = [f for x in xs for f in x["fields"] if f["label"] != NO_EFFECT]
         if not real:
             continue
         offs = sorted({x["loser"] for x in xs})
         recs = sorted({x["fk"] for x in xs})
-        add(Finding("caution" if any(f["weight"] >= 3 for f in real) else "note", SECTION,
-                    f"{w} undoes official changes from {', '.join(offs)} on {len(recs)} record(s) (fields: "
-                    f"{_names(real)}): it wasn't built with them as masters.",
-                    fix=(f"Look for an update of {w} made for the current game and DLCs, or a patch that carries the "
-                         "official changes forward. Moving it won't help: official files always load first."),
+        if official:
+            text = (f"{w} undoes official changes from {', '.join(offs)} on {len(recs)} record(s) (fields: "
+                    f"{_names(real)}): it wasn't built with them as masters.")
+            fix = (f"Look for an update of {w} made for the current game and DLCs, or a patch that carries the "
+                   "official changes forward. Moving it won't help: official files always load first.")
+        else:  # sf-mod-check counts a Creation official too, but the player's order places it like a mod
+            text = (f"{w} and the Creation(s) {', '.join(offs)} change the same {len(recs)} record(s) (fields: "
+                    f"{_names(real)}). sf-mod-check compares every Creation as if it loads before all mods, so it "
+                    "lists the Creation's changes as lost, whatever its place in your order.")
+            fix = (f"See which one loads later in your order: that one wins. To keep the changes of both, look for an "
+                   f"update of {w} made for the Creation, or a patch that loads after both.")
+        add(Finding("caution" if any(f["weight"] >= 3 for f in real) else "note", SECTION, text, fix=fix,
                     plugins=[w] + offs, data={"records": recs[:50]}))
 
     for t in res["type_changes"]:

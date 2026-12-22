@@ -36,6 +36,7 @@ From report.txt:
 - A deployed Vortex profile is no longer taken for another one because of a disabled Creation's `BlueprintShips-` file in Data.
 - Recommended moves: a move with an exactly known saving no longer flips a pair whose cost is only estimated when no check is possible. A check that finds the moves not worth it keeps the ones with an exactly known saving. The no-check note counts only the moves held back.
 - Recommended moves: after a confirmed check, the merged-patch list comes from the check's data. LOOT's order is also scored on that data, and the report says when a score is an estimate (report.json `recommend.vs_loot.estimate`). The moves are now also checked when sf-mod-check's own run left a plugin out; only a `--conflicts` file made for another load order rules the check out.
+- Record conflicts: when a mod and a Creation change the same records, the report no longer says that "official files always load first" and that moving the mod won't help. A Creation has its own place in your order, so it gets a finding of its own: sf-mod-check compares every Creation as if it loads before all mods, and the one that loads later in your order wins.
 - `rules ... --json` also refuses to write over your default rules file and the game's Plugins.txt.
 - The `--out` check goes on past a file it can't compare, and reads MO2's `profiles_directory`.
 - A refused `--out` is recorded in the `--log` file, unless the log is inside the refused folder.
