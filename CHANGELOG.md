@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.3 (unreleased)
+## 0.5.3 (2026-12-22)
 
 A fix for one thing 0.5.2 gets wrong: the main run and `sort` can replace a Mod Organizer 2 profile's order files. No command or option is new. See Behavior changes.
 

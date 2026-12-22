@@ -1002,7 +1002,7 @@ These are the options `.\sf-load-order.cmd --help` lists, and the ones marked `s
 | `--patch-sources FILE\|FOLDER` | A `patch-sources.json` (or a folder of them) from `sf-mod-check patch`, checked with `sf-mod-check patch check` besides those found next to the enabled plugins (may be given more than once). A manifest from the old `patch_sources.py` gives a note asking for a rebuild with sf-mod-check 0.15.0 or later. |
 | `--state FOLDER` | Where to keep the snapshot used for "changed since the last run", and the archive and loose-file cache (default: `%LOCALAPPDATA%\sf-load-order`; on Linux `~/.local/state/sf-load-order`). |
 | `--no-state` | Don't read or write the snapshot or the cache. |
-| `--out FOLDER` | Where the report and the files to apply go (default: `.\sf-load-order-report`). For the main run and `sort` it can't be a Mod Organizer 2 profile's folder (one that holds `modlist.txt` and `plugins.txt` or `loadorder.txt`), since the run would replace the profile's order: exit 2, and nothing is written. |
+| `--out FOLDER` | Where the report and the files to apply go (default: `.\sf-load-order-report`). For the main run and `sort` it can't be a Mod Organizer 2 profile's folder (one that holds `modlist.txt` and `plugins.txt` or `loadorder.txt`), since the run would replace the profile's order: exit 2, and nothing is written there. |
 | `--strict` | Exit 1 when the report lists any problem. |
 | `--quiet` | Print only the RESULT line (no byline on stderr). |
 | `--verbose` | Write the troubleshooting log to the screen (stderr). |

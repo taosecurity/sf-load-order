@@ -1,5 +1,15 @@
 # sf-load-order: audits
 
+## Release review of 0.5.3 (2026-12-22)
+
+- Code review (`/code-review high`, Opus) of the release diff, public v0.5.2 to commit 582c164, in six rounds. It also listed the problems it rated as older than this release or as small. The rounds had 11, 12, 11, 8, 6 and 5 findings, with 6, 6, 2, 1, 1 and 0 blocking, 16 in all. Each was fixed, or its code was taken out, before the next round. Round 6 on 582c164 was clean (0 blocking, 5 findings kept).
+- 15 of the 16 were in two groups of other fixes that this release first had too. One was about `candidate`, Creations under Mod Organizer 2, and advice on clashes (9 blocking, taken out after round 2). The other was about what the report says on unchanged copies of a Creation's records (6 blocking, taken out after round 4). Both groups work as in 0.5.2 again and wait for a later version.
+- The last one was in the README, and 0.5.2 has it too: the `sort` example showed a report folder that its command doesn't use. It was fixed, and a test now compares each example's report folder with its own command.
+- No blocking finding was in the fix that this release is about: the main run and `sort` refuse an `--out` folder that is a Mod Organizer 2 profile. It has four tests: three fail without the fix, and the fourth checks what must keep working.
+- Security review (`/security-review`, Opus) of the same diff, round 1 on 582c164: clean (0 findings). It read the code and ran nothing. It checked that the new refusal comes before any file is written or removed in `--out`, that it only adds to the older refusals, that the exception for `candidate` can't be reached by the main run or `sort`, that `from-save` still refuses everything it refused before, and that a `--log` file named in a refused run still goes through the older checks.
+- Findings that don't block (edge cases and wording) were kept as ideas for a later version.
+- Only docs changed after 582c164: the date in CHANGELOG.md, "nothing is written there" in README.md and AGENTS.md (a `--log` file in another folder is written), and this section.
+
 ## Release review of 0.5.2 (2026-12-22)
 
 - Code review (`/code-review high`, Opus) of the release diff, public v0.5.1 to commit 3bf155e, in six rounds. It also listed the problems it rated as older than this release or as small. The rounds had 13, 12, 11, 12, 13 and 9 findings, with 4, 2, 2, 2, 1 and 0 blocking, 11 in all. Each was fixed before the next round, and each fix in the code has a test that fails without it. Round 6 on 3bf155e was clean (0 blocking, 9 findings kept).
