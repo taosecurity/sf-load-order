@@ -66,8 +66,14 @@ class DocExamples(unittest.TestCase):
             z = make_zip(os.path.join(t, "ShipMod-0.3.0.zip"), {
                 "Data/ShipMod.esm": ("plugin", ("CoreTools.esm",)),
                 "Data/scripts/shared.pex": b"x2", "Data/meshes/crate.nif": b"mine", "Data/readme.txt": b"r"})
-            code, out, err = run_cli("candidate", z, "--mo2", mo2, "--data", data, "--no-state",
-                                     "--out", os.path.join(t, "out"))
+            # as the README shows it: in that folder, with relative paths (up to 0.5.0 "--mo2 mo2" was read as mo2\\mo2)
+            back = os.getcwd()
+            os.chdir(t)
+            try:
+                code, out, err = run_cli("candidate", os.path.basename(z), "--mo2", "mo2", "--data",
+                                         os.path.join("game", "Data"), "--no-state", "--out", "out")
+            finally:
+                os.chdir(back)
         self.assertEqual(code, 0, err)
         m = RESULT_RE.search(out)
         self.assertTrue(m, out)

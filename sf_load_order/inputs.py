@@ -636,6 +636,7 @@ def _mo2_ini(instance):
 def _mo2_dir(ini, key, instance, default):
     """An MO2 folder setting as MO2 reads it: a missing key is %BASE_DIR%\\<default>, %BASE_DIR% is base_directory
     (or the instance folder), and a relative path is read from the instance folder."""
+    instance = os.path.abspath(instance)  # a relative --mo2 folder would be joined twice below
     base, v = ini.get("base_directory"), ini.get(key)
     if os.name != "nt":
         # an ini copied from Windows: its backslashes are folder separators (0.3.2), in base_directory too

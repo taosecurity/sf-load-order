@@ -2,7 +2,7 @@
 
 ## 0.5.1 (unreleased)
 
-A wording fix. 0.5.0 could say that a Bethesda Creation "loses to" a mod when both change a record, even when the Creation loads later and wins. 0.4.4 says it too, for a Creation in the game's Data folder. Only the words were wrong: no plugin was ever moved because of them.
+Two fixes. 0.5.0 could say that a Bethesda Creation "loses to" a mod when both change a record, even when the Creation loads later and wins. 0.4.4 says it too, for a Creation in the game's Data folder. Only the words were wrong: no plugin was ever moved because of them. The other fix lets `--mo2` take a relative folder.
 
 ### Example
 
@@ -25,6 +25,7 @@ From report.txt:
 - The merged-patch note ("No load order keeps every change") and the report's lists "Records only a merged patch can fix" and "Lost records" no longer call either side the loser when a mod and a Creation change one record. They say that both change it, and to see which one loads later.
 - The records summary counted such changes as "official change(s) undone". It now counts them apart, as a Creation's changes to records a mod also changes.
 - New report.json keys, with none removed or renamed: `creation` on each record of the merged-patch note, and `creation_shared` in the records section and its results.
+- `--mo2` with a relative folder works, as in the README's `candidate` example. Before, `--mo2 mo2` looked for the profile in `mo2\mo2\profiles` and the run stopped with "CANNOT CHECK: no MO2 profile folder". 0.5.0 has this bug, and so do 0.4.4, 0.4.0 and 0.3.2 (other versions weren't tried). With those, give `--mo2` the full path.
 - The README says that two Creations that change the same record are not reported.
 
 ## 0.5.0 (2026-12-22)
