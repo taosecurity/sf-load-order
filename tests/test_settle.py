@@ -339,7 +339,8 @@ class TwoRounds(RealNear):
         self.assertEqual((r["verified"], r["score_current"], r["score_checked"]), (False, 24, 12))
         self.assertEqual(mods_of(r["order"]), PICKED)  # the pick only
         [t] = [x for x in self.texts(ctx) if "left out" in x]
-        self.assertIn("(loss score 12 with your picks and master fixes alone, 12 after the moves", t)
+        # 0.5.0: the pick flips a pair whose cost is only partly known, so the 12 before the moves is an estimate
+        self.assertIn("(estimated loss score 12 with your picks and master fixes alone, 12 after the moves", t)
         self.assertNotIn("12 now", t)
 
     def test_no_check_scores_are_the_datas_own(self):

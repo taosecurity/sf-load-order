@@ -593,10 +593,11 @@ def settle(ctx, lo, current, movable, fixed, edges, applied, rec, rules, pl):
             return pl, True, exact, None
         what = (f"they would save {saving}, under the near-tie threshold of {t:g}" if saving > 0 else
                 "they would save nothing" if saving == 0 else f"they would lose {-saving} more")
-        now = ("now" if base == pl["score_current"] else
-               "with your picks and master fixes alone")  # base is score_start
-        kept = (f"checked with sf-mod-check on the recommended order: {what} (loss score {base} {now}, {exact} "
-                "after the moves; lower is better)")
+        # base is score_start: an estimate when the picks or master fixes flip a pair whose cost isn't complete
+        est = any(k not in pl["flipped0"] and not rec["pairs"][k].get("cost_complete") for k in pl["flipped_start"])
+        now = "now" if base == pl["score_current"] and not est else "with your picks and master fixes alone"
+        kept = (f"checked with sf-mod-check on the recommended order: {what} ({'estimated ' if est else ''}loss score "
+                f"{base} {now}, {exact} after the moves; lower is better)")
         # the check judged only the pairs the climb flipped: the others keep the first climb's own reason
         first = {(x["loser"], x["winner"]): x["why"] for x in pl["rejected"]}
         pl = plan(current, movable, fixed, edges, applied, rec, rules=rules, exact_only=True)
