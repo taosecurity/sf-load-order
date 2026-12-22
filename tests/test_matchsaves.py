@@ -249,13 +249,13 @@ class MatchSavesTests(unittest.TestCase):
     def test_log_inside_an_orders_folder_is_refused(self):
         # 0.4.1: a --log inside an --orders folder could empty a kept copy the run reads
         kept = self.order("20260101-000000", "Alpha.esm", "Beta.esm", "Gamma.esm", "Delta.esm")
-        for target in (kept, os.path.join(self.orders, "run.log")):
+        for target in (kept, os.path.join(self.orders, "run.json")):
             code, out = self.go("--log", target)
             self.assertEqual(code, 2, target)
             self.assertIn("--orders", out)
         with open(kept, encoding="utf-8") as f:
             self.assertIn("Alpha.esm", f.read())
-        self.assertFalse(os.path.exists(os.path.join(self.orders, "run.log")))
+        self.assertFalse(os.path.exists(os.path.join(self.orders, "run.json")))
 
     def test_log_refuses_a_save_in_a_saves_folder(self):
         # review round 1: a .sfs found through a folder isn't named on the command line; --log must still refuse it

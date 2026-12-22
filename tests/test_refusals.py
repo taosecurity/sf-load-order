@@ -135,3 +135,15 @@ class FromSaveLogCleanup(test_fromsave.FromSaveTests):
 for _name in dir(test_fromsave.FromSaveTests):
     if _name.startswith("test_"):
         setattr(FromSaveLogCleanup, _name, None)
+
+
+class LogInAnOrdersFolder(unittest.TestCase):
+    def test_only_files_the_orders_scan_reads_are_refused(self):
+        folder = os.path.abspath("orders-folder-that-need-not-exist")
+        args = type("A", (), {})()
+        args.orders = [folder]
+        self.assertIsNone(log.refusal(os.path.join(folder, "run.log"), args))
+        for name in ("notes.txt", "a.JSON"):
+            self.assertIn("--orders", log.refusal(os.path.join(folder, name), args) or "", name)
+        # a .zip is refused anywhere, as a mod file
+        self.assertIn(".zip", log.refusal(os.path.join(folder, "logs.zip"), args) or "")

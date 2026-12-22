@@ -12,6 +12,8 @@ _sinks = []
 # A troubleshooting log is text: it must never be written over a plugin, an archive or a mod's files.
 MOD_FILE_EXTENSIONS = {".esm", ".esp", ".esl", ".ba2", ".zip", ".7z", ".rar", ".sfs", ".strings", ".dlstrings", ".ilstrings",
                        ".pex", ".psc", ".dll"}
+# what orderfiles.scan reads in an --orders folder
+ORDER_FILE_EXTENSIONS = {".txt", ".json", ".zip"}
 LOAD_ORDER_FILE_NAMES = {"plugins.txt", "loadorder.txt", "modlist.txt"}
 VORTEX_EXPORT_RE = re.compile(r"^vortex-starfield-.*-(modlist|loadorder|plugins)\b", re.I)
 # the dated copies `keep` writes (keep.py): from-save and match-saves read them as order files
@@ -117,7 +119,7 @@ def refusal(log_file, args=None):
         if os.path.islink(log_file):
             return "it is a link"
         for folder in _orders_folders(args):
-            if inside(full, folder):
+            if ext in ORDER_FILE_EXTENSIONS and inside(full, folder):
                 return f"it is inside the --orders folder {folder}, which holds load order files"
         for inp in _input_files(args):
             if os.path.exists(full) and os.path.samefile(full, inp):
