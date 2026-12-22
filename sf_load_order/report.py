@@ -295,7 +295,8 @@ def _item_text_(x):
                 bits.append(("fields: " if x.get("creation") else "lost: ") + ", ".join(words[:6])
                             + (f" and {len(words) - 6} more" if len(words) > 6 else ""))
                 if recommend.QUEST in words:
-                    bits.append("this can stop a quest or an NPC from appearing there")
+                    bits.append(("if one side's are dropped, " if x.get("creation") else "")
+                                + "this can stop a quest or an NPC from appearing there")
         if x.get("why"):
             bits.append(str(x["why"]))
         return s + (f" ({'; '.join(bits)})" if bits else "")

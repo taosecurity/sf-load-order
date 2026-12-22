@@ -785,9 +785,16 @@ def run(ctx):
         names = "; ".join(f"{rs[0]['type']} {rs[0]['edid'] or rs[0]['fk']} ("
                           + "; ".join(f"{', '.join(r['fields'][:4])}: {records.sides(r)}" for r in rs) + ")"
                           for rs in recs[:8])
-        quest = [rs for rs in recs if any(QUEST in r["fields"] for r in rs)]
-        imp = (f" The important part: {len(quest)} location(s) where one mod's {QUEST} are dropped, which can stop a "
-               "quest or an NPC from appearing there.") if quest else ""
+        quest = [[r for r in rs if QUEST in r["fields"]] for rs in recs]
+        gone = sum(any(not r["creation"] for r in rs) for rs in quest)
+        shared = sum(bool(rs) for rs in quest) - gone  # only a Creation and a mod: which side loses isn't known
+        imp = "; and ".join(
+            ([f"{gone} location(s) where one mod's {QUEST} are dropped, which can stop a quest or an NPC from "
+              "appearing there"] if gone else [])
+            + ([f"{shared} location(s) where a Creation and a mod both change the {QUEST}, so see which one loads "
+                "later: if the other one's are dropped, that can stop a quest or an NPC from appearing there"]
+               if shared else []))
+        imp = f" The important part: {imp}." if imp else ""
         _add(ctx, "note", f"No load order keeps every change: {len(recs)} record(s) still lose changes under the "
                           f"recommended order. A merged patch would keep both sides' changes.{imp} The most important: "
                           f"{names}" + (f"; and {len(recs) - 8} more." if len(recs) > 8 else "."),

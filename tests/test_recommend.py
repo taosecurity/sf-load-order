@@ -260,6 +260,39 @@ class Scoring(Base):
         [entries] = [xs for t, xs in report._detail_lists(ctx, "records") if t == "Lost change entries"]
         self.assertEqual([x["edid"] for x in entries], ["SharedNpc", "SharedNpc"])
 
+    def test_a_creations_quest_objects_are_not_called_dropped(self):
+        """0.5.1: the merged-patch note counted a location that a Creation and a mod both change among those whose
+        quest objects "are dropped", also when the Creation loads last and keeps them."""
+        lo = make_lo(["A.esm", "SFBGS021.esm"])
+        refs = [field("AddedPersistentReferences")]
+
+        def note(*losers):
+            p = fixtures.conflicts_json(
+                os.path.join(self.t, "conflicts.json"),
+                [(n, n in OFFICIAL or n == "SFBGS021.esm", []) for n in lo.enabled()],
+                lost=[lost(fk, x, "A.esm", refs, "Location", True, edid) for fk, x, edid in losers])
+            ctx, st, r = self.run_rec(lo, records.analyse(records.load(p)[0], lo))
+            [f] = [f for f in ctx.report.findings if "merged patch" in f.text]
+            return f.text, {(x["loser"], x["edid"]): report._item_text(x) for x in r["remaining"]}
+
+        shared = ("000500:Starfield.esm", "SFBGS021.esm", "SharedPlace")
+        dlc = ("000400:Starfield.esm", "SFBGS003.esm", "DlcPlace")
+        both = f"1 location(s) where a Creation and a mod both change the {recommend.QUEST}, so see which one loads later"
+        gone = f"1 location(s) where one mod's {recommend.QUEST} are dropped"
+        text, items = note(shared)
+        self.assertIn(f"The important part: {both}: if the other one's are dropped, that can stop a quest", text)
+        self.assertNotIn(gone, text)
+        self.assertIn("if one side's are dropped, this can stop a quest", items["SFBGS021.esm", "SharedPlace"])
+        # an official file does load first, so its objects are dropped, and each kind has its own count
+        text, items = note(shared, dlc)
+        self.assertIn(f"The important part: {gone}, which can stop a quest or an NPC from appearing there; and {both}",
+                      text)
+        self.assertIn("; this can stop a quest", items["SFBGS003.esm", "DlcPlace"])
+        # one location with both kinds counts once, as dropped
+        text, items = note(shared, (shared[0], "SFBGS003.esm", shared[2]))
+        self.assertIn(gone, text)
+        self.assertNotIn("a Creation and a mod both change the", text)
+
     def test_same_mod_and_built_pairs_never_move(self):
         lo = make_lo(["A.esm", "B.esm"])
         lost_ = [entry("1", "A.esm", "B.esm", [("Keywords", "Forwardable")])]
