@@ -314,6 +314,12 @@ class Scoring(Base):
         change, and conflicts.json doesn't say so anywhere else."""
         ctx, r, notes = self.carried(["M.esm", "A.esm", "SFBGS021.esm"], {"A.esm": ["Starfield.esm", "M.esm"]})
         self.assertEqual((len(notes), len(r["remaining"])), (1, 1))
+        # the change at risk is then M.esm's: the words named only the Creation's, which is safe when it loads later
+        words = ("so the change is lost if A.esm loads later; if SFBGS021.esm loads later, a change that the copy takes "
+                 "from one of A.esm's masters can be lost")
+        self.assertIn(words, notes[0].text)
+        for x in (r["remaining"][0], ctx.results["records"]["lost"][0]):
+            self.assertIn(words, report._item_text(x))
 
     def test_an_unchanged_copy_of_another_creations_change_stays_in_the_note(self):
         """A.esm carries what its master SFBGS022.esm, another Creation, made of the record. sf-mod-check calls every

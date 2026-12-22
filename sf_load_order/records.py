@@ -367,7 +367,9 @@ def sides(x):
     copy of a cell or another parent record can be unchanged (sf-mod-check never lists such a copy as an ITM)."""
     if x.get("carried"):
         return (f"the Creation {x['loser']} changes it and {x['winner']} only carries an unchanged copy, so the change "
-                f"is lost if {x['winner']} loads later")
+                f"is lost if {x['winner']} loads later"
+                + ("" if x.get("carried_from_game") else f"; if {x['loser']} loads later, a change that the copy takes "
+                   f"from one of {x['winner']}'s masters can be lost"))
     if x.get("creation"):
         return f"the Creation {x['loser']} and {x['winner']} both include it, so see which one loads later"
     return f"{x['loser']} loses to {x['winner']}"

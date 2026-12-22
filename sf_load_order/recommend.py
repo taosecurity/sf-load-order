@@ -787,7 +787,8 @@ def run(ctx):
                 remaining.append({"fk": x["fk"], "edid": x["edid"], "type": x["type"], "loser": x["loser"],
                                   "winner": x["winner"], "weight": sum(f["weight"] for f in fs),
                                   "fields": plain(fs), "official": True, "creation": bool(x.get("creation")),
-                                  "carried": bool(x.get("carried"))})
+                                  "carried": bool(x.get("carried")),
+                                  "carried_from_game": bool(x.get("carried_from_game"))})
         remaining.sort(key=lambda r: (-r["weight"], r["edid"] or r["fk"]))
     if remaining:
         recs = by_record(remaining)
