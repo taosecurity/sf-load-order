@@ -574,7 +574,8 @@ the normal record check, not `candidate`).
 | Build archives no plugin of the build loads, a fomod installer, an installed archive that can't be read | caution |
 | Files in a fomod installer's option folders (such as `00 Core\`): not compared, since where they land depends on the installer's choices | caution (counted in `not_compared`) |
 | Records the build changes that an installed mod also changes, with fields a conflict patch can forward (Forwardable) or fields both changed (Choice) | caution, one per installed mod (kind `shared-records`) |
-| Records shared with an installed mod that differ in nothing that matters (No effect) | note (kind `shared-records`) |
+| Records the build changes that an installed Creation (an `SFBGS` or `SFTA` name) also changes (0.5.0) | caution, one per Creation (kind `shared-records`); it names no winner, and asks you to see which one loads later |
+| Records shared with an installed mod or Creation that differ in nothing that matters (No effect) | note (kind `shared-records`) |
 | The record check couldn't run (no sf-mod-check, no Data folder, a Vortex profile that isn't deployed, MO2 started from outside MO2) or failed, or a build plugin couldn't be loaded (a missing master) | caution |
 | No shared records, or `--depth light` (the record check doesn't run) | note |
 
@@ -585,8 +586,11 @@ installed. A build plugin that sf-mod-check couldn't load (a master that isn't i
 missing master, and its records aren't compared. The build's plugins, and copies of the enabled plugins that are only
 in the Creations folder in Documents, are read from `<out>\work\candidate\extra` (`--extra-data`), and
 only records are compared (`--no-assets`). For each installed mod whose records the build also changes, one
-finding gives the count, how many are Forwardable or Choice, and up to five examples. Bethesda's records the
-build overrides aren't reported. Under MO2, sf-mod-check sees the mods only when sf-load-order is started from
+finding gives the count, how many are Forwardable or Choice, and up to five examples. A Creation gets such a finding
+too (0.5.0), but without a winner, because sf-mod-check compares every `SFBGS` or `SFTA` Creation as if it loads
+before all mods. The Creation's `BlueprintShips-` file does load after every mod, so its finding says that no order or
+patch helps. Records of the base game and the DLC that the build overrides aren't reported. Under MO2, sf-mod-check
+sees the mods only when sf-load-order is started from
 MO2; otherwise the record check is skipped with a caution. `--max-memory <GB>` is passed to `conflict`.
 
 At `--depth heavy` it also runs `sf-mod-check check` on each plugin of the build: deleted references are a problem,
@@ -1024,7 +1028,7 @@ New in 0.2.0 (nothing was renamed):
 | `vortex_profile` | With `--vortex-profile`: `name`, `stamp`, `files` (modlist, loadorder, plugins) and the deployed check (`deployed`, `extra_plugins`, `extra_mods`, `missing_plugins`, `plugins_txt_matches`). `null` for other sources. |
 | `patches` | Merged patches: a list of `{patch, manifest, state, level, rebuild, reasons, checked, result, findings}` (`state` is `up to date`, `rebuild`, `not enabled` or `cannot check`; `smc_state` is sf-mod-check's own word), `[]` when no manifest was found, or `{"not_checked": why}`. |
 | `rules` | The Vortex rules check: `has_rules`, `pairs` (each `{mods, paths, same, differ, unknown, winner, deployed, deployed_from, rule, overrides, sample}`; `deployed_from` is `record`, `data` or null), `no_shared`, `unmatched` and `findings` (counts). |
-| `candidate` | `candidate` runs: `zips` (each with `path`, `format` (0.2.3: `zip`, `7z` or `rar`), `files`, `loose`, `archives`, `plugins`, `fomod` and `not_compared`), `plugins`, `masters`, `depth`, `replaced`, `mods_checked`, `build_paths`, `shared`, `findings` (counts by level; the findings themselves are in the top-level `findings`, section `candidate`), `heavy` and `records` (0.2.3; `null` at `--depth light`: `status` `done`, `skipped` or `failed`, `why`, `program`, `exit`, `result_line`, `file` (the conflicts.json), `shared_records`, `not_loaded` (when the check ran: the build's plugins sf-mod-check didn't load), and `mods`, each with `mod`, `plugin`, `records`, `forwardable`, `choice`, `no_effect`, `build_wins`, `build_loses` (how many of the records the build wins, and how many the installed mod wins) and up to five `examples` with `fk`, `edid` and `type`). `null` in a normal run. |
+| `candidate` | `candidate` runs: `zips` (each with `path`, `format` (0.2.3: `zip`, `7z` or `rar`), `files`, `loose`, `archives`, `plugins`, `fomod` and `not_compared`), `plugins`, `masters`, `depth`, `replaced`, `mods_checked`, `build_paths`, `shared`, `findings` (counts by level; the findings themselves are in the top-level `findings`, section `candidate`), `heavy` and `records` (0.2.3; `null` at `--depth light`: `status` `done`, `skipped` or `failed`, `why`, `program`, `exit`, `result_line`, `file` (the conflicts.json), `shared_records`, `not_loaded` (when the check ran: the build's plugins sf-mod-check didn't load), and `mods`, each with `mod`, `plugin`, `creation` (0.5.0: true for an `SFBGS` or `SFTA` Creation, whose `build_wins` and `build_loses` follow sf-mod-check's order, not yours), `records`, `forwardable`, `choice`, `no_effect`, `build_wins`, `build_loses` (how many of the records the build wins, and how many the installed mod wins) and up to five `examples` with `fk`, `edid` and `type`). `null` in a normal run. |
 
 New in 0.3.0 (nothing was renamed or removed; a normal run's file is the same as before except `load_order.plugins[].master`):
 

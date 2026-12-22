@@ -611,30 +611,29 @@ def _rec_plugins_txt(lo, build, replaced):
 
 
 def _shared_records(cj, lo, build_names):
-    """[{mod, plugin, records, forwardable, choice, no_effect, examples}] from conflicts.json's lost entries between a
-    build plugin and an installed mod plugin (official files, other build plugins and the navmesh info map left out),
-    most records first."""
+    """[{mod, plugin, creation, records, forwardable, choice, no_effect, examples}] from conflicts.json's lost entries
+    between a build plugin and an installed mod plugin (official files, other build plugins and the navmesh info map
+    left out), most records first. creation: sf-mod-check calls the plugin official and this tool doesn't, so its
+    place in the comparison isn't its place in the player's order."""
     from . import inputs, records
     official = {(e.get("FileName") or "").lower() for e in cj.get("loadOrder") or [] if e.get("Official")}
-
-    def is_off(name, flag=False):
-        n = name.lower()
-        return bool(flag) or n in official or inputs.is_official(name) or inputs.modcheck_official(n)
     modof = {}
     for m in (lo.mods or []):  # enabled mods only; for MO2 the later (higher priority) one supplies the plugin
         for p in (m.plugins or []) if m.enabled else ():
             modof[p.lower()] = m.name
     per = {}  # installed plugin (lower) -> {fk: {"labels": set, "edid", "type"}}
-    names = {}
+    names, creations = {}, set()
     for e in cj.get("lost") or []:
         loser, winner = e.get("Loser") or "", e.get("Winner") or ""
         lb, wb = loser.lower() in build_names, winner.lower() in build_names
         if lb == wb or records.is_navi(e.get("RecordType")):
             continue
         other, other_flag = (winner, e.get("WinnerOfficial")) if lb else (loser, e.get("LoserOfficial"))
-        if is_off(other, other_flag):
+        if inputs.is_official(other):
             continue
         key = other.lower()
+        if other_flag or key in official or inputs.modcheck_official(key):
+            creations.add(key)
         names.setdefault(key, other)
         fk = e.get("formKey") or ""
         rec = per.setdefault(key, {}).setdefault(fk, {"labels": set(), "edid": e.get("EditorID"),
@@ -654,8 +653,8 @@ def _shared_records(cj, lo, build_names):
             else:
                 n["no_effect"] += 1
         ex = [{"fk": fk, "edid": r["edid"], "type": r["type"]} for fk, r in sorted(recs.items())]
-        out.append(dict({"mod": modof.get(key, names[key]), "plugin": names[key], "records": len(recs),
-                         "examples": ex[:SAMPLES]}, **n))
+        out.append(dict({"mod": modof.get(key, names[key]), "plugin": names[key], "creation": key in creations,
+                         "records": len(recs), "examples": ex[:SAMPLES]}, **n))
     out.sort(key=lambda x: (-x["records"], x["mod"].lower(), x["plugin"].lower()))
     return out
 
@@ -665,7 +664,7 @@ def _records(ctx, build, replaced):
     loading last (--extra-data), and the
     records they share with installed mods as findings. Returns the report.json candidate "records" dict, or None
     at --depth light."""
-    from . import records
+    from . import inputs, records
     args, lo, report = ctx.args, ctx.load_order, ctx.report
     add = report.add
     depth = getattr(args, "depth", None) or "medium"
@@ -772,7 +771,7 @@ def _records(ctx, build, replaced):
                         plugins=[p["name"]]))
     kw["not_loaded"] = not_loaded
     mods = _shared_records(cj, lo, names)
-    loaded = sum(1 for e in cj.get("loadOrder") or [] if not e.get("Official")
+    loaded = sum(1 for e in cj.get("loadOrder") or [] if not inputs.is_official(e.get("FileName"))
                  and (e.get("FileName") or "").lower() not in names)
     for m in mods:
         who = m["mod"] if m["mod"].lower() == m["plugin"].lower() else f"{m['mod']} ({m['plugin']})"
@@ -785,12 +784,22 @@ def _records(ctx, build, replaced):
         else:
             side = (f"The build wins {m['build_wins']} of them ({m['mod']}'s changes are lost) and {m['mod']} wins "
                     f"{m['build_loses']} (the build's changes are lost)")
-        if m["forwardable"] or m["choice"]:
+        ships = records.is_blueprint(m["plugin"], m["creation"])
+        if m["creation"] and not ships and (m["forwardable"] or m["choice"]):  # worded as records.add_findings does
+            add(Finding("caution", SECTION, f"This build and the Creation {who} change the same {m['records']} "
+                        "record(s). sf-mod-check compares every Creation as if it loads before all mods, so it can't "
+                        f"say which of the two wins in your order. Examples: {ex}.",
+                        fix="See which one loads later in your order once the build is installed: that one wins. To "
+                            "keep the changes of both, make a patch that loads after both.",
+                        plugins=[m["plugin"]], data=data))
+        elif m["forwardable"] or m["choice"]:
             add(Finding("caution", SECTION, f"This build changes {m['records']} record(s) that {who} also changes. "
-                        f"{side}: "
-                        f"{m['forwardable']} with fields a conflict patch can forward (Forwardable), {m['choice']} "
-                        f"where both mods changed the same field (Choice). Examples: {ex}.",
-                        fix="For Forwardable fields, build a conflict patch (sf-mod-check patch) after installing the "
+                        f"{side}" + ("" if ships else
+                        f": {m['forwardable']} with fields a conflict patch can forward (Forwardable), {m['choice']} "
+                        "where both mods changed the same field (Choice)") + f". Examples: {ex}.",
+                        fix=f"Nothing to change in the load order: the game loads {m['plugin']} after every mod, so "
+                            "no order or patch brings the build's changes back." if ships else
+                            "For Forwardable fields, build a conflict patch (sf-mod-check patch) after installing the "
                             "build; for Choice fields, decide which mod should win and order the plugins so it loads "
                             "last.", plugins=[m["plugin"]], data=data))
         else:

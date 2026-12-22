@@ -134,7 +134,8 @@ there changes what "changed since the last run" reports.
   problem for scripts and a caution for other files; one archive name in two zips is a problem. At the default
   depth it also runs `sf-mod-check conflict` with the build's plugins where its installed copy sat (else last) and reports, per installed mod, the
   records the build also changes (kind `shared-records`: a caution when any is Forwardable or Choice, else a note;
-  report.json `candidate.records`). Without sf-mod-check, or under MO2 run from outside MO2, one caution says the
+  report.json `candidate.records`). A Creation's finding names no winner (`creation` is true in its data): tell the
+  person to see which one loads later. Without sf-mod-check, or under MO2 run from outside MO2, one caution says the
   record check was skipped. `--depth heavy` adds
   `sf-mod-check check` on the build's plugins (a plugin whose master is another part of the build is skipped with a
   caution). A note names the installed mods left out as the build's older copy. With a plain Plugins.txt and that

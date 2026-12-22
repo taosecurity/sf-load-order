@@ -720,6 +720,41 @@ class Records(unittest.TestCase):
         self.assertIn("The build wins 1 of them (Other.esm's changes are lost) and Other.esm wins 1",
                       fs["Other.esm"]["text"])
 
+    def test_a_creations_records_are_shared_records(self):
+        # code review round 9: sf-mod-check calls every Creation official, so candidate said that a build overriding a
+        # Creation's record shares no changed records with the installed mods
+        self.cj["loadOrder"].insert(len(fixtures.OFFICIAL), {"FileName": "SFBGS901.esm", "Official": True, "Masters": []})
+        self.cj["lost"] = [_lost("000801:SFBGS901.esm", "SFBGS901.esm", "New.esm", [_field("Name")],
+                                 loser_official=True, edid="CreationNpc"),
+                           _lost("000100:Starfield.esm", "Starfield.esm", "New.esm", [_field("Name")],
+                                 loser_official=True, edid="Vanilla")]
+        j = self.go(prog=self.fake.write(conflicts=self.cj))
+        self.assertFalse(any("share no changed records" in f["text"] for f in j["findings"]))
+        self.assertEqual([(m["plugin"], m["creation"], m["records"]) for m in j["candidate"]["records"]["mods"]],
+                         [("SFBGS901.esm", True, 1)])
+        f, = self.shared(j)
+        self.assertEqual((f["level"], f["plugins"]), ("caution", ["SFBGS901.esm"]))
+        self.assertIn("This build and the Creation SFBGS901.esm change the same 1 record(s)", f["text"])
+        self.assertIn("CreationNpc (Npc)", f["text"])
+        self.assertNotIn("the build wins", f["text"])  # sf-mod-check's order isn't the player's
+        self.assertIn("See which one loads later in your order", f["fix"])
+
+    def test_a_creations_blueprintships_file_wins_whatever_the_order(self):
+        # code review round 9, the same skip: the game loads this file after every mod
+        ships = _lost("000802:SFBGS901.esm", "New.esm", "BlueprintShips-SFBGS901.esm", [_field("Name")], edid="AShip")
+        self.cj["lost"] = [dict(ships, WinnerOfficial=True)]
+        f, = self.shared(self.go(prog=self.fake.write(conflicts=self.cj)))
+        self.assertIn("BlueprintShips-SFBGS901.esm loads after the build and wins them", f["text"])
+        self.assertNotIn("a conflict patch can forward", f["text"])
+        self.assertIn("Nothing to change in the load order", f["fix"])
+
+    def test_a_creation_counts_as_a_mod_plugin(self):
+        self.cj["loadOrder"].insert(len(fixtures.OFFICIAL), {"FileName": "SFBGS901.esm", "Official": True, "Masters": []})
+        self.cj["lost"] = []
+        j = self.go(prog=self.fake.write(conflicts=self.cj))
+        self.assertTrue(any("share no changed records with the installed mods" in f["text"] and
+                            "3 mod plugin(s) loaded" in f["text"] for f in j["findings"]))
+
     def test_nothing_shared(self):
         self.cj["lost"] = []
         j = self.go(prog=self.fake.write(conflicts=self.cj))
