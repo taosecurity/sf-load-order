@@ -905,7 +905,8 @@ after the winner") with the record counts and the plugins' hashes, so the same c
 no choice that rests on an estimated saving (0.5.0), and sf-mod-check's data has had only those so far.
 `rules accept` is the only command that writes outside `--out`, and it writes only your rules file and its `.bak`
 copy (the old file), in one step, so a crash never leaves half a file. It refuses a proposal that contradicts a rule
-already in your file and writes nothing. Each command takes `--json FILE` to write its result as JSON. `list`, `explain` and `propose` print the same cautions `sort` gives for a bad `--picks` or `--clashes` entry (and `--json` has them under `cautions`).
+already in your file and writes nothing. Each command takes `--json FILE` to write its result as JSON; it refuses a file
+the run reads, your default rules file and the game's Plugins.txt included. `list`, `explain` and `propose` print the same cautions `sort` gives for a bad `--picks` or `--clashes` entry (and `--json` has them under `cautions`).
 
 ## Depth
 
