@@ -578,7 +578,10 @@ def settle(ctx, lo, current, movable, fixed, edges, applied, rec, rules, pl):
     t = threshold(base)
     log.info(SECTION, f"settle: the record moves rest on estimated costs (score {base} -> "
                       f"{pl['score_recommended']} estimated); checking the recommended order with sf-mod-check")
-    if rec.get("differs"):  # a check run's exact score couldn't be compared with data made for another order
+    # a check run's exact score can't be compared with a --conflicts file made for another order. sf-mod-check's own
+    # run can differ too (it leaves out a plugin it can't load), but the check run then differs in the same way
+    other_order = rec.get("differs") and rec.get("source") == "file"
+    if other_order:
         rec2, why_not, failed = None, ("the record-conflict data was made for a different load order, so a new run's "
                                        "scores can't be compared with it"), None
     else:
@@ -616,10 +619,8 @@ def settle(ctx, lo, current, movable, fixed, edges, applied, rec, rules, pl):
     n_est = len(moved(est_order, pl["order"]))  # the moves held back, not the exact ones still recommended
     if failed:
         fix = "See the caution about the check run: it says why it failed and what to try."
-    elif rec.get("differs"):
-        fix = ("Run again without --conflicts, so sf-mod-check checks this order and then the moved one."
-               if rec.get("source") == "file" else
-               "See the caution about the record-conflict data being made for a different load order.")
+    elif other_order:
+        fix = "Run again without --conflicts, so sf-mod-check checks this order and then the moved one."
     elif lo.source == "mo2" and "--mo2" in why_not:
         fix = "Start sf-load-order from MO2 (add it as an executable), so sf-mod-check can check the moved order."
     else:

@@ -457,6 +457,13 @@ class TwoRounds(RealNear):
         self.assertTrue(report._results_summary(ctx)["recommend"]["vs_loot"]["estimate"])
         self.assertIn("LOOT's order has an estimated loss score of 0", " ".join(report._suggested(ctx)[0]))
 
+    def test_own_run_that_differs_is_still_checked(self):
+        # 0.5.0: when sf-mod-check's own run left a plugin out of its list, its data counted as made for another load
+        # order, like an old --conflicts file, and the moves weren't checked
+        differs = {"missing": ["gone.esm"], "extra": [], "order": False}
+        self.assertTrue(self.checked_move(rec={"source": "run", "differs": differs})["verified"])
+        self.assertIsNone(self.checked_move(rec={"source": "file", "differs": differs})["verified"])
+
     def test_conflicts_for_another_order_is_no_check(self):
         # 0.4.1 code-review round 1: data made for another load order was compared with a new run's exact score
         a = self.lo(["Outpost.esm", "Hauler.esm"])
