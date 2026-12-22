@@ -315,7 +315,9 @@ def _data_lists(f):
     out = []
     for k, v in (f.data or {}).items():
         if isinstance(v, (list, tuple)) and v and k in DATA_LABELS:
-            out.append((DATA_LABELS[k], list(v)))
+            # the merged-patch note's "records" has one item for each plugin that loses, so it isn't a count of records
+            entries = k == "records" and isinstance(v[0], dict)
+            out.append(("Lost change entries" if entries else DATA_LABELS[k], list(v)))
     return out
 
 

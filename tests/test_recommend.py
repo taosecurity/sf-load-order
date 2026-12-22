@@ -251,6 +251,8 @@ class Scoring(Base):
         for c in ("SFBGS021.esm", "SFBGS022.esm"):
             self.assertIn(f"keywords: the Creation {c} and A.esm both change it", note.text)
         self.assertEqual((note.data["count"], len(note.data["records"])), (1, 2))
+        # the list under the note in report.html holds one item for each losing plugin, so its title isn't "Records"
+        self.assertEqual([(t, len(xs)) for t, xs in report._data_lists(note)], [("Lost change entries", 2)])
         paras, _, folds = report._suggested(ctx)
         self.assertTrue(any(x.startswith("1 record still lose changes") for x in paras), paras)
         self.assertEqual({t: len(xs) for t, xs in folds}, {"Lost changes only a merged patch can keep": 2})
