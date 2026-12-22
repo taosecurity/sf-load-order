@@ -776,6 +776,8 @@ class Env:
             return sorted(win.values())
         if not parent and leaf.lower() in self.paths:
             return [self.paths[leaf.lower()]]
+        if not self.data and not parent and is_official(leaf):
+            return None  # an official file lives in Data, which wasn't found: the mod folders say nothing about it
         if not self.roots:
             return None
         for root in self.roots:
@@ -1106,6 +1108,15 @@ def _needs(lo, patch, others):
     return None
 
 
+def _master_pair(lo, names):
+    """(plugin, master) where one of names needs another of them, directly or through its masters, else None."""
+    for base in names:
+        found = _needs(lo, base, [n for n in names if n != base])
+        if found:
+            return found[0], base
+    return None
+
+
 def _no_order_fix(lo, patch, others):
     """The fix when no load order helps, else None: the game loads one of others (the clash's other plugins) after
     every mod (a BlueprintShips file), or one of them needs the patch, so the patch loads first. patch: the entry's
@@ -1231,6 +1242,12 @@ def read_clashes(ctx, path, accepted, cache):
                        f"\"fixed_by\" and any plugin that has it as a master. Then enable it and load it after {names}.")
         elif fb:
             fixtext = f"Enable {fb} and load it after {names}."
+        elif e["level"] == "pick-one" and (pair := _master_pair(lo, present)):
+            dep, base = pair
+            fixtext = (f"{dep} has {base} as a master, so it always loads after {base} and wins what both change, and "
+                       f"disabling {base} would break it. ")
+            fixtext += (f"Keep it that way, or disable {dep} to have {base}'s version." if len(present) == 2 else
+                        f"Pick another of them to load last (a --picks entry keeps that choice), or disable {dep}.")
         elif e["level"] == "pick-one":
             fixtext = ("Pick the one you want to win and load it last (a --picks entry keeps that choice), or keep "
                        "only one of them enabled.")

@@ -195,6 +195,13 @@ class Mo2ConditionTests(unittest.TestCase):
     def env(self, source):
         return clashes.Env(LoadOrder(source, data=self.data, plugins=[], mods=self.mods))
 
+    def test_an_official_file_without_a_data_folder_cant_be_told(self):
+        """0.5.3: with MO2 and no Data folder found, a LOOT requirement on an official file said "isn't installed"."""
+        e = clashes.Env(LoadOrder("mo2", data=None, plugins=[], mods=self.mods))
+        self.assertIsNone(e.find("ShatteredSpace.esm"))
+        self.assertIsNone(clashes.evaluate('not file("ShatteredSpace.esm")', e)[0])
+        self.assertEqual(e.find("GoneMod.esm"), [])  # a mod's file: the mod folders were looked in
+
     def test_mo2_mod_folders_searched(self):
         e = self.env("mo2")
         ev = lambda c: clashes.evaluate(c, e)[0]  # noqa: E731
@@ -435,6 +442,23 @@ class ClashFileTests(Base):
         self.assertIn("the game doesn't load it after all of them", f.text)
         self.assertIn("No load order fixes this: the game loads ExampleFix.esm with the master plugins, before "
                       "ExampleOne.esp + ExampleTwo.esp.", f.fix)
+
+    def test_pick_one_where_one_needs_the_other_as_a_master(self):
+        """0.5.3: the advice to load either one last can't be followed for a master of the other."""
+        base, hd, third = self.p("ExampleArmor.esm"), self.p("ExampleArmorHD.esm"), self.p("ExampleOther.esm")
+        hd.masters = ["ExampleArmor.esm"]
+        for names in (["ExampleArmor.esm", "ExampleArmorHD.esm"],
+                      ["ExampleArmor.esm", "ExampleArmorHD.esm", "ExampleOther.esm"]):
+            path = self.write("clashes.json", {"clashes": [{"plugins": names, "level": "pick-one", "note": "Same."}]})
+            ctx = make_ctx(self.tmp, [base, hd, third], clashes=path)
+            clashes.run(ctx, env={})
+            f = [f for f in ctx.report.findings if "Same." in f.text][0]
+            with self.subTest(n=len(names)):
+                self.assertIn("ExampleArmorHD.esm has ExampleArmor.esm as a master", f.fix)
+                self.assertIn("disable ExampleArmorHD.esm", f.fix)
+                if len(names) == 2:
+                    self.assertNotIn("keep only one", f.fix)
+                    self.assertNotIn("Pick the one", f.fix)
 
     def open_clash(self, ps, fix, names):
         path = self.write("clashes.json", {"clashes": [

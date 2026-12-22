@@ -75,7 +75,8 @@ ctx.results["records"] (for recommend.py and the report):
    "not_compared": {"errors": [str], "unreadable_fields": {str: n}},
    "assets": {"checked", "missing": [...], "archive_counts", "archive_limit_warnings"},
    "differs": None or {"missing": [...], "extra": [...], "order": bool}   vs the load order being checked
-   "creations_differ": None or {"off": [...], "not_in_file": [...]}   _creations_differ, for a --conflicts file only
+   "creations_differ": None or {"off": [...], "not_in_file": [...]}   _creations_differ: for a --conflicts file, and
+                                                                   "off" for an MO2 run too
    "heavy": None or {lower name: sfmodcheck.run_check() dict}}
 Field weights are recommend.py's: 0 bookkeeping or No effect, 1 cosmetic (lighting, music, weather, names...),
 3 functional (everything else).
@@ -742,6 +743,17 @@ def add_findings(ctx, res, source):
                     f"({what}), so what this report says about their records, and the loss score, may be wrong.",
                     fix="Leave out --conflicts, so that sf-mod-check compares the Creations that are enabled here.",
                     plugins=c["off"] + c["not_in_file"], data=c))
+    elif c and source == "run" and ctx.load_order.source == "mo2":
+        # sf-mod-check reads Data itself, so it also loads a Creation there that the MO2 profile doesn't list
+        named = {(x[side] or "").lower() for x in res["lost"] for side in ("loser", "winner")}
+        extra = [n for n in c["off"] if n.lower() in named]
+        if extra:
+            log.info(SECTION, f"named but not in the MO2 profile: {', '.join(extra)}")
+            add(Finding("caution", SECTION, f"sf-mod-check also loaded the Creation(s) {', '.join(extra[:8])}"
+                        + (f" and {len(extra) - 8} more" if len(extra) > 8 else "") + ", which your profile doesn't "
+                        "list as enabled, so what this report says about their records, and the loss score, may be "
+                        "wrong.", fix="Tick them in MO2's Plugins tab if the game loads them, else untick them there, "
+                        "and run again.", plugins=extra, data={"off": extra}))
 
 
 # ---------- heavy ----------

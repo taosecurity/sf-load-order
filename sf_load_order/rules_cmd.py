@@ -595,7 +595,7 @@ def patch_proposals(ctx, lo):
         raise Stop(st["why"])
     on = {n.lower() for n in current(lo)}
     rules = order_check.load_rules(order_check.effective_order(lo))
-    out, not_proposed = [], []
+    out, kept_off = [], {}  # kept_off: {patch: [plugins it never loads after]}, one note per patch, as in sort
     for k in known:
         fb = k.get("fixed_by")
         if not fb or fb.lower() not in on:
@@ -603,13 +603,14 @@ def patch_proposals(ctx, lo):
         after = [p for p in k["plugins"] if p.lower() != fb.lower()]
         never = order_check.never_after(fb, after, rules)
         if never:
-            not_proposed.append(sort.never_text(fb, never))
+            seen = kept_off.setdefault(fb, [])
+            seen += [p for p in never if p not in seen]
             after = [p for p in after if p not in never]
         if not after:
             continue
         out.append(proposal(lo, fb, after, "patch", f"{fb} is the patch for {', '.join(after)} (your --clashes "
                                                     f"file, entry {k['entry']}), so it loads after them."))
-    return out, not_proposed
+    return out, [sort.never_text(fb, targets) for fb, targets in kept_off.items()]
 
 
 def proposal(lo, plugin, after, kind, text, records=None):

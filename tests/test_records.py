@@ -1147,6 +1147,24 @@ class Program(unittest.TestCase):
         self.assertEqual(conflict[conflict.index("--profile") + 1], "Default")
         self.assertNotIn("--plugins", conflict)
 
+    def test_mo2_names_a_creation_the_profile_doesnt_list(self):
+        """0.5.3: under --mo2 sf-mod-check also loads a Creation in Data that the profile doesn't list, and the
+        report named it without saying so."""
+        for loaded, listed, named in ((True, False, True), (True, False, False), (False, False, True),
+                                      (True, True, True)):
+            self.cj["lost"] = [lost("000100:SFBGS901.esm", "SFBGS901.esm", "A.esm", [field("Name")],
+                                    loser_official=True)] if named else []
+            exe, lo = self.mo2_case(more_cj=["SFBGS901.esm"] if loaded else [],
+                                    more_lo=["SFBGS901.esm"] if listed else [])
+            ctx = ctx_for(self.t, lo, sf_mod_check=exe)
+            records.run(ctx)
+            hits = [f for f in ctx.report.findings if "your profile doesn't list" in f.text]
+            with self.subTest(loaded=loaded, listed=listed, named=named):
+                self.assertEqual([(f.level, f.plugins) for f in hits],
+                                 [("caution", ["SFBGS901.esm"])] if loaded and not listed and named else [])
+                if hits:
+                    self.assertIn("Plugins tab", hits[0].fix)
+
     def test_mo2_other_load_order_skips(self):
         """0.3.2 review: under --mo2 sf-mod-check reads plugins.txt as it is, dropped names included. When its load
         order isn't the one sf-load-order reads, the results aren't used: the check skips with a caution."""

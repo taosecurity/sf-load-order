@@ -399,6 +399,60 @@ class BadZips(Setup):
         self.assertEqual(j["candidate"]["zips"][0]["not_compared"], 2)
 
 
+class ManagedCreations(unittest.TestCase):
+    """0.5.3: with MO2 or Vortex, the archives of enabled plugins no managed mod ships (the game's Creations) are
+    compared too, from Data and from the Creations folder in Documents."""
+
+    def run_build(self, t, data, source):
+        z = make_zip(os.path.join(t, "Build-1.0.zip"), {"Build.esm": ("plugin", ("Starfield.esm",)),
+                                                        "scripts/data.pex": b"build", "scripts/docs.pex": b"build",
+                                                        "scripts/off.pex": b"build", "scripts/mod.pex": b"build"})
+        out = os.path.join(t, "out")
+        with mock.patch("sf_load_order.paths.shell_documents", return_value=os.path.join(t, "Documents")):
+            code, text, _e = run_cli("candidate", z, *source, "--data", data, "--no-state", "--depth", "light",
+                                     "--out", out)
+        self.assertEqual(code, 0, text)
+        with open(os.path.join(out, "report.json"), encoding="utf-8") as f:
+            return [(f["data"]["mod"], f["data"]["count"], f["data"]["paths"])
+                    for f in json.load(f)["findings"] if f["data"].get("kind") == "script"]
+
+    def game(self, t):
+        data, _ = fixtures.game(os.path.join(t, "game"), {"SFBGS901.esm": {}, "SFBGS903.esm": {}, "ModA.esm": {}})
+        docs = os.path.join(t, "Documents", "My Games", "Starfield", "Data")
+        fixtures.plugin(os.path.join(docs, "SFBGS902.esm"))
+        for folder, plugin, path in ((data, "SFBGS901", "data"), (docs, "SFBGS902", "docs"),
+                                     (data, "SFBGS903", "off"), (data, "ModA", "mod")):  # ModA: the deployed copy
+            fixtures.ba2(os.path.join(folder, plugin + " - Main.ba2"), {f"scripts\\{path}.pex": b"installed"})
+        return data
+
+    WANT = [("ModA", 1, ["scripts\\mod.pex"]), ("SFBGS901.esm", 1, ["scripts\\data.pex"]),
+            ("SFBGS902.esm", 1, ["scripts\\docs.pex"])]
+    ON = [("SFBGS901.esm", True), ("SFBGS902.esm", True), ("SFBGS903.esm", False), ("ModA.esm", True)]
+
+    def test_mo2(self):
+        with tempfile.TemporaryDirectory() as t:
+            data = self.game(t)
+            inst = fixtures.mo2(os.path.join(t, "mo2"), "Default", [("ModA", True, {"ModA.esm": {}})])
+            fixtures.ba2(os.path.join(inst, "mods", "ModA", "ModA - Main.ba2"), {"scripts\\mod.pex": b"installed"})
+            prof = os.path.join(inst, "profiles", "Default")
+            fixtures.plugins_txt(os.path.join(prof, "plugins.txt"), self.ON)
+            with open(os.path.join(prof, "loadorder.txt"), "w", encoding="utf-8") as f:
+                f.write("".join(n + "\n" for n, _on in self.ON))
+            self.assertEqual(self.run_build(t, data, ["--mo2", inst]), self.WANT)
+
+    def test_vortex(self):
+        with tempfile.TemporaryDirectory() as t:
+            data = self.game(t)
+            staging = os.path.join(t, "Staging")
+            fixtures.plugin(os.path.join(staging, "ModA", "ModA.esm"))
+            fixtures.ba2(os.path.join(staging, "ModA", "ModA - Main.ba2"), {"scripts\\mod.pex": b"installed"})
+            entries = [("Starfield.esm", True)] + [(n, on, "ModA" if n == "ModA.esm" else None)
+                                                    for n, on in self.ON]
+            lof = fixtures.vortex_loadorder(os.path.join(t, "lo.json"), entries)
+            got = self.run_build(t, data, ["--vortex-loadorder", lof, "--vortex-staging", staging])
+            self.assertEqual(got, self.WANT)
+
+
 class PluginsTxt(unittest.TestCase):
     def test_data_loose_files(self):
         with tempfile.TemporaryDirectory() as t:
@@ -814,6 +868,22 @@ class Records(unittest.TestCase):
         self.assertIn("CreationNpc (Npc)", f["text"])
         self.assertNotIn("the build wins", f["text"])  # sf-mod-check's order isn't the player's
         self.assertIn("See which one loads later in your order", f["fix"])
+
+    def test_unchanged_copies_in_the_build_are_counted(self):
+        # 0.5.3: a build's unchanged copy of a record was counted like a change of its own
+        self.cj["lost"] = [_lost("000801:Other.esm", "New.esm", "Other.esm", [_field("Name")], edid="OtherNpc"),
+                           _lost("000802:Other.esm", "Other.esm", "New.esm", [_field("Name")], edid="OtherTwo"),
+                           _lost("000803:Third.esm", "New.esm", "Third.esm", [_field("Name")], edid="ThirdThing")]
+        self.cj["itms"] = [{"Plugin": "New.esm", "formKey": "000802:Other.esm"},
+                           {"Plugin": "New.esm", "formKey": "000803:Third.esm"},
+                           {"Plugin": "Other.esm", "formKey": "000801:Other.esm"}]  # not the build's copy
+        fs = {f["data"]["plugin"]: f for f in self.shared(self.go(prog=self.fake.write(conflicts=self.cj)))}
+        self.assertEqual({p: f["data"]["build_unchanged"] for p, f in fs.items()}, {"Other.esm": 1, "Third.esm": 1})
+        self.assertIn("1 of the 2 record(s) are only unchanged copies in this build", fs["Other.esm"]["text"])
+        # all of them unchanged, and the build loses them: no "changes" of the build are lost
+        self.assertIn("1 of the 1 record(s) are only unchanged copies in this build", fs["Third.esm"]["text"])
+        self.assertIn("the build's unchanged copies have no effect", fs["Third.esm"]["text"])
+        self.assertNotIn("build's changes", fs["Third.esm"]["text"])
 
     def test_a_creations_blueprintships_file_wins_whatever_the_order(self):
         # code review round 9, the same skip: the game loads this file after every mod
