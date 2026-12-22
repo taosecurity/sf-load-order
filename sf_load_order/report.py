@@ -420,7 +420,8 @@ def _suggested(ctx):
                          f"{', '.join(vl['missing'][:10])}" + (f" and {len(vl['missing']) - 10} more." if
                                                                 len(vl['missing']) > 10 else "."))
         if vl.get("extra"):
-            paras.append(f"LOOT's file lists {_plural(len(vl['extra']), "plugin that doesn't load", "plugins that don't load")} here.")
+            paras.append("LOOT's file lists " + _plural(len(vl["extra"]), "plugin that doesn't load",
+                                                        "plugins that don't load") + " here.")
     files = res.get("files") or {}
     if files:
         how = files.get("how_to")
