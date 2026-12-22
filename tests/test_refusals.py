@@ -89,14 +89,19 @@ class RulesJsonDefaults(test_roundfour.Base):
 
 class FromSaveOut(test_fromsave.FromSaveTests):
     def test_out_in_the_games_plugins_txt_folder_is_refused(self):
-        live = put(os.path.join(self.tmp, "appdata", "Starfield", "plugins.txt"), "*Live.esm\n")
+        live = put(os.path.join(self.tmp, "appdata", "Starfield", "Plugins.txt"), "*Live.esm\n")
         self.out = os.path.dirname(live)
+        # on a case-sensitive disk (Linux) the run's plugins.txt is another file, so there is nothing to refuse
+        same_file = os.path.exists(os.path.join(self.out, "plugins.txt"))
         with mock.patch.dict(os.environ, {"LOCALAPPDATA": os.path.join(self.tmp, "appdata")}):
             code, out = self.go()
-            self.assertEqual(code, 2, out)
-            self.assertIn("Plugins.txt", out)
-            self.assertIn("Fix:", out)
             self.assertEqual(read(live), ("*Live.esm" + os.linesep).encode())
+            if same_file:
+                self.assertEqual(code, 2, out)
+                self.assertIn("Plugins.txt", out)
+                self.assertIn("Fix:", out)
+            else:
+                self.assertEqual(code, 0, out)
             self.assertEqual(self.go("--format", "vortex")[0], 0)
 
 
