@@ -23,7 +23,7 @@ level: the worst finding's level ("problem", "caution", "note"), or "ok".
 import json
 import os
 
-from . import log, paths, sfmodcheck
+from . import log, paths, records, sfmodcheck
 from .model import Finding
 
 SECTION = "patches"
@@ -225,8 +225,7 @@ def run(ctx):
         return [], {"status": "done", "manifests": 0}
     if not lo.data:
         return _not_checked("no Data folder was found, so sf-mod-check has nothing to read (pass --data)")
-    hidden = [p.name for p in lo.plugins if p.enabled and not p.dropped and not p.official
-              and not os.path.isfile(os.path.join(lo.data, p.name))]
+    hidden = records._not_visible(lo)
     if hidden and lo.source == "mo2":
         return _not_checked(f"{len(hidden)} enabled plugin(s) aren't in {lo.data} (MO2 shows mods in Data only to "
                             "programs it starts): start sf-load-order from MO2")

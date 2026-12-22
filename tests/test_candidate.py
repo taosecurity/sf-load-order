@@ -767,6 +767,22 @@ class Records(unittest.TestCase):
         self.assertEqual([f["data"]["mod"] for f in fs], ["OtherMod", "ThirdMod"])
         self.assertIn("that OtherMod (Other.esm) also changes", fs[0]["text"])
 
+    def test_mo2_a_creation_in_documents_is_not_hidden(self):
+        # code review round 6: started from MO2, a Creation that is only in Documents skipped the record check
+        mo2 = os.path.join(self.t, "mo2")
+        fixtures.mo2(mo2, "Default", [("OtherMod", True, {"Other.esm": {}}), ("ThirdMod", True, {"Third.esm": {}})])
+        for n, star in (("plugins.txt", "*"), ("loadorder.txt", "")):
+            with open(os.path.join(mo2, "profiles", "Default", n), "a", encoding="utf-8") as f:
+                f.write(star + "Roomy.esm\n")
+        data, prof = os.path.join(self.t, "mo2game", "Data"), os.path.join(self.t, "prof")
+        for n in ("Starfield.esm", "Other.esm", "Third.esm"):
+            fixtures.plugin(os.path.join(data, n))
+        fixtures.plugin(os.path.join(prof, "Documents", "My Games", "Starfield", "Data", "Roomy.esm"))
+        with mock.patch("sf_load_order.paths.shell_documents", return_value=os.path.join(prof, "Documents")):
+            j = self.go(prog=self.fake.write(conflicts=self.cj), args=["--mo2", mo2, "--data", data])
+        self.assertEqual(j["candidate"]["records"]["status"], "done")
+        self.assertEqual([f["data"]["mod"] for f in self.shared(j)], ["OtherMod", "ThirdMod"])
+
     def test_undeployed_profile_skipped(self):
         from types import SimpleNamespace
         found = []

@@ -422,6 +422,18 @@ class Runs(Base):
         value, _ = merged.run(self.ctx(self.lo(source="mo2"), sf_mod_check=exe))
         self.assertIn("MO2", value["not_checked"])
 
+    def test_mo2_a_creation_in_documents_is_not_hidden(self):
+        """code review round 6: started from MO2, every mod is in Data; a Creation that is only in Documents is no mod
+        that MO2 hides, so the patches are checked."""
+        lo = self.lo(source="mo2")
+        lo.documents = os.path.join(self.t, "Docs", "Data")
+        lo.plugins.append(model.Plugin("Roomy.esm", True, path=os.path.join(lo.documents, "Roomy.esm")))
+        entries, _ = merged.run(self.ctx(lo, sf_mod_check=self.fake()))
+        self.assertIsInstance(entries, list, entries)
+        self.assertEqual([e["state"] for e in entries], ["up to date"])
+        call = [a for a in self.calls() if a[:2] == ["patch", "check"]][0]
+        self.assertEqual(call[call.index("--extra-data") + 1], lo.documents)
+
     def test_patches_section_sets_report_key_and_survives_a_bug(self):
         exe = self.fake()
         c = self.ctx(self.lo(), sf_mod_check=exe)

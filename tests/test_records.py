@@ -1042,6 +1042,23 @@ class Program(unittest.TestCase):
         self.assertIn("--plugins", conflict)
         self.assertNotIn("--mo2", conflict)
 
+    def test_mo2_a_creation_in_documents_is_not_hidden(self):
+        """code review round 6: started from MO2, a Creation that is only in Documents stopped --depth heavy and the
+        check of a recommended order, as if MO2 hid a mod."""
+        from sf_load_order import recommend
+        exe = self.fake(version="sf-mod-check 0.17.0 by someone - GPL-3.0")
+        docs = os.path.join(self.t, "Docs", "Data")
+        self.lo.source, self.lo.documents = "mo2", docs
+        self.lo.mo2_instance, self.lo.profile = os.path.join(self.t, "MO2"), "Default"
+        self.lo.plugins.append(model.Plugin("Roomy.esm", True, path=fixtures.plugin(os.path.join(docs, "Roomy.esm"))))
+        st = records.run(ctx_for(self.t, self.lo, sf_mod_check=exe, depth="heavy"))
+        self.assertIn("sf-mod-check check on 6 plugin(s)", st["heavy"])
+        _data, why, _failed = recommend.check_order(ctx_for(self.t, self.lo, sf_mod_check=exe), self.lo,
+                                                    self.lo.enabled())
+        self.assertIsNone(why)
+        runs = [c for c in self.calls() if c[0] == "conflict"]
+        self.assertEqual([c[c.index("--extra-data") + 1] for c in runs], [docs, docs])
+
     def test_mo2_heavy_skips_mod_folder_plugins(self):
         """0.3.2 review: conflict reads MO2 itself, but check has no --mo2, so --depth heavy still skips (once, with
         a reason) instead of listing every MO2 plugin as not checked."""

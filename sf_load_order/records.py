@@ -715,7 +715,10 @@ def _mo2_why(lo, prog):
 
 
 def _not_visible(lo):
-    return [p.name for p in _mod_plugins(lo) if not os.path.isfile(os.path.join(lo.data, p.name))]
+    """The enabled mod plugins in neither game folder: under MO2, those only in its mod folders. A Creation in Documents
+    isn't one of them, since MO2 doesn't hide it."""
+    return [p.name for p in _mod_plugins(lo)
+            if not os.path.isfile(os.path.join(lo.data, p.name)) and not lo.in_documents(p)]
 
 
 def run(ctx):
