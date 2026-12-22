@@ -74,11 +74,11 @@ class KeepTests(unittest.TestCase):
 
     def test_log_refuses_a_kept_copy_anywhere(self):
         # 0.4.1: a kept copy's name is refused even outside --orders (it may sit in another orders
-        # folder), and so is any file inside --orders
+        # folder), and so is a .json inside --orders (0.5.0: .txt, .json and .zip only)
         self.assertEqual(self.run_keep("--plugins-txt", self.src)[0], 0)
         kept = os.path.join(self.out, self.names()[0])
         moved = write(os.path.join(self.tmp, "other", os.path.basename(kept)), "*A.esm\r\n")
-        for target in (kept, moved, os.path.join(self.out, "keep.log")):
+        for target in (kept, moved, os.path.join(self.out, "keep.json")):
             code, out = self.run_keep("--plugins-txt", self.src, "--log", target)
             self.assertEqual(code, 2, target)
             self.assertIn("RESULT: CANNOT CHECK: can't use", out)
