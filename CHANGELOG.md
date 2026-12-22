@@ -46,7 +46,7 @@ From report.txt:
 
 ### Behavior changes
 
-- `sort`, `rules propose` and `rules explain` make only moves whose saving is known exactly. sf-mod-check's conflict data has had only estimates so far, so today they make no move for a record conflict. One note counts the moves held back (report.json `sort.estimated_moves`, `estimated_moves` in `rules propose --json`); a run without `sort` checks them.
+- `sort`, `rules propose` and `rules explain` make only moves whose saving is known exactly. sf-mod-check's conflict data has had only estimates so far, so today they make no move for a record conflict. (A Vortex rule can still ask for such a move, as before.) One note counts the moves held back (report.json `sort.estimated_moves`, `estimated_moves` in `rules propose --json`); a run without `sort` checks them.
 - When the Documents folder exists, a report can have findings it didn't have before, and a plugin found there counts as a Creation whatever its name, so its `BlueprintShips-` file loads last. report.json gains `load_order.documents`.
 - `StarfieldCustom.ini` is looked for only in the Documents folder Windows shows for your account, as the Creations folder is. `%USERPROFILE%\Documents` and `%OneDrive%\Documents` are tried only when Windows names none, because an old copy there isn't the one the game reads.
 - The note for a Creation that isn't in the Data folder now says that no Creations folder was found, or that the plugin isn't in it either.
