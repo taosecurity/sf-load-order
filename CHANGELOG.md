@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.2 (unreleased)
+## 0.5.2 (2026-12-22)
 
 Fixes for things 0.5.1 gets wrong: reports about a Creation that is off or a change that isn't lost, advice nobody can follow, a run that replaces a Mod Organizer 2 profile's plugins.txt, and a few wrong words. No command or option is new. See Behavior changes.
 

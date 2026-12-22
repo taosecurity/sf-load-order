@@ -1,5 +1,15 @@
 # sf-load-order: audits
 
+## Release review of 0.5.2 (2026-12-22)
+
+- Code review (`/code-review high`, Opus) of the release diff, public v0.5.1 to commit 3bf155e, in six rounds. It also listed the problems it rated as older than this release or as small. The rounds had 13, 12, 11, 12, 13 and 9 findings, with 4, 2, 2, 2, 1 and 0 blocking, 11 in all. Each was fixed before the next round, and each fix in the code has a test that fails without it. Round 6 on 3bf155e was clean (0 blocking, 9 findings kept).
+- One of the 11 hid a real loss: the merged-patch note left out a record when a mod's unchanged copy came from a Creation that the mod has as a master. The other ten were wrong or missing words. Six were in the report or in `candidate`: "both change" for a record that a mod or a build only copies (two), which change an unchanged copy can lose (three), and a mod manager's rules said to settle a file in the Creations folder (one). One was three sentences that didn't fit a count of 1. Three were in the docs: PRIVACY.md (two) and the README's report.json table (one).
+- One more finding was fixed although it doesn't block: the advice for a clash whose patch is a Creation's BlueprintShips file that is off.
+- Before the reviews, a run of the documented commands found one README example that no longer matched the tool's output. It was fixed.
+- Security review (`/security-review`, Opus) of the same diff, round 1 on 3bf155e: clean (0 findings). It read the code and ran nothing. It checked the escaping of the new text in report.html, the new `from-save --out` refusal (it comes before any order file is written), the plugins that `from-save` now also finds in the Creations folder in Documents (names from the save are only looked up in the folder's listing), the folder names in `candidate`, and the programs the tool starts (their arguments didn't change).
+- Findings that don't block (edge cases and wording) were kept as ideas for a later version.
+- Only docs changed after 3bf155e: the date in CHANGELOG.md and this section.
+
 ## Release review of 0.5.1 (2026-12-22)
 
 - Code review (`/code-review high`, Opus) of the release diff, public v0.5.0 to commit 70abb55, in five rounds. It also listed the problems it rated as older than this release or as small. Rounds 1 to 4 found 1, 2, 1 and 1 blocking problems, 5 in all. Each was fixed before the next round, with a test that fails without the fix. Round 5 on 70abb55 was clean (0 blocking, 9 findings kept).
