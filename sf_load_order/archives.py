@@ -59,11 +59,11 @@ CONTENT_NAMED = re.compile(r"^geometries\\[0-9a-f]{20}\\[0-9a-f]{20}\.mesh$")
 BASE = {"starfield.esm", "constellation.esm", "oldmars.esm", "shatteredspace.esm", "sfbgs003.esm", "sfbgs004.esm",
         "sfbgs006.esm", "sfbgs007.esm", "sfbgs008.esm", "sfbgs00d.esm", "sfbgs047.esm", "sfbgs050.esm",
         "blueprintships-starfield.esm", "blueprintships-sfbgs050.esm"}
-# Archive names that belong to the game itself (its own archives, DLC, free Creations, official BlueprintShips files,
-# the Creation Kit's shader archive): "<official stem> - ", matched exactly, so "ConstellationRedux - Main.ba2" or
-# "SFBGS003Patch - Main.ba2" (a mod's) don't count.
-BASE_ARCHIVE = re.compile(r"^(starfield|constellation|oldmars|shatteredspace|sfbgs[0-9a-z]{3}|creationkit|"
-                          r"blueprintships-(starfield|constellation|oldmars|shatteredspace|sfbgs[0-9a-z]{3})) - ", re.I)
+# Archive names that belong to the game itself: "<stem> - " for the stem of a plugin in BASE (or its BlueprintShips
+# file) and the Creation Kit's shader archive, matched exactly. "ConstellationRedux - Main.ba2" and
+# "SFBGS003Patch - Main.ba2" are a mod's, and "SFBGS021 - Main.ba2" is a Creation's, checked like a mod's.
+BASE_ARCHIVE = re.compile(r"^(blueprintships-)?(creationkit|" + "|".join(
+    sorted(re.escape(os.path.splitext(n)[0]) for n in BASE if not n.startswith("blueprintships-"))) + r") - ", re.I)
 LZ4_NOTE = ("Some shared files are LZ4-packed (v3 archives) and the python lz4 package isn't installed, so their "
             "contents weren't compared. Install it with: python -m pip install lz4")
 

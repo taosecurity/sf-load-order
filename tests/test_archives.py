@@ -90,9 +90,11 @@ class NameRule(unittest.TestCase):
         """Only '<official stem> - ' counts as the game's: a mod whose name starts with an official one doesn't."""
         base = ["Starfield - Textures01.ba2", "Constellation - Main.ba2", "ShatteredSpace - Voices_en.ba2",
                 "SFBGS003 - Main.ba2", "BlueprintShips-Starfield - Main.ba2", "CreationKit - Shaders.ba2",
-                "OldMars - Textures.ba2"]
+                "OldMars - Textures.ba2", "SFBGS00D - Textures.ba2", "BlueprintShips-SFBGS050 - Main.ba2",
+                "BlueprintShips-Constellation - Main.ba2"]
         mods = ["ConstellationRedux - Main.ba2", "ShatteredSpaceTweaks - Main.ba2", "SFBGS003Patch - Main.ba2",
-                "OldMarsPlus - Main.ba2", "BlueprintShips-Mine - Main.ba2", "StarfieldPlus - Main.ba2"]
+                "OldMarsPlus - Main.ba2", "BlueprintShips-Mine - Main.ba2", "StarfieldPlus - Main.ba2",
+                "SFBGS021 - Main.ba2", "BlueprintShips-SFBGS021 - Main.ba2"]
         for n in base:
             with self.subTest(n=n):
                 self.assertTrue(archives.is_base_archive(n))
@@ -183,6 +185,27 @@ class Main(unittest.TestCase):
         src = archives.archived_sources(self.lo, self.r, archives.Cache())
         self.assertEqual(src["textures\\x.dds"][0], "B.esm", "mods' archives load after the base game's")
         self.assertNotIn("textures\\old.dds", src)
+
+
+class Creations(unittest.TestCase):
+    def test_creation_archives_checked_like_a_mods(self):
+        """0.4.4 took every "SFBGSxxx - *.ba2" as the game's own, so a Creation's bad or idle archive went unsaid."""
+        with tempfile.TemporaryDirectory() as d:
+            data = os.path.join(d, "Data")
+            names = ["Starfield.esm", "SFBGS003.esm", "SFBGS021.esm", "SFBGS099.esm"]
+            path = {n: fixtures.plugin(os.path.join(data, n)) for n in names}
+            for n in ("SFBGS003 - Extra.ba2", "SFBGS021 - Main.ba2", "SFBGS021 - Meshes.ba2", "SFBGS099 - Main.ba2"):
+                fixtures.ba2(os.path.join(data, n), {"misc\\" + n[:8].lower() + ".txt": b"1"})
+            lo = model.LoadOrder(source="plugins.txt", data=data, mods=[], plugins=[
+                P("Starfield.esm", path["Starfield.esm"], official=True),
+                P("SFBGS003.esm", path["SFBGS003.esm"], official=True),
+                P("SFBGS021.esm", path["SFBGS021.esm"]), P("SFBGS099.esm", path["SFBGS099.esm"], enabled=False)])
+            r = archives.analyse(lo, archives.Cache())
+        self.assertEqual(r["plugins"]["SFBGS021.esm"]["archives"], ["SFBGS021 - Main.ba2"])
+        self.assertEqual([(os.path.basename(m["archive"]), m["plugin"], m["why"]) for m in r["misnamed"]],
+                         [("SFBGS021 - Meshes.ba2", "SFBGS021.esm", "name")])
+        self.assertEqual([(os.path.basename(o["archive"]), o["plugin"]) for o in r["orphans"]],
+                         [("SFBGS099 - Main.ba2", "SFBGS099.esm")])
 
 
 class Vortex(unittest.TestCase):
