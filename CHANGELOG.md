@@ -4,6 +4,22 @@
 
 A wording fix. 0.5.0 could say that a Bethesda Creation "loses to" a mod when both change a record, even when the Creation loads later and wins. 0.4.4 says it too, for a Creation in the game's Data folder. Only the words were wrong: no plugin was ever moved because of them.
 
+### Example
+
+A made-up load order with one mod and one Creation that both change one record, with the Creation loading last. The paths are shortened:
+
+    > .\sf-load-order.cmd --plugins-txt Plugins.txt --data Data --sf-mod-check sf-mod-check.exe --no-state
+    sf-load-order 0.5.1 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
+    RESULT: 0 problem(s), 1 caution(s), 2 note(s) (report: sf-load-order-report\report.txt)
+
+From report.txt:
+
+    2. [Note] No load order keeps every change: 1 record(s) still lose changes under the recommended order. A merged
+    patch would keep both sides' changes. The most important: Global MadeUpWord (Data: the Creation SFBGS901.esm and
+    Other.esm both change it, so see which one loads later).
+
+0.5.0 ended that note with "Global MadeUpWord (Data: SFBGS901.esm loses to Other.esm)", although SFBGS901.esm loads later and wins.
+
 ### Fixes
 
 - The merged-patch note ("No load order keeps every change") and the report's lists "Records only a merged patch can fix" and "Lost records" no longer call either side the loser when a mod and a Creation change one record. They say that both change it, and to see which one loads later.
