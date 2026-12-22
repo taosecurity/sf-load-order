@@ -787,12 +787,13 @@ def run(ctx):
                           for rs in recs[:8])
         quest = [[r for r in rs if QUEST in r["fields"]] for rs in recs]
         gone = sum(any(not r["creation"] for r in rs) for rs in quest)
-        shared = sum(bool(rs) for rs in quest) - gone  # only a Creation and a mod: which side loses isn't known
+        # only a Creation and a mod: which side loses isn't known, and the mod may not have changed these objects itself
+        shared = sum(bool(rs) for rs in quest) - gone
         imp = "; and ".join(
             ([f"{gone} location(s) where one mod's {QUEST} are dropped, which can stop a quest or an NPC from "
               "appearing there"] if gone else [])
-            + ([f"{shared} location(s) where a Creation and a mod both change the {QUEST}, so see which one loads "
-                "later: if the other one's are dropped, that can stop a quest or an NPC from appearing there"]
+            + ([f"{shared} location(s) that a Creation and a mod both change, where the one that loads first can lose "
+                f"its {QUEST}, which can stop a quest or an NPC from appearing there, so see which one loads later"]
                if shared else []))
         imp = f" The important part: {imp}." if imp else ""
         _add(ctx, "note", f"No load order keeps every change: {len(recs)} record(s) still lose changes under the "

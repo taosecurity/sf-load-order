@@ -279,10 +279,13 @@ class Scoring(Base):
 
         shared = ("000500:Starfield.esm", "SFBGS021.esm", "SharedPlace")
         dlc = ("000400:Starfield.esm", "SFBGS003.esm", "DlcPlace")
-        both = f"1 location(s) where a Creation and a mod both change the {recommend.QUEST}, so see which one loads later"
+        # A.esm only carries the older objects here (Forwardable), so the note can't say that both change them
+        both = ("1 location(s) that a Creation and a mod both change, where the one that loads first can lose its "
+                f"{recommend.QUEST}, which can stop a quest or an NPC from appearing there, so see which one loads later")
         gone = f"1 location(s) where one mod's {recommend.QUEST} are dropped"
         text, items = note(shared)
-        self.assertIn(f"The important part: {both}: if the other one's are dropped, that can stop a quest", text)
+        self.assertIn(f"The important part: {both}. ", text)
+        self.assertNotIn(f"both change the {recommend.QUEST}", text)
         self.assertNotIn(gone, text)
         self.assertIn("if one side's are dropped, this can stop a quest", items["SFBGS021.esm", "SharedPlace"])
         # an official file does load first, so its objects are dropped, and each kind has its own count
@@ -293,7 +296,7 @@ class Scoring(Base):
         # one location with both kinds counts once, as dropped
         text, items = note(shared, (shared[0], "SFBGS003.esm", shared[2]))
         self.assertIn(gone, text)
-        self.assertNotIn("a Creation and a mod both change the", text)
+        self.assertNotIn("a Creation and a mod both change", text)
 
     def test_same_mod_and_built_pairs_never_move(self):
         lo = make_lo(["A.esm", "B.esm"])
