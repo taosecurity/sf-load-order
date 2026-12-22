@@ -44,7 +44,8 @@ SAMPLES = 5
 PLUGIN_EXT = (".esm", ".esp", ".esl")
 NOT_ZIP = (".7z", ".rar")
 DELETED_RISKY = {"REFR", "ACHR", "NAVM"}
-DATA_OWNER = "the Data folder (loose)"  # a plain Plugins.txt: Data's loose files have no mod
+DATA_OWNER = "the Data folder"  # a plain Plugins.txt: the loose files in Data and the Creations folder have no mod
+DOCS_OWNER = "the Creations folder in Documents"
 
 
 class CandidateError(Exception):
@@ -333,14 +334,13 @@ def installed_files(lo, build_names, build_stems=()):
                 for full in alist:
                     out[("archive", full)] = (m.name, plugs)
         return out, replaced, checked, no_folder
-    folders = [d for d in (lo.documents, lo.data) if d and os.path.isdir(d)]
-    if folders:
-        sub = {}
-        for d in folders:  # a path in both is Data's
-            sub.update(loose.data_files(d)[0])
-        for p, full in sub.items():
-            if not (p.endswith(loose.SKIP_EXT) or loose.DOC.search(p)):
-                out[p].append((DATA_OWNER, [], "loose", full))
+    sub = {}
+    for owner, d in ((DOCS_OWNER, lo.documents), (DATA_OWNER, lo.data)):  # a path in both is Data's
+        if d and os.path.isdir(d):
+            sub.update({p: (owner, full) for p, full in loose.data_files(d)[0].items()})
+    for p, (owner, full) in sub.items():
+        if not (p.endswith(loose.SKIP_EXT) or loose.DOC.search(p)):
+            out[p].append((owner, [], "loose", full))
     mine = [p for p in lo.plugins if p.enabled and not p.dropped and not archives.is_official(p) and p.path]
     view = archives.game_ba2s(lo)  # a plugin and its archives can be in different game folders
     for p in mine:
@@ -401,7 +401,8 @@ def compare(build_paths, inst, masters, cache, depth, build_loose=None):
                     theirs = cache.digest(full, p)
                 if theirs and ours and all(ours):  # every copy the build ships was read (copies may repeat)
                     how = "same" if set(ours) == {theirs} else "differ"
-            built_on = any(x.lower() in masters for x in plugs) or (owner == DATA_OWNER and p in master_archived)
+            built_on = any(x.lower() in masters for x in plugs) or (
+                owner in (DATA_OWNER, DOCS_OWNER) and p in master_archived)
             if built_on:
                 key = ("caution", "master-differ") if how == "differ" else ("note", "master")
             elif p.endswith(".pex"):
@@ -910,8 +911,8 @@ def run(ctx, zips):
                     f"{_ex([os.path.basename(u) for u in unreadable])}.", fix="Reinstall the mod they belong to."))
     if lo.mods is None and not unsorted:
         add(Finding("note", SECTION, "With a plain Plugins.txt the Data folder's loose files can't be told apart by "
-                    "mod, so a master's loose file counts as shared with the Data folder unless one of the master's "
-                    "archives ships the same path.",
+                    "mod, so a master's loose file counts as shared with the folder it is in unless one of the "
+                    "master's archives ships the same path.",
                     fix="Use --mo2 or --vortex-profile to compare mod by mod."))
     rec = _records(ctx, build, replaced)
     heavy = None

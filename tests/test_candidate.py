@@ -413,9 +413,44 @@ class PluginsTxt(unittest.TestCase):
             self.assertEqual(code, 0, text)
             with open(os.path.join(out, "report.json"), encoding="utf-8") as f:
                 j = json.load(f)
-            self.assertTrue(any(f["data"].get("kind") == "differ" and f["data"].get("mod") == "the Data folder (loose)"
+            self.assertTrue(any(f["data"].get("kind") == "differ" and f["data"].get("mod") == "the Data folder"
                                 for f in j["findings"]))
             self.assertTrue(any("plain Plugins.txt" in f["text"] for f in j["findings"]))
+
+    def test_a_loose_file_is_said_to_be_in_the_folder_it_is_in(self):
+        """0.5.2: a loose file in the Creations folder was "shipped by the Data folder (loose) (loose)"."""
+        with tempfile.TemporaryDirectory() as t:
+            data, ptxt = fixtures.game(os.path.join(t, "game"), {"Other.esm": {}, "Base.esm": {}})
+            fixtures.ba2(os.path.join(data, "Base - Main.ba2"), {"meshes\\base.nif": b"base"})
+            creations = os.path.join(t, "Documents", "My Games", "Starfield", "Data")
+            for folder, names in ((data, ("indata.pex", "both.pex")), (creations, ("indocs.pex", "both.pex"))):
+                os.makedirs(os.path.join(folder, "scripts"))
+                for n in names:
+                    with open(os.path.join(folder, "scripts", n), "wb") as f:
+                        f.write(b"installed")
+            os.makedirs(os.path.join(creations, "meshes"))
+            with open(os.path.join(creations, "meshes", "base.nif"), "wb") as f:
+                f.write(b"base")
+            z = make_zip(os.path.join(t, "New-1.0.zip"), dict(
+                {"New.esm": ("plugin", ("Base.esm",)), "meshes/base.nif": b"base"},
+                **{f"scripts/{n}.pex": b"new" for n in ("indata", "indocs", "both")}))
+            out = os.path.join(t, "out")
+            with mock.patch("sf_load_order.paths.shell_documents", return_value=os.path.join(t, "Documents")):
+                code, text, _e = run_cli("candidate", z, "--plugins-txt", ptxt, "--data", data, "--no-state",
+                                         "--out", out)
+            self.assertEqual(code, 0, text)
+            with open(os.path.join(out, "report.json"), encoding="utf-8") as f:
+                j = json.load(f)
+        got = {f["data"]["mod"]: f for f in j["findings"] if f["data"].get("kind") == "script"}
+        self.assertEqual({k: f["data"]["count"] for k, f in got.items()},
+                         {"the Data folder": 2, "the Creations folder in Documents": 1})
+        for owner, f in got.items():
+            self.assertIn(f"are also shipped by {owner} (loose): whichever copy wins", f["text"])
+        # a master's loose file in either folder is the master's, when its archive ships the same path
+        self.assertEqual({f["data"]["mod"]: f["level"] for f in j["findings"] if f["data"].get("kind") == "master"},
+                         {"Base.esm": "note", "the Creations folder in Documents": "note"})
+        self.assertNotIn("(loose) (loose)", json.dumps(j))
+        self.assertNotIn("(loose) ships a loose", json.dumps(j))
 
     def test_upgrade_over_its_older_copy(self):
         """0.2.2: with a plain Plugins.txt and the build's older copy installed, Data's loose files aren't compared
@@ -433,7 +468,7 @@ class PluginsTxt(unittest.TestCase):
             self.assertEqual(code, 0, text)
             with open(os.path.join(out, "report.json"), encoding="utf-8") as f:
                 j = json.load(f)
-            mine = [f for f in j["findings"] if f["data"].get("mod") == "the Data folder (loose)"]
+            mine = [f for f in j["findings"] if f["data"].get("mod") == "the Data folder"]
             self.assertEqual(mine, [])
             uns = [f for f in j["findings"] if f["data"].get("kind") == "data-unsorted"]
             self.assertEqual([(f["level"], f["data"]["replaced"]) for f in uns], [("caution", ["New.esm"])])
