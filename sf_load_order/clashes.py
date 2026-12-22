@@ -1179,8 +1179,10 @@ def read_clashes(ctx, path, accepted, cache):
         settled, extra = None, ""
         # the patch may be one of the entry's own plugins: it settles the clash by loading after the others
         others = [p for p in present if p.lower() != (fb or "").lower()]
+        # a Creation's BlueprintShips file that is off can load after another one once it is on: file dates decide
+        ships_off = bool(fb) and not gone and fb.lower() not in pos and order_check.is_blueprint(fb)
         no_order = (_no_order_fix(lo, real.get(fb.lower(), gone or fb) if fb else None, others)
-                    if fb or e["level"] == "pick-one" else None)
+                    if (fb or e["level"] == "pick-one") and not ships_off else None)
         if fb:
             if fb.lower() in pos and all(gpos[fb.lower()] > gpos[p.lower()] for p in others):
                 settled = (f"{real[fb.lower()]} is enabled and loads after "

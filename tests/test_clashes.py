@@ -492,6 +492,14 @@ class ClashFileTests(Base):
             for wrong in ("Make sure", "load it", "Enable", "Rename"):
                 self.assertNotIn(wrong, f.fix, fixed_by)
             self.assertNotIn("would settle it", f.text)
+        # a patch that is a Creation's BlueprintShips file can load after another one: their file dates decide
+        path = self.write("clashes.json", {"clashes": [{"plugins": names, "level": "problem", "note": "Same ship.",
+                                                        "fixed_by": "BlueprintShips-SFBGS902.esm"}]})
+        ctx = make_ctx(self.tmp, [one, ships], clashes=path)
+        clashes.run(ctx, env={})
+        f = [f for f in ctx.report.findings if "Same ship." in f.text][0]
+        self.assertIn("would settle it, but it isn't enabled", f.text)
+        self.assertTrue(f.fix.startswith("Enable BlueprintShips-SFBGS902.esm"), f.fix)
         # a BlueprintShips file that is the patch itself does load after the mods
         path = self.write("clashes.json", {"clashes": [{"plugins": ["ExampleOne.esm"], "level": "problem",
                                                         "fixed_by": names[0], "note": "Same ship."}]})
