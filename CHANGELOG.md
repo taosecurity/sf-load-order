@@ -1,5 +1,56 @@
 # Changelog
 
+## 0.5.0 (unreleased)
+
+### What's new
+
+Creations are read properly, and wrong clash and patch answers are fixed. No command or option was removed or renamed, the exit codes are the same, and no report.json key was removed or renamed. See Behavior changes before you compare a report with an older one.
+
+- **The Creations folder in Documents is read.** The game keeps the Creations from its Creations menu in `Documents\My Games\Starfield\Data`. When that folder exists, its plugins, masters, archives and loose files are now read after the game's Data folder, the report names the folder and the plugins read from it, and sf-mod-check gets it too. A plugin in both folders is named with both, since which copy the game loads isn't proven.
+- **A Creation's archives are checked like a mod's.** Every `SFBGSxxx - *.ba2` counted as the game's own, so a Creation's archive with a name the game never loads, or one no enabled plugin loads, was never reported.
+- **`sort` and `rules propose` rely only on exact savings** (see Behavior changes).
+
+### Example
+
+A made-up load order with one mod and one Creation that is only in the Documents folder, where both ship the same script. The paths are shortened:
+
+    > .\sf-load-order.cmd --plugins-txt Plugins.txt --data Data --depth light --no-state
+    sf-load-order 0.5.0 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
+    RESULT: 0 problem(s), 1 caution(s), 2 note(s) (report: ...\report.txt)
+
+From report.txt:
+
+    1. [Caution] MyMod.esm and SFBGS021.esm both ship 1 file(s) in their archives (1 scripts; 1 differ). SFBGS021.esm
+       loads later, so its copies are used and MyMod.esm's never show up in the game.
+    2. [Note] 1 plugin(s) were read from ...\Documents\My Games\Starfield\Data, where the game keeps the Creations you
+       get from its Creations menu: SFBGS021.esm.
+
+0.4.4 found nothing to caution about here, and said it doesn't read that folder.
+
+### Fixes
+
+- A known clash whose `fixed_by` patch is one of the clashing plugins can now be settled: the patch has to load after the others, not after itself.
+- A known clash's fix text says when no load order can put the patch last, names the master plugins that make the game load it early, and says to rename a patch whose name the game drops from Plugins.txt.
+- `sort` and `rules propose` no longer make a patch-after rule for a patch that loads with the master plugins and a plain plugin it could never follow. One note per patch says so (report.json finding kind `patch-never-after`, and `not_proposed` in `rules propose --json`).
+- A Vortex profile that isn't deployed: a patch is judged by the plugin headers in the staging folders, not by the file extension.
+- A deployed Vortex profile is no longer taken for another one because of a disabled Creation's `BlueprintShips-` file in Data.
+- Recommended moves: a move with an exactly known saving no longer flips a pair whose cost is only estimated when no check is possible. A check that finds the moves not worth it keeps the ones with an exactly known saving. The no-check note counts only the moves held back.
+- Recommended moves: after a confirmed check, the merged-patch list comes from the check's data. LOOT's order is also scored on that data, and the report says when a score is an estimate (report.json `recommend.vs_loot.estimate`). The moves are now also checked when sf-mod-check's own run left a plugin out; only a `--conflicts` file made for another load order rules the check out.
+- `rules ... --json` also refuses to write over your default rules file and the game's Plugins.txt.
+- The `--out` check goes on past a file it can't compare, and reads MO2's `profiles_directory`.
+- A refused `--out` is recorded in the `--log` file, unless the log is inside the refused folder.
+- `from-save --log` removes the folders it made when making `--out` stopped part way.
+- For a Vortex profile that looks undeployed, the fix also says that an old export looks the same, and to export again.
+
+### Behavior changes
+
+- `sort`, `rules propose` and `rules explain` make only moves whose saving is known exactly. sf-mod-check's conflict data has had only estimates so far, so today they make no move for a record conflict. One note counts the moves held back (report.json `sort.estimated_moves`, `estimated_moves` in `rules propose --json`); a run without `sort` checks them.
+- When the Documents folder exists, a report can have findings it didn't have before, and a plugin found there counts as a Creation whatever its name, so its `BlueprintShips-` file loads last. report.json gains `load_order.documents`.
+- The note for a Creation that isn't in the Data folder now says that no Creations folder was found, or that the plugin isn't in it either.
+- For a Vortex profile that isn't deployed, `kind` and `masters` in report.json are filled for every plugin whose file is found (they were `null`).
+- `from-save --out` refuses the game's Plugins.txt folder when it would write plugins.txt there.
+- `--log` inside an `--orders` folder is refused only for `.txt`, `.json` and `.zip` names.
+
 ## 0.4.4 (2026-12-18)
 
 ### What's new

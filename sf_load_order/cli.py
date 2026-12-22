@@ -198,7 +198,9 @@ def _source_options(p):
     src.add_argument("--vortex-staging", metavar="FOLDER",
                      help="Vortex's mod staging folder, for loose-file checks (default: %%APPDATA%%\\Vortex\\starfield\\mods)")
     src.add_argument("--data", metavar="FOLDER",
-                     help="the game's Data folder (default: Steam's, then Game Pass's XboxGames folder on each drive)")
+                     help="the game's Data folder (default: Steam's, then Game Pass's XboxGames folder on each drive). "
+                          "The Creations folder, Documents\\My Games\\Starfield\\Data, is read after it when "
+                          "it exists")
 
 
 def _module(name):

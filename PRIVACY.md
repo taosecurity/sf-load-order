@@ -19,6 +19,10 @@ sf-load-order runs on your own computer, offline. It collects no data and sends 
   `ModOrganizer.ini` and profile files, or a Vortex Load Order export and Vortex's staging folder.
 - The game's Data folder: plugin headers and records, archive (.ba2) indexes and the archived files it compares,
   loose files, and Vortex's deployment record (`vortex.deployment.*.json`) when there is one.
+- The Creations folder `Documents\My Games\Starfield\Data`, when it exists: the same kinds of files as in the Data
+  folder. `StarfieldCustom.ini` in `Documents\My Games\Starfield` (or the MO2 profile's own copy).
+- To find your Documents folder: its location from the Windows registry, then the `USERPROFILE` and `OneDrive`
+  environment variables.
 - To find the Data folder without `--data`: Steam's location from the Windows registry, Steam's
   `libraryfolders.vdf`, and whether `<drive>:\XboxGames\Starfield\Content\Data` and each drive's `.GamingRoot`
   exist.
@@ -28,7 +32,8 @@ sf-load-order runs on your own computer, offline. It collects no data and sends 
 ## What it runs
 
 - sf-mod-check, only when it is found on PATH or given with `--sf-mod-check`, and not when you pass `--conflicts`
-  or `--depth light`. sf-mod-check is a separate program with its own privacy notes; it also works offline.
+  or `--depth light`. sf-mod-check is a separate program with its own privacy notes; it also works offline. When a
+  plugin was read from the Creations folder, sf-mod-check is given that folder too.
 
 ## What it writes
 

@@ -57,7 +57,7 @@ Run in the unzipped folder:
 Expect exit code 0 and these four lines (the byline, then three credit lines):
 
 ```
-sf-load-order 0.4.4 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
+sf-load-order 0.5.0 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
 Reads LOOT's Starfield masterlist (CC0 1.0) from your own LOOT install when it's there.
 Record conflicts come from sf-mod-check (https://github.com/taosecurity/sf-mod-check), when installed.
 This is free software: you may share and change it under the GPL-3.0. It comes with no warranty.
@@ -233,6 +233,8 @@ copied in alone leaves the old order in place. The two files the tool writes lis
   folder, even when it's moved to another drive, then `%USERPROFILE%\Documents` and `%OneDrive%\Documents`), or the MO2 profile's own copy when the profile uses local INI files. When it has
   `sTestFile` lines, the game loads those files instead of Plugins.txt, and the report gives one caution (kind
   `stestfile`).
+- Read without an option: the Creations folder `Documents\My Games\Starfield\Data` (the same Documents folders, the
+  first that has it), after the Data folder, when it exists: its plugins, archives and loose files.
 - The game's Data folder: `--data`, else MO2's gamePath, else Steam (registry and `libraryfolders.vdf`), else Game
   Pass (`<drive>:\XboxGames\Starfield\Content\Data` and each drive's `.GamingRoot`).
 - Optional: `--conflicts`, `--loot-masterlist`, `--loot-userlist`, `--clashes`, `--accept`, `--picks`,
@@ -255,7 +257,8 @@ All in `--out` (default `sf-load-order-report` in the current folder):
   Vortex mod rules check (skipped with a reason for MO2 and plain Plugins.txt runs). New keys in 0.2.0: `vortex_profile`,
   `patches` (a list of merged patches with `state` up to date, rebuild, not enabled or cannot check; `[]` without a
   manifest; `{"not_checked": why}` when it couldn't run), `rules` and `candidate` (see the README, "report.json").
-  The missing-file findings count scripts, models, materials, textures and sounds separately.
+  The missing-file findings count scripts, models, materials, textures and sounds separately. `load_order.documents`
+  (0.5.0) is the Creations folder in Documents that was read; the key is only there when the folder exists.
 - A `candidate` run writes `report.txt`, `report.html` and `report.json` only (no plugins.txt, no HOW-TO-APPLY.txt),
   and puts the copies it makes in `work\candidate`.
 - `plugins.txt` (the suggested order in the game's format) and `HOW-TO-APPLY.txt`.
