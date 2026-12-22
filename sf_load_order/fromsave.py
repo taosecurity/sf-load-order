@@ -179,22 +179,27 @@ def _write(path, text):
         f.write(text)
 
 
+def _refused(text):
+    """Print a refusal of --out and record it in the --log file."""
+    log.info(SECTION, text)
+    print(f"RESULT: CANNOT CHECK: {text}")
+    return 2
+
+
 def run(args, env=None):
     """Returns the exit code; prints the report."""
     for folder in args.orders or []:
         if _inside(args.out, folder):
-            print(f"RESULT: CANNOT CHECK: --out {args.out} is inside the --orders folder {folder}, so this run's "
-                  "files would be read as order files by later runs. Fix: give --out a folder outside every "
-                  "--orders folder.")
-            return 2
+            return _refused(f"--out {args.out} is inside the --orders folder {folder}, so this run's files would "
+                            "be read as order files by later runs. Fix: give --out a folder outside every --orders "
+                            "folder.")
     live = paths.default_plugins_txt(env)
     target = os.path.join(args.out, PLUGINS_TXT)
     if (args.format != "vortex" and live and os.path.exists(live) and os.path.exists(target)
             and os.path.samefile(live, target)):
-        print(f"RESULT: CANNOT CHECK: can't use {args.out} for --out: this run writes {PLUGINS_TXT} there, which "
-              f"would replace the game's own Plugins.txt ({live}). Fix: give --out a new folder such as "
-              "sf-load-order-from-save.")
-        return 2
+        return _refused(f"can't use {args.out} for --out: this run writes {PLUGINS_TXT} there, which would replace "
+                        f"the game's own Plugins.txt ({live}). Fix: give --out a new folder such as "
+                        "sf-load-order-from-save.")
     if args.data and not os.path.isdir(args.data):
         print(f"RESULT: CANNOT CHECK: --data {args.data} is not a folder. Fix: give --data the game's Data "
               "folder (the one that holds Starfield.esm).")

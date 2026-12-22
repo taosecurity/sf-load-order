@@ -104,3 +104,14 @@ class OutInMo2ProfilesDirectory(test_roundfour.Base):
         self.assertEqual(code, 2, out)
         self.assertIn("can't use", out)
         self.assertEqual(read(ptxt), before)
+
+
+class RefusedOutIsLogged(test_roundfour.Base):
+    def test_the_log_says_why_out_was_refused(self):
+        folder = os.path.join(self.tmp, "live")
+        ptxt = put(os.path.join(folder, "plugins.txt"), "*ExampleA.esm\n")
+        logfile = os.path.join(self.tmp, "run.log")
+        code, out = run("--plugins-txt", ptxt, "--data", self.data, "--no-state", "--depth", "light",
+                        "--out", folder, "--log", logfile)
+        self.assertEqual(code, 2, out)
+        self.assertIn("for --out", read(logfile).decode("utf-8"))
