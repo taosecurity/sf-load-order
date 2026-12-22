@@ -1,5 +1,14 @@
 # sf-load-order: audits
 
+## Release review of 0.5.1 (2026-12-22)
+
+- Code review (`/code-review high`, Opus) of the release diff, public v0.5.0 to commit 70abb55, in five rounds. It also listed the problems it rated as older than this release or as small. Rounds 1 to 4 found 1, 2, 1 and 1 blocking problems, 5 in all. Each was fixed before the next round, with a test that fails without the fix. Round 5 on 70abb55 was clean (0 blocking, 9 findings kept).
+- All five were in the merged-patch note and its lists, the part this release is about. Round 1: a record that two or more plugins lose was counted once for each of them. Round 2: the note said that quest objects "are dropped" from a location that only a Creation and a mod change, and report.html titled its list "Records", though it holds one line for each plugin that loses. Round 3: the note said that a mod changes a location's quest objects when it may only carry the older ones. Round 4: it said "one mod's" quest objects when the plugin that loses them can be an official file.
+- Before the reviews, a run of every documented command found that `--mo2` with a relative folder stopped the run. That was fixed too, with a test.
+- Security review (`/security-review`, Opus) of the same diff, round 1 on 70abb55: clean (0 findings). It checked the escaping of the note's new text and the renamed lists in report.html, the new report.json keys, and the `--mo2` change (profile and mod names are still checked before they are joined to a folder, the profile's own files are still refused as output, and sf-mod-check still gets an argument list with no shell).
+- Findings that don't block (edge cases and wording) were kept as ideas for a later version.
+- Only docs changed after 70abb55: the date in CHANGELOG.md and this section.
+
 ## Release review of 0.5.0 (2026-12-22)
 
 - Code review (`/code-review high`, Opus) of the release diff, public v0.4.4 to commit 9e18175, in ten rounds. Rounds 1 to 7 found 4, 1, 2, 1, 2, 3 and 2 blocking problems, 15 in all. Each was fixed before the next round. One more finding was written down as a known limit in the README (what isn't checked about a Creation's BlueprintShips file). Round 8 on 3066091 was clean (0 blocking).
