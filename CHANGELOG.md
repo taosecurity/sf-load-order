@@ -2,7 +2,7 @@
 
 ## 0.5.3 (unreleased)
 
-Fixes for things 0.5.2 gets wrong: the main run and `sort` can replace a Mod Organizer 2 profile's order files, and the report says a few things that aren't true. No command or option is new. See Behavior changes.
+A fix for one thing 0.5.2 gets wrong: the main run and `sort` can replace a Mod Organizer 2 profile's order files. No command or option is new. See Behavior changes.
 
 ### Example
 
@@ -19,15 +19,7 @@ A made-up run that names a Mod Organizer 2 profile's folder for `--out`, with th
 
 ### Fixes
 
-The profile's order files:
-
 - 0.5.2's main run and `sort` replace the `plugins.txt` of a Mod Organizer 2 profile when `--out` names its folder and the order comes from another source (`--plugins-txt`, no source option, a Vortex file or another MO2 instance). A `sort` that finds a loop of masters removes `plugins.txt` and `loadorder.txt` there.
-
-The report:
-
-- When a Creation's change is lost only under a mod's unchanged copy of the game's own record, 0.5.2 says that only a merged patch keeps it. The report now counts such records apart and says that cleaning the mod keeps the change. It says "No load order keeps every change" and asks for a merged patch only when other records are left. A record whose Creation, or whose mod, isn't in your order is left out of that note.
-- 0.5.2 makes it a caution when a mod carries an unchanged copy of a Creation's record, even when every Creation it names loads after the mod. It is now a note that says nothing is lost in your order. In a `sort` run it stays a caution, because the sorted order can put the mod after the Creation.
-- In report.html, the list of lost changes reads "(100)" when it is cut. It now reads "(first 100 of N)".
 
 ## 0.5.2 (2026-12-22)
 

@@ -272,9 +272,6 @@ All in `--out` (default `sf-load-order-report` in the current folder):
   change of the mod's own masters, which is lost if the Creation loads later. An unchanged copy of a cell, a
   worldspace, a dialogue topic or a quest that holds dialogue has `carried` false, because sf-mod-check doesn't list
   it. `data.records_total` (0.5.2) counts the whole list; `data.records` holds the first 100.
-  (0.5.3) A record whose every item has `carried_from_game` true needs no merged patch, because cleaning the mod keeps
-  the change. The note's `text` counts these records apart, and its `fix` asks for a patch only when others are left.
-  Go by them: they cover the whole list.
 - A `candidate` run writes `report.txt`, `report.html` and `report.json` only (no plugins.txt, no HOW-TO-APPLY.txt),
   and puts the copies it makes in `work\candidate`.
 - `plugins.txt` (the suggested order in the game's format) and `HOW-TO-APPLY.txt`. So `--out` of the main run and

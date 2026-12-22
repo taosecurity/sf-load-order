@@ -645,21 +645,6 @@ def settle(ctx, lo, current, movable, fixed, edges, applied, rec, rules, pl):
     return pl, None, None, None, None
 
 
-def split_copies(remaining):
-    """The "remaining" items as (copies, others). copies: the records that lose only a Creation's change, under an
-    unchanged copy of the game's own version. Cleaning the mod keeps those, so they need no merged patch."""
-    copies, others = [], []
-    for rs in by_record(remaining):
-        (copies if all(r.get("carried_from_game") for r in rs) else others).extend(rs)
-    return copies, others
-
-
-def clean_fix(copies):
-    mods = sorted({r["winner"] for r in copies})
-    return (f"Clean {', '.join(mods[:8])}" + (f" and {len(mods) - 8} more" if len(mods) > 8 else "")
-            + " with xEdit's QuickAutoClean (Remove \"Identical to Master\" records).")
-
-
 def run(ctx):
     lo = ctx.load_order
     rec = ctx.results.get("records")
@@ -794,11 +779,7 @@ def run(ctx):
         for i in data.get("official_undone") or []:
             x = data["lost"][i]
             first, last = keys.get(x["winner"].lower()), keys.get(x["loser"].lower())  # None: not in this order
-            if not first or (x.get("creation") and not last):
-                log.info(SECTION, f"{x['winner']} vs {x['loser']} on {x['fk']}: left out of the merged-patch note "
-                                  "(one of them is not in this order)")
-                continue
-            if x.get("carried_from_game") and first < last:
+            if x.get("carried_from_game") and first and last and first < last:
                 log.info(SECTION, f"{x['winner']} vs {x['loser']} on {x['fk']}: left out of the merged-patch note (the "
                                   "Creation loads later, and the mod only carries an unchanged copy)")
                 continue
@@ -825,25 +806,12 @@ def run(ctx):
             + ([f"{shared} location(s) that a Creation and a mod both include, where the one that loads first can lose "
                 f"its {QUEST}, which can stop a quest or an NPC from appearing there, so see which one loads later"]
                if shared else []))
-        copies, others = split_copies(remaining)
-        k = len(by_record(copies))
-        head = (f"No load order keeps every change: {len(recs)} record(s) still lose changes under the recommended "
-                "order. " + (f"{k} of them lose a Creation's change only because a mod carries an unchanged copy: "
-                             "cleaning the mod keeps it. " if k else "")
-                + f"A merged patch would keep both sides' changes{f' on the other {len(recs) - k} record(s)' if k else ''}.")
-        fix = ((clean_fix(copies) + " " if k else "")
-               + f"Make one merged patch for {'the other record(s)' if k else 'these records'} (in xEdit or another patch tool), "
-                 "load it after every plugin it covers, and check it in game.")
-        if not others:
-            head = (f"{len(recs)} record(s) lose a Creation's change under the recommended order, only because a mod "
-                    "carries an unchanged copy. Cleaning the mod keeps the change.")
-            fix = clean_fix(copies)
-            n = sum(bool(rs) for rs in quest)
-            imp = f"{n} location(s) lose a Creation's {QUEST}, which can stop a quest or an NPC from appearing there" if n else ""
         imp = f" The important part: {imp}." if imp else ""
-        _add(ctx, "note", f"{head}{imp} The most important: {names}"
-                          + (f"; and {len(recs) - 8} more." if len(recs) > 8 else "."),
-             fix,
+        _add(ctx, "note", f"No load order keeps every change: {len(recs)} record(s) still lose changes under the "
+                          f"recommended order. A merged patch would keep both sides' changes.{imp} The most important: "
+                          f"{names}" + (f"; and {len(recs) - 8} more." if len(recs) > 8 else "."),
+             "Make one merged patch for these records (in xEdit or another patch tool), load it after every plugin "
+             "it covers, and check it in game.",
              sorted({n for r in remaining for n in (r["loser"], r["winner"])}),
              records=[{k: r[k] for k in ("fk", "edid", "type", "loser", "winner", "weight", "fields", "official",
                                          "creation", "carried")}

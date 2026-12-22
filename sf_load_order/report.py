@@ -398,18 +398,10 @@ def _suggested(ctx):
     if res.get("rejected"):
         folds.append(("Pairs kept in their current order", res["rejected"]))
     if res.get("remaining"):
-        copies, others = recommend.split_copies(res["remaining"])
-        if copies:
-            n = len(recommend.by_record(copies))
-            paras.append(f"{_plural(n, 'record')} still {'loses' if n == 1 else 'lose'} a Creation's change under the "
-                         f"suggested order, because a mod carries an unchanged copy of {'it' if n == 1 else 'them'}. "
-                         "Cleaning the mod keeps the change.")
-            folds.append(("Creation changes that an unchanged copy undoes", copies))
-        if others:
-            n = len(recommend.by_record(others))
-            paras.append(f"{_plural(n, 'record')} still {'loses' if n == 1 else 'lose'} changes under the "
-                         "suggested order; only a merged patch keeps both sides.")
-            folds.append(("Lost changes only a merged patch can keep", others))
+        n = len(recommend.by_record(res["remaining"]))
+        paras.append(f"{_plural(n, 'record')} still {'loses' if n == 1 else 'lose'} changes under the "
+                     "suggested order; only a merged patch keeps both sides.")
+        folds.append(("Lost changes only a merged patch can keep", res["remaining"]))
     vl = res.get("vs_loot")
     if vl is None:
         paras.append("No LOOT order was compared (pass --loot-order with a Plugins.txt that LOOT sorted to "
@@ -687,12 +679,12 @@ def _pill(cls, text):
     return f'<span class="pill {_e(cls)}">{_e(text)}</span>'
 
 
-def _fold(title, items, open_=False, count=None):
+def _fold(title, items, open_=False):
     shown = items[:LIST_MAX]
     lis = "".join(f"<li>{_e(_item_text(x))}</li>" for x in shown)
     more = (f'<li class="muted">{_e(f"and {_n(len(items) - LIST_MAX)} more in report.json or the files the check read.")}'
             "</li>" if len(items) > LIST_MAX else "")
-    return (f'<details class="list"{" open" if open_ else ""}><summary>{_e(title)} ({_e(count or _n(len(items)))})</summary>'
+    return (f'<details class="list"{" open" if open_ else ""}><summary>{_e(title)} ({_e(_n(len(items)))})</summary>'
             f"<ul>{lis}{more}</ul></details>")
 
 
@@ -703,9 +695,7 @@ def _finding_html(f, where=False):
     if where:
         h += f'<p class="where">Section: {_e(TITLES[f.section])}.</p>'
     for label, items in _data_lists(f):
-        # the merged-patch note keeps 100 entries of its list and counts them all in records_total
-        total = f.data.get("records_total", 0) if label == "Lost change entries" else 0
-        h += _fold(label, items, count=f"first {_n(len(items))} of {_n(total)}" if total > len(items) else None)
+        h += _fold(label, items)
     return h
 
 
@@ -803,8 +793,8 @@ LEFT_OUT = {
     "records": "The lost records with their field values are left out; they are in sf-mod-check's conflicts.json "
                "(results.records.file) and in report.html.",
     "clashes": "The LOOT messages and clash entries are the findings themselves; the raw masterlist is left out.",
-    "recommend": "The full recommended order is the top-level \"recommended\" key; the records that still "
-                 "lose changes under it are counted here and listed (up to 100) in the recommend finding's data.",
+    "recommend": "The full recommended order is the top-level \"recommended\" key; the records only a merged patch "
+                 "can fix are counted here and listed (up to 100) in the recommend finding's data.",
 }
 
 
