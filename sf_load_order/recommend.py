@@ -790,7 +790,7 @@ def run(ctx):
         # only a Creation and a mod: which side loses isn't known, and the mod may not have changed these objects itself
         shared = sum(bool(rs) for rs in quest) - gone
         imp = "; and ".join(
-            ([f"{gone} location(s) where one mod's {QUEST} are dropped, which can stop a quest or an NPC from "
+            ([f"{gone} location(s) where one plugin's {QUEST} are dropped, which can stop a quest or an NPC from "
               "appearing there"] if gone else [])
             + ([f"{shared} location(s) that a Creation and a mod both change, where the one that loads first can lose "
                 f"its {QUEST}, which can stop a quest or an NPC from appearing there, so see which one loads later"]

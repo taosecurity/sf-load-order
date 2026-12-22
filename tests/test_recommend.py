@@ -282,7 +282,7 @@ class Scoring(Base):
         # A.esm only carries the older objects here (Forwardable), so the note can't say that both change them
         both = ("1 location(s) that a Creation and a mod both change, where the one that loads first can lose its "
                 f"{recommend.QUEST}, which can stop a quest or an NPC from appearing there, so see which one loads later")
-        gone = f"1 location(s) where one mod's {recommend.QUEST} are dropped"
+        gone = f"1 location(s) where one plugin's {recommend.QUEST} are dropped"  # an official file's or a mod's
         text, items = note(shared)
         self.assertIn(f"The important part: {both}. ", text)
         self.assertNotIn(f"both change the {recommend.QUEST}", text)
