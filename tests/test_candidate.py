@@ -10,6 +10,7 @@ The build: Build-1.0.zip = Data\\Build.esm (master MasterMod.esm), Data\\scripts
 "Build - Main.ba2" holding meshes\\arc.nif "mine"; Build-Part-1.0.zip = BuildPart.esm and "BuildPart - Main.ba2"
 holding scripts\\part.pex "p".
 """
+import filecmp
 import io
 import json
 import os
@@ -660,23 +661,24 @@ class Records(unittest.TestCase):
                             for t in texts))
         self.assertFalse(any("share no changed records" in t for t in texts))
 
-    def test_a_master_in_the_creations_folder_isnt_called_missing(self):
-        # code review round 5: the Creation is installed and enabled, but this check doesn't read its folder
+    def test_the_record_check_gets_the_creations_in_documents(self):
+        # code review round 7: sf-mod-check never got a Creation that is only in Documents, so it skipped the installed
+        # mods built on it, and the report said that the build shares no records with them
         prof = os.path.join(self.t, "prof")
         docs = os.path.join(prof, "Documents", "My Games", "Starfield", "Data")
-        fixtures.plugin(os.path.join(docs, "Roomy.esm"))
-        data, ptxt = fixtures.game(os.path.join(self.t, "game2"), {"Other.esm": {}})
-        with open(ptxt, "a", encoding="utf-8") as f:
-            f.write("*Roomy.esm\n")
-        self.zips = [make_zip(os.path.join(self.t, "Needs-1.0.zip"), {"Needs.esm": ("plugin", ("Roomy.esm",))})]
-        self.cj["lost"] = []
+        for n in ("Roomy.esm", "Off.esm", "Both.esm", "NewPart.esm"):
+            fixtures.plugin(os.path.join(docs, n))
+        fixtures.plugin(os.path.join(self.data, "Both.esm"))
+        with open(self.ptxt, "a", encoding="utf-8") as f:
+            f.write("*Roomy.esm\nOff.esm\n*Both.esm\n*NewPart.esm\n")
         with mock.patch("sf_load_order.paths.shell_documents", return_value=os.path.join(prof, "Documents")):
-            j = self.go(prog=self.fake.write(conflicts=self.cj), args=["--plugins-txt", ptxt, "--data", data])
-        self.assertEqual(j["candidate"]["records"]["not_loaded"], ["Needs.esm"])
-        got = [f for f in j["findings"] if "didn't load Needs.esm" in f["text"]]
-        self.assertEqual(len(got), 1)
-        self.assertIn(f"its master(s) Roomy.esm are only in {docs}, which this check doesn't read", got[0]["text"])
-        self.assertNotIn("Install and enable", got[0]["fix"])
+            self.go(prog=self.fake.write(conflicts=self.cj))
+        call = [c for c in self.fake.calls() if c[0] == "conflict"][0]
+        extra = call[call.index("--extra-data") + 1]
+        # not the one that is off, not the one Data has too, and NewPart.esm is the build's copy
+        self.assertEqual(sorted(os.listdir(extra)), ["New.esm", "NewPart.esm", "Roomy.esm"])
+        self.assertFalse(filecmp.cmp(os.path.join(extra, "NewPart.esm"), os.path.join(docs, "NewPart.esm"), shallow=False))
+        self.assertIn("*Roomy.esm", self.fake.plugins_seen())
 
     def test_heavy_finds_a_master_in_the_creations_folder(self):
         # code review round 6: the cleaning check looked in Data only, and its missing master counted as an error in

@@ -40,7 +40,7 @@ From report.txt:
 - Record conflicts: a Creation that is turned off is no longer compared as if it loads. sf-mod-check loads every `SFBGS` and `SFTA` file it finds unless it is told that the file is off, and now it is told.
 - `rules ... --json` also refuses to write over your default rules file (also before `accept` has made it) and any file named like a load order file: the game's Plugins.txt, an MO2 profile's files, a Vortex export or a copy that `keep` wrote.
 - Started from MO2, an enabled Creation that is only in the Creations folder in Documents no longer stops the merged-patch check, the check of the recommended moves, `--depth heavy` and `candidate`'s record check. They said that MO2 hides a mod, and to start sf-load-order from MO2.
-- `candidate`: when the build needs a Creation that is only in the Creations folder in Documents, the record check says that it doesn't read that folder, instead of asking you to install and enable the Creation.
+- `candidate`: the record check also reads the enabled Creations that are only in the Creations folder in Documents. Without them, sf-mod-check left out every installed mod that needs one, and the report could say that the build shares no records with the installed mods, or ask you to install a Creation you have.
 - `candidate --depth heavy`: a build's master that is only in the Creations folder in Documents is found. It counted as an error in the build.
 - The `--out` check goes on past a file it can't compare, and reads MO2's `profiles_directory`.
 - A refused `--out` is recorded in the `--log` file, unless the log is inside the refused folder.

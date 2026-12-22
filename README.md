@@ -276,8 +276,9 @@ Bethesda Creation in neither folder keeps its place in the order, and one note n
 aren't checked.
 
 The record checks see those Creations too: when an enabled plugin was read from the Creations folder, sf-mod-check
-gets that folder with `--extra-data` (its copy of a plugin in both folders is then the one compared). `candidate`
-doesn't read it for its record check, nor, with MO2 or Vortex, for the files it compares the build with.
+gets that folder with `--extra-data` (its copy of a plugin in both folders is then the one compared). `candidate`'s
+record check gets a copy of each enabled plugin read from there. With MO2 or Vortex, `candidate` doesn't compare the
+build's files with the ones in that folder.
 
 ### Patches built for an older master
 
@@ -581,7 +582,8 @@ At `--depth medium` (the default) and `heavy` it also checks records: it runs `s
 newer) on the load order with the installed copy of the build left out and the build's plugins in its place (so
 installed patches built on it still load after it), or added at the end, where a new mod lands, when no copy is
 installed. A build plugin that sf-mod-check couldn't load (a master that isn't installed) gets a caution naming the
-missing master, and its records aren't compared. The build's plugins are read from `<out>\work\candidate\extra` (`--extra-data`), and
+missing master, and its records aren't compared. The build's plugins, and copies of the enabled plugins that are only
+in the Creations folder in Documents, are read from `<out>\work\candidate\extra` (`--extra-data`), and
 only records are compared (`--no-assets`). For each installed mod whose records the build also changes, one
 finding gives the count, how many are Forwardable or Choice, and up to five examples. Bethesda's records the
 build overrides aren't reported. Under MO2, sf-mod-check sees the mods only when sf-load-order is started from

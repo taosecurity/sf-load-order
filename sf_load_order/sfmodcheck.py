@@ -291,9 +291,9 @@ def run_conflict(prog, plugins_txt, data, out_dir, max_memory=None, timeout=CONF
                  no_assets=False, mo2=None, profile=None):
     """Run `conflict` into out_dir. An old conflicts.json there is removed first, so a failed run is never mistaken
     for a finished one. extra: an --extra-data folder (plugins read before Data: documents_extra, and `candidate` puts
-    the build's plugins there). no_assets: pass --no-assets (records only). mo2 (+ profile): the MO2 instance folder,
-    passed as
-    --mo2 --profile instead of --plugins, so sf-mod-check sees MO2's mod folders (0.16.0)."""
+    the build's plugins and the Creations in Documents there). no_assets: pass --no-assets (records only). mo2 (+
+    profile): the MO2 instance folder, passed as --mo2 --profile instead of --plugins, so sf-mod-check sees MO2's mod
+    folders (0.16.0)."""
     os.makedirs(out_dir, exist_ok=True)
     cj = os.path.join(out_dir, "conflicts.json")
     if os.path.exists(cj):
