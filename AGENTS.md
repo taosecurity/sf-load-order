@@ -230,11 +230,12 @@ copied in alone leaves the old order in place. The two files the tool writes lis
   optionally `--vortex-modlist`), or `--vortex-profile` (with `--vortex-exports`, `--vortex-stamp`, `--vortex-staging`).
 - For `candidate`: one or more build `.zip` files, and the same source and `--data` options.
 - Read without an option: `StarfieldCustom.ini` in `Documents\My Games\Starfield` (Windows's own Documents
-  folder, even when it's moved to another drive, then `%USERPROFILE%\Documents` and `%OneDrive%\Documents`), or the MO2 profile's own copy when the profile uses local INI files. When it has
+  folder, even when it's moved to another drive; `%USERPROFILE%\Documents`, then `%OneDrive%\Documents`, only when
+  Windows names none), or the MO2 profile's own copy when the profile uses local INI files. When it has
   `sTestFile` lines, the game loads those files instead of Plugins.txt, and the report gives one caution (kind
   `stestfile`).
-- Read without an option: the Creations folder `Documents\My Games\Starfield\Data` (the same Documents folders, the
-  first that has it), after the Data folder, when it exists: its plugins, archives and loose files.
+- Read without an option: the Creations folder `Documents\My Games\Starfield\Data` (in the same Documents
+  folder), after the Data folder, when it exists: its plugins, archives and loose files.
 - The game's Data folder: `--data`, else MO2's gamePath, else Steam (registry and `libraryfolders.vdf`), else Game
   Pass (`<drive>:\XboxGames\Starfield\Content\Data` and each drive's `.GamingRoot`).
 - Optional: `--conflicts`, `--loot-masterlist`, `--loot-userlist`, `--clashes`, `--accept`, `--picks`,

@@ -235,8 +235,8 @@ If you have more than one copy, or the game is somewhere else, give `--data` (fo
 The game keeps the Creations you get from its Creations menu in a second folder,
 `Documents\My Games\Starfield\Data`. When that folder exists, sf-load-order reads it after the Data folder (0.5.0):
 the plugins, their masters and archives, and the loose files. It looks in the Documents folder Windows shows for your
-account, then in `%USERPROFILE%\Documents` and `%OneDrive%\Documents`, and uses the first one that has the folder. The
-top of the report names it.
+account. Only when Windows names none does it try `%USERPROFILE%\Documents`, then `%OneDrive%\Documents`. The top of
+the report names the folder.
 
 ## What each check means
 
@@ -701,8 +701,9 @@ Rules about it that weren't used:
   come from the rules files.
 - It doesn't rate an order without record-conflict data: without sf-mod-check, the report says so and no record-based
   move is made.
-- It doesn't run sf-mod-check on the sorted order, so it makes no move that rests on an estimated saving. The main run
-  checks such moves. When it recommends them, apply its order first: the next sort starts from that order.
+- It doesn't run sf-mod-check on the sorted order, so it makes no move just for an estimated saving. (A Vortex rule can
+  still ask for such a move, step 4 above.) The main run checks such moves.
+  When it recommends them, apply its order first: the next sort starts from that order.
 
 ## Working from a save (`from-save`, `match-saves`, `keep`)
 
@@ -1053,6 +1054,7 @@ before you post it.
 These are known and left as they are in 0.5.0, because they need an unusual setup or cause no harm:
 
 - `from-save` looks only in `--data` for plugin files, so a Creation that is only in the Creations folder in Documents isn't counted as installed in "What you need".
+- The `BlueprintShips-` file of an enabled Creation is placed last, but it isn't checked like a mod: its masters and archives aren't looked at. Its records are compared only when it has a Bethesda name (`BlueprintShips-SFBGSxxx.esm` or `BlueprintShips-SFTAxx.esm`), since sf-mod-check loads only those by itself.
 - A game update that adds an official master (a file in the game's own Data folder) needs a new release of this tool: until then it is treated as a mod. `from-save` marks every `BlueprintShips-` file and the official files with the same "official" place label.
 - `from-save`: the order of the three lists together (full, medium, light) isn't in a save; it is estimated from your order files and the plugins' masters. A place marked `sort` or `guessed` may be wrong; the report counts them.
 - `from-save` without `--data` takes `.esm` and `.esl` files, and plugins the save loads before one of them, as master plugins; a master-flagged `.esp` that the save loads after its list's last `.esm` or `.esl` can't be told apart without `--data`.

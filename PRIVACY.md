@@ -21,8 +21,8 @@ sf-load-order runs on your own computer, offline. It collects no data and sends 
   loose files, and Vortex's deployment record (`vortex.deployment.*.json`) when there is one.
 - The Creations folder `Documents\My Games\Starfield\Data`, when it exists: the same kinds of files as in the Data
   folder. `StarfieldCustom.ini` in `Documents\My Games\Starfield` (or the MO2 profile's own copy).
-- To find your Documents folder: its location from the Windows registry, then the `USERPROFILE` and `OneDrive`
-  environment variables.
+- To find your Documents folder: its location from the Windows registry, or, when it isn't there, the
+  `USERPROFILE` and `OneDrive` environment variables.
 - To find the Data folder without `--data`: Steam's location from the Windows registry, Steam's
   `libraryfolders.vdf`, and whether `<drive>:\XboxGames\Starfield\Content\Data` and each drive's `.GamingRoot`
   exist.
