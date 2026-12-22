@@ -6,7 +6,7 @@
 
 Creations are read properly, and wrong clash and patch answers are fixed. No command or option was removed or renamed, the exit codes are the same, and no report.json key was removed or renamed. See Behavior changes before you compare a report with an older one.
 
-- **The Creations folder in Documents is read.** The game keeps the Creations from its Creations menu in `Documents\My Games\Starfield\Data`. When that folder exists, its plugins, masters, archives and loose files are now read after the game's Data folder, the report names the folder and the plugins read from it, and sf-mod-check gets it too. It isn't read when the game's Data folder isn't found. A plugin in both folders is named with both, since which copy the game loads isn't proven.
+- **The Creations folder in Documents is read.** The game keeps the Creations from its Creations menu in `Documents\My Games\Starfield\Data`. When that folder exists, its plugins, masters, archives and loose files are now read after the game's Data folder, the report names the folder and the plugins read from it, and sf-mod-check gets it too. It isn't read when the game's Data folder isn't found. A plugin in both folders is named with both, since which copy the game loads isn't proven. So is an archive whose two copies differ.
 - **A Creation's archives are checked like a mod's.** Every `SFBGSxxx - *.ba2` counted as the game's own, so a Creation's archive with a name the game never loads, or one no enabled plugin loads, was never reported.
 - **`sort` and `rules propose` rely only on exact savings** (see Behavior changes).
 

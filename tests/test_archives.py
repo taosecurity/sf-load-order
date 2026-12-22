@@ -241,6 +241,22 @@ class DocumentsFolder(unittest.TestCase):
             r = archives.analyse(lo, archives.Cache())
         self.assertEqual(r["plugins"]["Roomy.esm"]["paths"], [mine])
 
+    def test_two_different_copies_of_an_archive_are_named(self):
+        """The plugin can be in one folder only, or the same in both, so its own finding doesn't cover its archives."""
+        for content, texts in ((b"old", 1), (b"creation", 0)):
+            with self.subTest(content), tempfile.TemporaryDirectory() as d:
+                lo = self.build(d)
+                fixtures.ba2(os.path.join(lo.data, "Roomy - Main.ba2"), {"scripts\\s.pex": content})
+                ctx = ctx_for(lo, d)
+                archives.run(ctx)
+                found = [f for f in ctx.report.findings if (f.data or {}).get("kind") == "archives-both-folders"]
+                self.assertEqual(len(found), texts)
+                for f in found:
+                    self.assertEqual((f.level, f.plugins), ("caution", ["Roomy.esm"]))
+                    self.assertIn("Roomy - Main.ba2", f.text)
+                    self.assertIn(lo.data, f.text)
+                    self.assertIn(lo.documents, f.text)
+
     def test_the_second_copy_is_no_leftover_when_data_doesnt_match(self):
         with tempfile.TemporaryDirectory() as d:
             lo = self.build(d, "vortex")

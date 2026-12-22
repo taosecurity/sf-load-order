@@ -387,6 +387,8 @@ conflict view checks loose files only, so it never shows these.
 - Contents are compared by unpacking the shared files (general archives stored or zlib-packed, texture archives by
   their pixel data, LZ4 archives when `lz4` is installed).
 - Archives in Data that no enabled plugin loads are listed too.
+- An archive in both the Data folder and the Creations folder in Documents, with other content (0.5.0). Which copy the
+  game loads isn't proven, so a caution names it. The checks read the copy in Data.
 
 ### Loose files
 

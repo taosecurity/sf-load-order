@@ -33,6 +33,7 @@ geometries\\<hash>\\<hash>.mesh path is the same file by definition.
 Cache: each archive's name list and the digests worked out, keyed by full path + size + modification time, in
 <state>\\cache\\archives.json (--state, default %LOCALAPPDATA%\\sf-load-order); --no-state keeps it in memory only.
 """
+import filecmp
 import hashlib
 import json
 import os
@@ -399,6 +400,26 @@ def game_ba2s(lo):
     return {**ba2s_in(lo.documents), **ba2s_in(lo.data)}
 
 
+def differing_copies(lo, loaded):
+    """[{plugin, archive, other}] for each loaded archive in the game's Data folder whose copy in the Creations folder
+    in Documents has other content. loaded: [(plugin, archive full path)]."""
+    docs = ba2s_in(lo.documents) if lo.data else {}
+    out = []
+    for p, full in loaded:
+        other = docs.get(os.path.basename(full).lower())
+        if not other or (os.path.normcase(os.path.dirname(os.path.abspath(full)))
+                         != os.path.normcase(os.path.abspath(lo.data))):
+            continue
+        try:
+            # one file under both names: started from MO2, whose Data view already holds that folder
+            if os.path.samefile(full, other) or filecmp.cmp(full, other, shallow=False):
+                continue
+        except OSError as e:
+            log.info(SECTION, f"can't compare {full} and {other}: {e}")
+        out.append({"plugin": p, "archive": full, "other": other})
+    return out
+
+
 def wanted_names(stem, view, language=LANGUAGE):
     """The archive names the game registers for a plugin stem (lower case), given the names present."""
     stem = stem.lower()
@@ -624,7 +645,7 @@ def analyse(lo, cache):
                       f"{len(orphans)} loaded by no enabled plugin (Data {'checked' if trusted else 'not checked'})")
     return {"plugins": plugins, "pairs": out, "order_decides": decides, "paths": shared, "digests": digests,
             "misnamed": misnamed, "orphans": orphans, "unreadable": unreadable, "lz4_missing": lz4_missing,
-            "loaded": loaded, "data_checked": trusted}
+            "loaded": loaded, "data_checked": trusted, "differing_copies": differing_copies(lo, loaded)}
 
 
 def archived_sources(lo, result, cache):
@@ -677,7 +698,16 @@ def _cats(pr):
     return ", ".join(f"{n} {c}" for c, n in list(pr["cats"].items())[:4])
 
 
-def _add_findings(report, r):
+def _add_findings(report, r, lo):
+    twice = r["differing_copies"]
+    if twice:
+        names = [os.path.basename(t["archive"]) for t in twice]
+        shown = ", ".join(names[:10]) + (f" and {len(names) - 10} more" if len(names) > 10 else "")
+        report.add(Finding("caution", SECTION, f"{len(names)} archive(s) are in both {lo.data} and {lo.documents} with "
+                           f"other content: {shown}. Which copy the game loads isn't proven, so this report may "
+                           "describe the wrong one: it read the copy in the game's Data folder.",
+                           "Keep one copy: remove the other through the game's Creations menu or your mod manager.",
+                           sorted({t["plugin"] for t in twice}), {"kind": "archives-both-folders", "archives": twice}))
     for m in r["misnamed"]:
         name, p = os.path.basename(m["archive"]), m["plugin"]
         stem = os.path.splitext(p)[0]
@@ -741,14 +771,15 @@ def run(ctx):
       order_decides  plugin names in at least one overlap pair (load order)
       paths          {shared path: [plugins shipping it, in the order the game loads them]}; digests {path: {plugin:
                      digest or None}}
-      misnamed, orphans, unreadable, lz4_missing, loaded [(plugin, archive full path)], data_checked
+      misnamed, orphans, unreadable, lz4_missing, loaded [(plugin, archive full path)], data_checked,
+      differing_copies [{plugin, archive, other}]
     """
     lo = ctx.load_order
     cache = Cache(cache_path(ctx.args, "archives.json"))
     r = analyse(lo, cache)
     cache.save()
     ctx.results[SECTION] = r
-    _add_findings(ctx.report, r)
+    _add_findings(ctx.report, r, lo)
     status = {"status": "done", "archives": len(r["loaded"]), "shared_paths": len(r["paths"]),
               "order_decides": len(r["order_decides"])}
     if not r["data_checked"]:
