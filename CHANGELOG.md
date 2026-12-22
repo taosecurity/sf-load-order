@@ -1,5 +1,43 @@
 # Changelog
 
+## 0.5.3 (unreleased)
+
+Fixes for things 0.5.2 gets wrong: the main run and `sort` can replace a Mod Organizer 2 profile's order files, and the report and `candidate` say a few things that aren't true or leave things out. No command or option is new. See Behavior changes.
+
+### Example
+
+A made-up run that names a Mod Organizer 2 profile's folder for `--out`, with the order read from another file:
+
+    > .\sf-load-order.cmd --plugins-txt Plugins.txt --data Data --depth light --no-state --out profile
+    RESULT: CANNOT CHECK: can't use profile for --out: that folder is a Mod Organizer 2 profile (its modlist.txt is there), and this run would replace or remove the profile's order files. Fix: give --out a new folder such as sf-load-order-report.
+
+0.5.2 ran, and replaced the profile's `plugins.txt`.
+
+### Behavior changes
+
+- The main run and `sort` refuse an `--out` folder that is a Mod Organizer 2 profile (one that holds `modlist.txt` and `plugins.txt` or `loadorder.txt`), with exit 2, whatever the load order source, and they write nothing there. A report folder from an earlier run still works, and `candidate` isn't affected, since it writes no order files.
+
+### Fixes
+
+The profile's order files:
+
+- 0.5.2's main run and `sort` replace the `plugins.txt` of a Mod Organizer 2 profile when `--out` names its folder and the order comes from another source (`--plugins-txt`, no source option, a Vortex file or another MO2 instance). A `sort` that finds a loop of masters removes `plugins.txt` and `loadorder.txt` there.
+
+The report:
+
+- When the only changes left are under unchanged copies of the game's own records, 0.5.2 says "No load order keeps every change" and asks for a merged patch. It now says that cleaning the mod keeps the Creation's change, and names loading it before the Creation only when the game can do that.
+- 0.5.2 makes it a caution when a mod carries an unchanged copy of a Creation's record, even when every Creation it names loads after the mod. It is now a note that says nothing is lost in your order.
+- In report.html, the list of lost changes reads "(100)" when it is cut. It now reads "(first 100 of N)".
+- Under MO2, 0.5.2 can name a Creation that sf-mod-check loaded from Data but that the profile doesn't list, without saying so. A caution now names it.
+- With MO2 and no Data folder, 0.5.2 can say that an official file a LOOT rule requires isn't installed. It now skips that rule and counts it among the conditions it couldn't evaluate.
+- When one of two clashing plugins of a "pick-one" entry needs the other as a master, 0.5.2 asks to load either one last or to keep only one enabled. The report now says which one wins and which one can be disabled. 0.5.1 does the same.
+- `rules propose` in 0.5.2 can print the same "patch never loads after" note several times. It now prints one for each patch.
+
+`candidate`:
+
+- With MO2 or Vortex, 0.5.2 doesn't compare the build with the archives of Creations that no mod ships. It now does, for the Creations in Data and in the Creations folder in Documents. Their loose files still aren't compared.
+- 0.5.2 counts records that the build holds only as unchanged copies like records the build changes. Each such finding now says how many are unchanged. New report.json key, with none removed or renamed: `build_unchanged` in `candidate.records.mods[]`.
+
 ## 0.5.2 (2026-12-22)
 
 Fixes for things 0.5.1 gets wrong: reports about a Creation that is off or a change that isn't lost, advice nobody can follow, a run that replaces a Mod Organizer 2 profile's plugins.txt, and a few wrong words. No command or option is new. See Behavior changes.
