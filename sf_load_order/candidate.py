@@ -756,16 +756,20 @@ def _records(ctx, build, replaced):
     names = {p["name"].lower() for p in plugs if p["copy"]}
     in_lo = {(e.get("FileName") or "").lower() for e in cj.get("loadOrder") or []}
     not_loaded = []  # sf-mod-check skips a plugin it can't load (a missing master) and still exits 0
+    in_docs = {p.name.lower() for p in lo.plugins if p.enabled and lo.in_documents(p)}  # this check doesn't read them
     for p in plugs:
         if p["copy"] and p["name"].lower() not in in_lo and p["name"] not in not_loaded:
             not_loaded.append(p["name"])
             absent = [m for m in p["masters"] if m.lower() not in in_lo and m.lower() not in names]
-            why = (f"its master(s) {', '.join(absent)} aren't installed or aren't enabled" if absent
-                   else "sf-mod-check skipped it")
+            missing = [m for m in absent if m.lower() not in in_docs]
+            why = (f"its master(s) {', '.join(missing)} aren't installed or aren't enabled" if missing
+                   else f"its master(s) {', '.join(absent)} are only in {lo.documents}, which this check doesn't read"
+                   if absent else "sf-mod-check skipped it")
             add(Finding("caution", SECTION, f"The record check didn't load {p['name']} ({why}), so its records "
                         "weren't compared with the installed mods.",
-                        fix=f"Install and enable {', '.join(absent)} first, then run again." if absent
-                        else REC_FIX_CONFLICT,
+                        fix=f"Install and enable {', '.join(missing)} first, then run again." if missing
+                        else "Install the build and run sf-load-order on the load order, which reads that folder."
+                        if absent else REC_FIX_CONFLICT,
                         plugins=[p["name"]]))
     kw["not_loaded"] = not_loaded
     mods = _shared_records(cj, lo, names)

@@ -659,6 +659,24 @@ class Records(unittest.TestCase):
                             for t in texts))
         self.assertFalse(any("share no changed records" in t for t in texts))
 
+    def test_a_master_in_the_creations_folder_isnt_called_missing(self):
+        # code review round 5: the Creation is installed and enabled, but this check doesn't read its folder
+        prof = os.path.join(self.t, "prof")
+        docs = os.path.join(prof, "Documents", "My Games", "Starfield", "Data")
+        fixtures.plugin(os.path.join(docs, "Roomy.esm"))
+        data, ptxt = fixtures.game(os.path.join(self.t, "game2"), {"Other.esm": {}})
+        with open(ptxt, "a", encoding="utf-8") as f:
+            f.write("*Roomy.esm\n")
+        self.zips = [make_zip(os.path.join(self.t, "Needs-1.0.zip"), {"Needs.esm": ("plugin", ("Roomy.esm",))})]
+        self.cj["lost"] = []
+        with mock.patch("sf_load_order.paths.shell_documents", return_value=os.path.join(prof, "Documents")):
+            j = self.go(prog=self.fake.write(conflicts=self.cj), args=["--plugins-txt", ptxt, "--data", data])
+        self.assertEqual(j["candidate"]["records"]["not_loaded"], ["Needs.esm"])
+        got = [f for f in j["findings"] if "didn't load Needs.esm" in f["text"]]
+        self.assertEqual(len(got), 1)
+        self.assertIn(f"its master(s) Roomy.esm are only in {docs}, which this check doesn't read", got[0]["text"])
+        self.assertNotIn("Install and enable", got[0]["fix"])
+
     def test_disabled_mod_not_named(self):
         # code review round 2: the mod named is the enabled one that supplies the plugin
         mo2 = os.path.join(self.t, "mo2")

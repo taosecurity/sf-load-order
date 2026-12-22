@@ -39,6 +39,7 @@ From report.txt:
 - Record conflicts: when a mod and a Creation change the same records, the report no longer says that "official files always load first" and that moving the mod won't help. A Creation has its own place in your order, so it gets a finding of its own: sf-mod-check compares every Creation as if it loads before all mods, and the one that loads later in your order wins.
 - Record conflicts: a Creation that is turned off is no longer compared as if it loads. sf-mod-check loads every `SFBGS` and `SFTA` file it finds unless it is told that the file is off, and now it is told.
 - `rules ... --json` also refuses to write over your default rules file and any file named like a load order file: the game's Plugins.txt, an MO2 profile's files, a Vortex export or a copy that `keep` wrote.
+- `candidate`: when the build needs a Creation that is only in the Creations folder in Documents, the record check says that it doesn't read that folder, instead of asking you to install and enable the Creation.
 - The `--out` check goes on past a file it can't compare, and reads MO2's `profiles_directory`.
 - A refused `--out` is recorded in the `--log` file, unless the log is inside the refused folder.
 - `from-save --log` removes the folders it made when making `--out` stopped part way.
