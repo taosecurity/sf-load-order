@@ -7,6 +7,7 @@ import struct
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from sf_load_order import cli, inputs, model, paths, writers  # noqa: E402
@@ -624,6 +625,17 @@ class DocumentsFolder(Base):
         self.assertIn(self.data, f.text)
         self.assertIn(self.docs, f.text)
         self.assertIn("isn't proven", f.text)
+
+    def test_only_windows_own_documents_folder_counts(self):
+        # an old Documents folder (OneDrive's, or the one before a move) can still hold Creations the game never reads
+        self.creations()
+        moved = os.path.join(self.t, "D", "Docs")
+        with mock.patch.object(paths, "shell_documents", return_value=moved), \
+                mock.patch.dict(os.environ, {"USERPROFILE": self.env["USERPROFILE"]}):
+            self.assertEqual(inputs._my_games(None), [os.path.join(moved, "My Games", "Starfield")])
+        with mock.patch.object(paths, "shell_documents", return_value=None), \
+                mock.patch.dict(os.environ, {"USERPROFILE": self.env["USERPROFILE"]}):
+            self.assertEqual(inputs._my_games(None)[0], os.path.dirname(self.docs))
 
     def test_without_the_folder(self):
         lo = self.ok("--plugins-txt", self.pt, "--data", self.data)

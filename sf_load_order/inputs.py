@@ -240,12 +240,13 @@ def _in(folder, real):
 
 def _my_games(env, documents=None):
     """The Documents\\My Games\\Starfield folders to look in, in order: Windows's own Documents folder (documents;
-    looked up in a real run, when env is None), then the one under the user profile and under OneDrive."""
+    looked up in a real run, when env is None), the one the game uses. Only when it isn't known: the one under the
+    user profile, then under OneDrive."""
     if env is None:
         env = os.environ
         documents = paths.shell_documents() if documents is None else documents
-    docs = [documents] if documents else []
-    docs += [os.path.join(env[v], "Documents") for v in ("USERPROFILE", "OneDrive") if env.get(v)]
+    docs = [documents] if documents else [
+        os.path.join(env[v], "Documents") for v in ("USERPROFILE", "OneDrive") if env.get(v)]
     out = {}
     for d in docs:
         folder = os.path.join(d, "My Games", "Starfield")
