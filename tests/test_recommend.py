@@ -400,12 +400,13 @@ class Scoring(Base):
         self.assertEqual((len(notes), len(r["remaining"])), (1, 1))
 
     def test_an_unchanged_copy_and_a_creation_that_is_off(self):
-        """An old --conflicts file can name a Creation that is off now: the entry stays, and nothing stops."""
+        """An old --conflicts file can name a Creation that is off now: nothing stops, and nothing is lost to it (the
+        entry stayed until 0.5.3, and the note then gave advice about a Creation that isn't in the order)."""
         lo = make_lo(["A.esm", "SFBGS021.esm"])
         rec = self.carried(["A.esm", "SFBGS021.esm"])[0].results["records"]
         for p in lo.plugins:
             p.enabled = p.name != "SFBGS021.esm"
-        self.assertEqual(len(self.run_rec(lo, rec)[2]["remaining"]), 1)
+        self.assertEqual(self.run_rec(lo, rec)[2]["remaining"], [])
 
     def test_a_plain_plugin_loads_after_the_creation_whatever_the_list_says(self):
         """The game loads master plugins first, so A.esp listed above the Creation still loads after it."""
