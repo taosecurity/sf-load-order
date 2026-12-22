@@ -4,12 +4,13 @@ import json
 import os
 import sys
 import unittest
+import zipfile
 from contextlib import redirect_stderr, redirect_stdout
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from sf_load_order import cli, inputs, log  # noqa: E402
-from tests import test_fromsave, test_roundfour, test_vortex_profile  # noqa: E402
+from tests import fixtures, test_fromsave, test_roundfour, test_vortex_profile  # noqa: E402
 
 
 def run(*argv):
@@ -144,6 +145,70 @@ class OutInMo2ProfilesDirectory(test_roundfour.Base):
         self.assertEqual(code, 2, out)
         self.assertIn("can't use", out)
         self.assertEqual(read(ptxt), before)
+
+
+class OutInAnMo2ProfileTheRunDoesntRead(test_roundfour.Base):
+    """0.5.2 replaced the profile's plugins.txt when the order came from another source, and a sort with a master loop
+    removed plugins.txt and loadorder.txt."""
+    def setUp(self):
+        super().setUp()
+        inst = fixtures.mo2(os.path.join(self.tmp, "MO2"), "Default", [("M", True, {"ExampleC.esm": {}})])
+        self.prof = os.path.join(inst, "profiles", "Default")
+        self.before = self.files()
+        self.assertEqual(sorted(self.before), ["loadorder.txt", "modlist.txt", "plugins.txt"])
+
+    def files(self):
+        return {e.name: read(e.path) for e in os.scandir(self.prof) if e.is_file()}
+
+    def refused(self, *argv):
+        code, out = run(*argv, "--no-state", "--depth", "light", "--out", self.prof)
+        self.assertEqual(self.files(), self.before)  # first: this is what must never happen
+        self.assertEqual(code, 2, out)
+        self.assertIn(f"can't use {self.prof} for --out", out)
+        self.assertIn("Mod Organizer 2 profile", out)
+        self.assertIn("Fix: give --out a new folder", out)
+
+    def test_the_main_run_and_sort_refuse_it_with_every_other_source(self):
+        fixtures.plugins_txt(os.path.join(self.tmp, "appdata", "Starfield", "Plugins.txt"), [("ExampleA.esm", True)])
+        vortex = os.path.join(self.tmp, "order.json")
+        fixtures.vortex_loadorder(vortex, [("Starfield.esm", True), ("ExampleA.esm", True, "a")])
+        other = fixtures.mo2(os.path.join(self.tmp, "Other"), "Default", [("M", True, {"ExampleC.esm": {}})])
+        with mock.patch.dict(os.environ, {"LOCALAPPDATA": os.path.join(self.tmp, "appdata")}):
+            for command in ([], ["sort"]):
+                for source in (["--plugins-txt", self.ptxt], [], ["--vortex-loadorder", vortex], ["--mo2", other]):
+                    with self.subTest(command=command, source=source):
+                        self.refused(*command, *source, "--data", self.data)
+
+    def test_a_master_loop_removes_nothing(self):
+        data, ptxt = fixtures.game(os.path.join(self.tmp, "loop"), {
+            "ModA.esm": {"masters": ["Starfield.esm", "ModB.esm"]},
+            "ModB.esm": {"masters": ["Starfield.esm", "ModA.esm"]}})
+        for command in ([], ["sort"]):
+            with self.subTest(command=command):
+                self.refused(*command, "--plugins-txt", ptxt, "--data", data)
+
+    def test_a_profile_with_only_one_of_the_two_order_files_is_refused_too(self):
+        for name in ("plugins.txt", "loadorder.txt"):
+            with self.subTest(missing=name):
+                os.remove(os.path.join(self.prof, name))
+                self.before = self.files()
+                self.refused(*self.src)
+                put(os.path.join(self.prof, name), "ExampleC.esm\n")
+
+    def test_an_earlier_runs_folder_and_candidate_still_work(self):
+        out_dir = os.path.join(self.tmp, "report")
+        for command in ([], ["sort"]):
+            put(os.path.join(out_dir, "loadorder.txt"), "ExampleC.esm\n")  # as an earlier run with --mo2 leaves it
+            for _ in range(2):
+                code, out = run(*command, *self.src, "--no-state", "--depth", "light", "--out", out_dir)
+                self.assertEqual(code, 0, out)
+        # candidate writes no order file, so it may use any folder
+        build = os.path.join(self.tmp, "Build-1.0.zip")
+        with zipfile.ZipFile(build, "w") as z:
+            z.write(os.path.join(self.data, "ExampleA.esm"), "ExampleA.esm")
+        code, out = run("candidate", build, *self.src, "--no-state", "--depth", "light", "--out", self.prof)
+        self.assertEqual(code, 0, out)
+        self.assertEqual({n: b for n, b in self.files().items() if n in self.before}, self.before)
 
 
 class RefusedOutIsLogged(test_roundfour.Base):

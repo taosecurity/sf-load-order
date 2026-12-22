@@ -274,7 +274,9 @@ All in `--out` (default `sf-load-order-report` in the current folder):
   it. `data.records_total` (0.5.2) counts the whole list; `data.records` holds the first 100.
 - A `candidate` run writes `report.txt`, `report.html` and `report.json` only (no plugins.txt, no HOW-TO-APPLY.txt),
   and puts the copies it makes in `work\candidate`.
-- `plugins.txt` (the suggested order in the game's format) and `HOW-TO-APPLY.txt`.
+- `plugins.txt` (the suggested order in the game's format) and `HOW-TO-APPLY.txt`. So `--out` of the main run and
+  `sort` can't be a Mod Organizer 2 profile's folder (one that holds `modlist.txt` and `plugins.txt` or
+  `loadorder.txt`), whatever the source: exit 2, and nothing is written (0.5.3).
 - A `sort` run writes the same files from the sorted order, plus `rules-proposed.json` (rules the person can keep with
   `rules accept`; `"rules": []` when there are none). Its report has the `sort` key and the "Sorted order" part in
   place of the suggested order.

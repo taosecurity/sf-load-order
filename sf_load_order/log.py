@@ -70,10 +70,17 @@ def order_file_name(name):
     return bool(name.lower() in LOAD_ORDER_FILE_NAMES or VORTEX_EXPORT_RE.match(name) or KEEP_COPY_RE.match(name))
 
 
+def mo2_profile(folder):
+    """Is this folder a Mod Organizer 2 profile? This tool never writes a modlist.txt, so the report folder of an
+    earlier run isn't one."""
+    return (os.path.exists(os.path.join(folder, "modlist.txt"))
+            and any(os.path.exists(os.path.join(folder, n)) for n in ("plugins.txt", "loadorder.txt")))
+
+
 def out_refusal(args, env=None):
     """Why --out must not be used (a file this run writes there is a load order file the run reads: the game's own
-    Plugins.txt, an MO2 profile's files or a file named on the command line), else None. Checked before anything is
-    written, so a live load order is never replaced."""
+    Plugins.txt, an MO2 profile's files or a file named on the command line; or the folder is an MO2 profile, read by
+    this run or not), else None. Checked before anything is written, so a live load order is never replaced."""
     out = getattr(args, "out", None)
     if not isinstance(out, str) or not out:
         return None
@@ -100,6 +107,9 @@ def out_refusal(args, env=None):
                     return f"this run writes {n} there, and that is the input file {inp}"
             except (OSError, ValueError):
                 pass
+    if getattr(args, "zips", None) is None and mo2_profile(out):  # `candidate` writes no order files
+        return ("that folder is a Mod Organizer 2 profile (its modlist.txt is there), and this run would replace or "
+                "remove the profile's order files")
     return None
 
 

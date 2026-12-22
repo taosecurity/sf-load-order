@@ -208,8 +208,7 @@ def run(args, env=None):
         return _refused(f"can't use {args.out} for --out: this run writes {PLUGINS_TXT} there, which would replace "
                         f"the game's own Plugins.txt ({live}). Fix: give --out a new folder such as "
                         "sf-load-order-from-save.")
-    if (args.format != "vortex" and os.path.exists(target)
-            and os.path.exists(os.path.join(args.out, "modlist.txt"))):
+    if args.format != "vortex" and os.path.exists(target) and log.mo2_profile(args.out):
         return _refused(f"can't use {args.out} for --out: this run writes {PLUGINS_TXT} there, which would replace "
                         f"the {PLUGINS_TXT} of the Mod Organizer 2 profile in that folder (its modlist.txt is there). "
                         "Fix: give --out a new folder such as sf-load-order-from-save.")
