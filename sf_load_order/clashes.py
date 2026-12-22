@@ -1054,6 +1054,10 @@ def _current_state(lo, sc, real, cache):
     """("current" | "not-current", sentence) for a settled_if_current value: current when its plugin is enabled and
     the installed file's SHA-256 is one of the hashes given."""
     name = sc["plugin"]
+    gone = next((p.name for p in lo.plugins if p.dropped and p.name.lower() == name.lower()), None)
+    if gone:
+        return "not-current", (f" {gone} settles it when it's the build this entry names, but the game removes that name "
+                               "from Plugins.txt, so it never loads.")
     if name.lower() not in real:
         return "not-current", f" {name} settles it when it's the build this entry names, but it isn't enabled."
     name = real[name.lower()]

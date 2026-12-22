@@ -499,6 +499,20 @@ class ClashFileTests(Base):
         clashes.run(ctx, env={})
         self.assertIn("is settled: BlueprintShips-SFBGS901.esm is enabled", self.texts(ctx, "note")[0])
 
+    def test_settled_if_current_naming_a_plugin_whose_name_the_game_drops(self):
+        """0.5.2: the text said that the plugin isn't enabled, when it is and the game drops its name."""
+        dropped = self.p("ExampleFixStarfield.esm")
+        dropped.dropped = True
+        path = self.write("clashes.json", {"clashes": [{
+            "plugins": ["ExampleOne.esm"], "level": "caution", "note": "Same ship.",
+            "settled_if_current": {"plugin": "examplefixstarfield.esm", "sha256": "0" * 64}}]})
+        ctx = make_ctx(self.tmp, [self.p("ExampleOne.esm"), dropped], clashes=path)
+        clashes.run(ctx, env={})
+        [f] = [f for f in ctx.report.findings if "Same ship." in f.text]
+        self.assertTrue(f.text.endswith("ExampleFixStarfield.esm settles it when it's the build this entry names, but "
+                                        "the game removes that name from Plugins.txt, so it never loads."), f.text)
+        self.assertEqual(f.data["current"], "not-current")
+
     def test_fix_for_a_patch_whose_name_the_game_drops(self):
         fix = self.p("ExampleFixStarfield.esm")
         fix.dropped = True
