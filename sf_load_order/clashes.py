@@ -776,8 +776,6 @@ class Env:
             return sorted(win.values())
         if not parent and leaf.lower() in self.paths:
             return [self.paths[leaf.lower()]]
-        if not self.data and not parent and is_official(leaf):
-            return None  # an official file lives in Data, which wasn't found: the mod folders say nothing about it
         if not self.roots:
             return None
         for root in self.roots:
@@ -1108,23 +1106,6 @@ def _needs(lo, patch, others):
     return None
 
 
-def _master_fix(lo, names):
-    """The fix for a pick-one entry (names: its enabled plugins) when one of them needs another as a master, directly
-    or through its own masters, else None: that master can't load last or be disabled."""
-    needed = {base: _needs(lo, base, [n for n in names if n != base]) for base in names}
-    base = next((n for n in names if needed[n]), None)
-    if not base:
-        return None
-    dep, m = needed[base]
-    fix = ((f"{dep} has {base} as a master" if m.lower() == base.lower() else
-            f"{dep} needs {base} through its master {m}")
-           + f", so it has to load after {base}, where it wins what both change, and disabling {base} would break it. ")
-    if len(names) == 2:
-        return fix + f"Load {dep} after {base}, or disable {dep} to have {base}'s version."
-    return (fix + f"Only {' or '.join(n for n in names if not needed[n])} can load last or be disabled without "
-            "breaking another of them. Load the one you want to win last (a --picks entry keeps that choice).")
-
-
 def _no_order_fix(lo, patch, others):
     """The fix when no load order helps, else None: the game loads one of others (the clash's other plugins) after
     every mod (a BlueprintShips file), or one of them needs the patch, so the patch loads first. patch: the entry's
@@ -1250,8 +1231,6 @@ def read_clashes(ctx, path, accepted, cache):
                        f"\"fixed_by\" and any plugin that has it as a master. Then enable it and load it after {names}.")
         elif fb:
             fixtext = f"Enable {fb} and load it after {names}."
-        elif e["level"] == "pick-one" and (master_fix := _master_fix(lo, present)):
-            fixtext = master_fix
         elif e["level"] == "pick-one":
             fixtext = ("Pick the one you want to win and load it last (a --picks entry keeps that choice), or keep "
                        "only one of them enabled.")

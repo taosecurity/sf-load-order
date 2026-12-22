@@ -2,7 +2,7 @@
 
 ## 0.5.3 (unreleased)
 
-Fixes for things 0.5.2 gets wrong: the main run and `sort` can replace a Mod Organizer 2 profile's order files, and the report and `candidate` say a few things that aren't true or leave things out. No command or option is new. See Behavior changes.
+Fixes for things 0.5.2 gets wrong: the main run and `sort` can replace a Mod Organizer 2 profile's order files, and the report says a few things that aren't true. No command or option is new. See Behavior changes.
 
 ### Example
 
@@ -25,18 +25,9 @@ The profile's order files:
 
 The report:
 
-- When the only changes left are under unchanged copies of the game's own records, 0.5.2 says "No load order keeps every change" and asks for a merged patch. It now says that cleaning the mod keeps the Creation's change, and names loading it before the Creation only when the game can do that. A copy under a Creation that isn't in your order is left out of that note.
-- 0.5.2 makes it a caution when a mod carries an unchanged copy of a Creation's record, even when every Creation it names loads after the mod. It is now a note that says nothing is lost in your order.
+- When the only changes left are under unchanged copies of the game's own records, 0.5.2 says "No load order keeps every change" and asks for a merged patch. It now says that cleaning the mod keeps the Creation's change, and names loading it before the Creation only when the game can do that. A record whose Creation, or whose mod, isn't in your order is left out of that note.
+- 0.5.2 makes it a caution when a mod carries an unchanged copy of a Creation's record, even when every Creation it names loads after the mod. It is now a note that says nothing is lost in your order. In a `sort` run it stays a caution, because the sorted order can put the mod after the Creation.
 - In report.html, the list of lost changes reads "(100)" when it is cut. It now reads "(first 100 of N)".
-- Under MO2, 0.5.2 can name a Creation that sf-mod-check loaded from Data but that the profile doesn't list, without saying so. A caution now names it.
-- With MO2 and no Data folder, 0.5.2 can say that an official file a LOOT rule requires isn't installed. It now skips that rule and counts it among the conditions it couldn't evaluate.
-- When one of two clashing plugins of a "pick-one" entry needs the other as a master, 0.5.2 asks to load either one last or to keep only one enabled. The report now says which one has to load after the other and which ones can be disabled. 0.5.1 does the same.
-- `rules propose` in 0.5.2 can print the same "patch never loads after" note several times. It now prints one for each patch.
-
-`candidate`:
-
-- With MO2 or Vortex, 0.5.2 doesn't compare the build with the archives of Creations that no mod ships. It now does, for the Creations in Data and in the Creations folder in Documents. Their loose files still aren't compared.
-- 0.5.2 counts records that the build holds only as unchanged copies like records the build changes. Each such finding now says how many are unchanged, and its fix asks you to clean the build instead of making a patch for them. New report.json key, with none removed or renamed: `build_unchanged` in `candidate.records.mods[]`.
 
 ## 0.5.2 (2026-12-22)
 

@@ -785,10 +785,13 @@ def run(ctx):
         for i in data.get("official_undone") or []:
             x = data["lost"][i]
             first, last = keys.get(x["winner"].lower()), keys.get(x["loser"].lower())  # None: not in this order
-            if x.get("carried_from_game") and first and (not last or first < last):
+            if not first or (x.get("creation") and not last):
+                log.info(SECTION, f"{x['winner']} vs {x['loser']} on {x['fk']}: left out of the merged-patch note "
+                                  "(one of them is not in this order)")
+                continue
+            if x.get("carried_from_game") and first < last:
                 log.info(SECTION, f"{x['winner']} vs {x['loser']} on {x['fk']}: left out of the merged-patch note (the "
-                                  f"Creation {'loads later' if last else 'is not in this order'}, and the mod only "
-                                  "carries an unchanged copy)")
+                                  "Creation loads later, and the mod only carries an unchanged copy)")
                 continue
             fs = [f for f in x["fields"] if f.get("weight")]
             if fs:

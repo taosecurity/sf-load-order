@@ -356,17 +356,8 @@ class MasterPatchOfPlainPlugins(Base):
         rf = rulesfile.read(os.path.join(out_dir, "rules-proposed.json"))
         self.assertEqual([(r["plugin"], r["after"]) for r in rf.rules], [("ExampleD.esm", ["ExampleA.esm"])])
         self.assertIn("1 proposal(s) written", out)
-        # 0.5.3: one note per patch, as in sort, not one per clash entry
-        self.assertIn("No rule puts the patch ExampleD.esm after ExampleB.esp, ExampleC.esp: the game loads", out)
-        self.assertEqual(out.count("No rule puts the patch"), 1)
-
-    def test_propose_says_it_once_for_two_entries_with_the_same_plugins(self):
-        cl = self.write("twice.json", [{"plugins": ["ExampleB.esp"], "level": "caution", "note": n,
-                                        "fixed_by": "ExampleD.esm"} for n in ("One.", "Two.")])
-        code, out = run("rules", "propose", "--kind", "patch", "--clashes", cl, "--no-rules", "--no-loot",
-                        "--out", os.path.join(self.tmp, "out"), *self.src)
-        self.assertEqual(code, 0, out)
-        self.assertEqual(out.count("No rule puts the patch ExampleD.esm after ExampleB.esp: the game loads"), 1, out)
+        self.assertIn("No rule puts the patch ExampleD.esm after ExampleB.esp: the game loads", out)
+        self.assertIn("No rule puts the patch ExampleD.esm after ExampleC.esp: the game loads", out)
 
     def test_explain_says_why_there_is_no_rule(self):
         code, out = run("rules", "explain", "ExampleC.esp", "--clashes", self.cl, "--no-rules", "--no-loot",

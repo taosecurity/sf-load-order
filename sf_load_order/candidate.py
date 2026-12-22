@@ -305,8 +305,7 @@ def mod_stem(name):
 def installed_files(lo, build_names, build_stems=()):
     """({path: [(owner, owner plugins, "loose"|"archive", full path)]}, replaced mod names, mods checked,
     mods with no folder). Mod managers: each enabled mod's folder (loose files, and the archives its enabled
-    plugins load), then the archives of the enabled plugins no enabled mod ships (the game's Creations), from the
-    game's folders; a plain Plugins.txt: the Data folder's loose files and each enabled plugin's archives.
+    plugins load); a plain Plugins.txt: the Data folder's loose files and each enabled plugin's archives.
     A mod is the installed copy of the build (left out) when it ships one of the build's plugins, or when its name,
     id or folder has a build zip's name without the version (a part with no plugin)."""
     enabled = {n.lower() for n in lo.enabled()}
@@ -334,9 +333,6 @@ def installed_files(lo, build_names, build_stems=()):
             for alist in owned.values():
                 for full in alist:
                     out[("archive", full)] = (m.name, plugs)
-        managed = {p.lower() for m in lo.mods if m.enabled for p in m.plugins or []}
-        rest = [p for p in lo.plugins if p.name.lower() not in managed]
-        checked += _plugin_archives(lo, rest, build_names, out, replaced)
         return out, replaced, checked, no_folder
     sub = {}
     for owner, d in ((DOCS_OWNER, lo.documents), (DATA_OWNER, lo.data)):  # a path in both is Data's
@@ -345,18 +341,9 @@ def installed_files(lo, build_names, build_stems=()):
     for p, (owner, full) in sub.items():
         if not (p.endswith(loose.SKIP_EXT) or loose.DOC.search(p)):
             out[p].append((owner, [], "loose", full))
-    checked += _plugin_archives(lo, lo.plugins, build_names, out, replaced)
-    return out, replaced, checked, no_folder
-
-
-def _plugin_archives(lo, plugins, build_names, out, replaced):
-    """Adds the archives, in the game's folders, of the enabled unofficial plugins among plugins to out, with the
-    plugin as their owner; one of the build's own names goes to replaced instead. Returns how many were checked."""
+    mine = [p for p in lo.plugins if p.enabled and not p.dropped and not archives.is_official(p) and p.path]
     view = archives.game_ba2s(lo)  # a plugin and its archives can be in different game folders
-    checked = 0
-    for p in plugins:
-        if not (p.enabled and not p.dropped and not archives.is_official(p) and p.path):
-            continue
+    for p in mine:
         if p.name.lower() in build_names:
             replaced.append(p.name)
             continue
@@ -364,7 +351,7 @@ def _plugin_archives(lo, plugins, build_names, out, replaced):
         owned, _taken = archives.assign([p], lambda _p: view)
         for full in owned.get(p.name, []):
             out[("archive", full)] = (p.name, [p.name])
-    return checked
+    return out, replaced, checked, no_folder
 
 
 def _expand_archives(inst, cache):
@@ -631,7 +618,7 @@ def _rec_plugins_txt(lo, build, replaced):
 
 
 def _shared_records(cj, lo, build_names):
-    """[{mod, plugin, creation, records, forwardable, choice, no_effect, build_unchanged, examples}] from conflicts.json's lost entries
+    """[{mod, plugin, creation, records, forwardable, choice, no_effect, examples}] from conflicts.json's lost entries
     between a build plugin and an installed mod plugin (official files, other build plugins and the navmesh info map
     left out), most records first. creation: sf-mod-check calls the plugin official and this tool doesn't, so its
     place in the comparison isn't its place in the player's order."""
@@ -641,7 +628,6 @@ def _shared_records(cj, lo, build_names):
     for m in (lo.mods or []):  # enabled mods only; for MO2 the later (higher priority) one supplies the plugin
         for p in (m.plugins or []) if m.enabled else ():
             modof[p.lower()] = m.name
-    itms = {((x.get("Plugin") or "").lower(), x.get("formKey") or "") for x in cj.get("itms") or []}
     per = {}  # installed plugin (lower) -> {fk: {"labels": set, "edid", "type"}}
     names, creations = {}, set()
     for e in cj.get("lost") or []:
@@ -658,9 +644,7 @@ def _shared_records(cj, lo, build_names):
         names.setdefault(key, other)
         fk = e.get("formKey") or ""
         rec = per.setdefault(key, {}).setdefault(fk, {"labels": set(), "edid": e.get("EditorID"),
-                                                       "type": e.get("RecordType") or "", "build_won": False,
-                                                       "changed": False})
-        rec["changed"] = rec["changed"] or (((winner if wb else loser).lower(), fk) not in itms)
+                                                       "type": e.get("RecordType") or "", "build_won": False})
         rec["build_won"] = rec["build_won"] or wb
         rec["labels"] |= {records.label(f) for f in e.get("Fields") or []}
     out = []
@@ -668,7 +652,6 @@ def _shared_records(cj, lo, build_names):
         n = {"forwardable": 0, "choice": 0, "no_effect": 0,
              "build_wins": sum(1 for r in recs.values() if r["build_won"])}
         n["build_loses"] = len(recs) - n["build_wins"]
-        n["build_unchanged"] = sum(1 for r in recs.values() if not r["changed"])
         for r in recs.values():
             if records.FORWARDABLE in r["labels"]:
                 n["forwardable"] += 1
@@ -801,18 +784,10 @@ def _records(ctx, build, replaced):
         who = m["mod"] if m["mod"].lower() == m["plugin"].lower() else f"{m['mod']} ({m['plugin']})"
         ex = ", ".join(f"{x['edid'] or x['fk']} ({x['type']})" for x in m["examples"])
         data = dict({"kind": "shared-records"}, **m)
-        unchanged = m["build_unchanged"]
-        itm = (f" {unchanged} of the {m['records']} record(s) are only unchanged copies in this build (the same as "
-               "the version it overrides)." if unchanged else "")
-        todo = ("Clean the build with xEdit's QuickAutoClean (Remove \"Identical to Master\" records) to remove its "
-                "unchanged copies" + ("; it changes nothing in these records, so it needs no patch for them."
-                                      if unchanged == m["records"] else " first. ") if unchanged else "")
         if not m["build_loses"]:
             side = f"Loading after it, the build wins them, so {m['mod']}'s changes to them are lost"
         elif not m["build_wins"]:
-            side = f"{m['mod']} loads after the build and wins them, so " + (
-                "the build's unchanged copies have no effect" if unchanged == m["records"]
-                else "the build's changes to them are lost")
+            side = f"{m['mod']} loads after the build and wins them, so the build's changes to them are lost"
         else:
             side = (f"The build wins {m['build_wins']} of them ({m['mod']}'s changes are lost) and {m['mod']} wins "
                     f"{m['build_loses']} (the build's changes are lost)")
@@ -820,25 +795,23 @@ def _records(ctx, build, replaced):
         if m["creation"] and not ships and (m["forwardable"] or m["choice"]):  # worded as records.add_findings does
             add(Finding("caution", SECTION, f"This build includes {m['records']} record(s) that the Creation {who} "
                         "changes. sf-mod-check compares every Creation as if it loads before all mods, so it can't "
-                        f"say which of the two wins in your order.{itm} Examples: {ex}.",
-                        fix=todo if unchanged == m["records"] else
-                            todo + "See which one loads later in your order once the build is installed: that one "
-                            "wins. To keep the changes of both, make a patch that loads after both.",
+                        f"say which of the two wins in your order. Examples: {ex}.",
+                        fix="See which one loads later in your order once the build is installed: that one wins. To "
+                            "keep the changes of both, make a patch that loads after both.",
                         plugins=[m["plugin"]], data=data))
         elif m["forwardable"] or m["choice"]:
             add(Finding("caution", SECTION, f"This build and {who} both include {m['records']} record(s) that at "
                         f"least one of them changes. {side}" + ("" if ships else
                         f": {m['forwardable']} with fields a conflict patch can forward (Forwardable), {m['choice']} "
-                        "where both mods changed the same field (Choice)") + f".{itm} Examples: {ex}.",
+                        "where both mods changed the same field (Choice)") + f". Examples: {ex}.",
                         fix=f"Nothing to change in the load order: the game loads {m['plugin']} after every mod, so "
                             "no order or patch brings the build's changes back." if ships else
-                            todo if unchanged == m["records"] else
-                            todo + "For Forwardable fields, build a conflict patch (sf-mod-check patch) after "
-                            "installing the build; for Choice fields, decide which mod should win and order the plugins so "
-                            "it loads last.", plugins=[m["plugin"]], data=data))
+                            "For Forwardable fields, build a conflict patch (sf-mod-check patch) after installing the "
+                            "build; for Choice fields, decide which mod should win and order the plugins so it loads "
+                            "last.", plugins=[m["plugin"]], data=data))
         else:
             add(Finding("note", SECTION, f"This build and {who} both include {m['records']} record(s), with no "
-                        f"difference that matters (No effect).{itm} Examples: {ex}.", plugins=[m["plugin"]], data=data))
+                        f"difference that matters (No effect). Examples: {ex}.", plugins=[m["plugin"]], data=data))
     if not mods and len(not_loaded) < len(names):
         add(Finding("note", SECTION, "The build's plugins share no changed records with the installed mods "
                     f"(sf-mod-check conflict, {loaded} mod plugin(s) loaded)."))

@@ -344,6 +344,14 @@ class Scoring(Base):
                 _, r, notes = self.carried(names, more=["SFBGS021.esm"])
                 self.assertEqual((notes, r["remaining"]), ([], []))
 
+    def test_a_record_whose_creation_or_mod_isnt_in_the_order_is_left_out(self):
+        """0.5.3 code review: the merged-patch note asked for a patch with a Creation, or a mod, that doesn't load."""
+        for names, more, itm in ((["A.esm"], ["SFBGS021.esm"], False), (["SFBGS021.esm"], ["A.esm"], False),
+                                 (["SFBGS021.esm"], ["A.esm"], True)):
+            with self.subTest(names=names, itm=itm):
+                _, r, notes = self.carried(names, itm=itm, more=more)
+                self.assertEqual((notes, r["remaining"]), ([], []))
+
     def test_a_plain_plugin_that_carries_a_copy_can_only_be_cleaned(self):
         """0.5.3: the game loads a plain plugin after every master plugin, so it can't load before the Creation."""
         lo = make_lo(["A.esp", "SFBGS021.esm"])
@@ -366,6 +374,12 @@ class Scoring(Base):
         self.assertEqual(f.level, "note")
         self.assertIn("Nothing is lost in your order: the Creation loads after A.esm.", f.text)
         self.assertNotIn("changes are lost if", f.text)
+        # a `sort` run writes another order, which can put the mod after the Creation: still a caution
+        ctx.args.command, ctx.report.findings = "sort", []
+        records.add_findings(ctx, ctx.results["records"], "run")
+        [f] = [f for f in ctx.report.findings if f.section == "records" and "Creation" in f.text]
+        self.assertEqual(f.level, "caution")
+        self.assertNotIn("Nothing", f.text + f.fix)
         # the Creation loads first: still a caution
         ctx, _, _ = self.carried(["SFBGS021.esm", "A.esm"])
         [f] = [f for f in ctx.report.findings if f.section == "records" and "Creation" in f.text]
