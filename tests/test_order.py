@@ -91,6 +91,19 @@ class OrderTests(unittest.TestCase):
         order.run(ctx)
         self.assertEqual(self.findings(ctx, "problem"), [])
 
+    def test_no_data_folder_reports_no_official_master_as_missing(self):
+        # 0.5.1 told an MO2 user without a Data folder to reinstall the mod that provides Starfield.esm: the mods'
+        # files are read from their own folders, and the official files can't be
+        mod = self.p("ModA.esm", masters=["Starfield.esm", "ShatteredSpace.esm", "BlueprintShips-Starfield.esm",
+                                          "NotHere.esm"])
+        ctx = make_ctx(self.tmp, [Plugin("Starfield.esm", True, official=True), mod])
+        ctx.load_order.data = None
+        order.run(ctx)
+        self.assertEqual([f.data["master"] for f in self.findings(ctx)], ["NotHere.esm"])  # a mod's is still named
+        ctx = make_ctx(self.tmp, [Plugin("Starfield.esm", True, official=True), mod])  # with a Data folder: all four
+        order.run(ctx)
+        self.assertEqual(len(self.findings(ctx, "problem")), 4)
+
     def test_official_not_flagged(self):
         # an official file with an odd master order is the game's business
         ctx = make_ctx(self.tmp, self.base() + [self.p("SFBGS050.esm", official=True,

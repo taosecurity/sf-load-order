@@ -8,6 +8,7 @@ What it checks, for the plugins that load (enabled, and not a name the game drop
   - BlueprintShips-*.esm: the game appends these after every other plugin, oldest file first, whatever the list says
     (inputs.build_order places them so). A mod mastering one isn't told to move: no order fixes that.
 Official masters (base game, DLC and Bethesda's free Creations) load in the game's own order and aren't checked.
+Without a Data folder no official file can be found, so none is reported as a missing master.
 A missing enabled plugin file is reported by the inputs section; here it only matters as somebody's master.
 
 ctx.results["order"] gets the effective order (what the game loads: lo.plugins without the disabled and dropped ones) and each plugin's kind.
@@ -177,6 +178,8 @@ def run(ctx):
             continue  # official: the game's own order; masters None: file missing (the inputs section reports it)
         for m in p.masters:
             ml = m.lower()
+            if not lo.data and inputs.is_official(m):
+                continue  # the inputs section says that masters can't be checked
             if ml in pos:
                 q = order[pos[ml]]
                 if gpos[ml] > gpos[p.name.lower()]:
