@@ -21,7 +21,7 @@ never loads.
 
 ```
 > .\sf-load-order.cmd --plugins-txt Plugins.txt --data Data --depth light --no-state
-sf-load-order 0.5.0 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
+sf-load-order 0.5.1 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
 RESULT: 1 problem(s), 2 caution(s), 1 note(s) (report: sf-load-order-report\report.txt)
 ```
 
@@ -88,7 +88,7 @@ RESULT line like the one below; the counts depend on your load order:
 
 ```
 > .\sf-load-order.cmd
-sf-load-order 0.5.0 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
+sf-load-order 0.5.1 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
 RESULT: 0 problem(s), 2 caution(s), 5 note(s) (report: sf-load-order-report\report.txt)
 ```
 
@@ -114,12 +114,12 @@ Two details matter only if a script reads the output:
 1. Install Python 3.11 or newer from [python.org](https://www.python.org/downloads/). On the first screen of the
    installer, tick **Add python.exe to PATH**. To check that it worked, open a new Command Prompt and type
    `python --version`. It should print a version number. (The tool itself needs Python 3.11 or newer.)
-2. Download `sf-load-order-0.5.0.zip` from the [GitHub releases](https://github.com/taosecurity/sf-load-order/releases).
-   If you like, check it against the `.sha256` file next to it with `certutil -hashfile sf-load-order-0.5.0.zip SHA256`.
+2. Download `sf-load-order-0.5.1.zip` from the [GitHub releases](https://github.com/taosecurity/sf-load-order/releases).
+   If you like, check it against the `.sha256` file next to it with `certutil -hashfile sf-load-order-0.5.1.zip SHA256`.
 3. Unzip it anywhere, for example into your Documents folder.
 4. Open the unzipped folder in File Explorer, click the address bar at the top, type `cmd` and press Enter. A Command
    Prompt window opens in that folder, ready for the commands in this README.
-5. Run `.\sf-load-order.cmd --version`. It should print the byline, starting `sf-load-order 0.5.0 by Richard Bejtlich`.
+5. Run `.\sf-load-order.cmd --version`. It should print the byline, starting `sf-load-order 0.5.1 by Richard Bejtlich`.
 
 `.\sf-load-order.cmd` works in both Command Prompt and PowerShell. It only starts `python -I sf-load-order.py` with
 the options you give it, so you can also run that line yourself (on Linux you must: see [Linux](#linux)).
@@ -437,7 +437,9 @@ changes what you get), or **not checked** (sf-mod-check couldn't load it). Each 
 it, same mod, same edit), **patch candidate**, or **pick a winner**. Official changes that a mod undoes are listed
 too: no order fixes those. sf-mod-check compares every Bethesda Creation (`SFBGS` or `SFTA` names) as if it loads
 before all mods, so a Creation's changes are listed as lost even when it loads later in your order. That finding says so
-and asks you to see which one loads later (0.5.0).
+and asks you to see which one loads later (0.5.0). The merged-patch note and the report's record lists name no
+loser there either, and the records summary counts a Creation's changes apart from the official changes undone
+(0.5.1).
 
 When the winner is an official `BlueprintShips-*.esm` file, the pair gets neither label: its advice is "no action:
 BlueprintShips file wins". The game loads those files after every mod, so no load order or patch brings the mod's
@@ -552,7 +554,7 @@ its own (OldShipMod), so it is left out of the comparison:
 
 ```
 > .\sf-load-order.cmd candidate ShipMod-0.3.0.zip --mo2 mo2 --data game\Data --no-state --out out
-sf-load-order 0.5.0 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
+sf-load-order 0.5.1 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
 RESULT: 0 problem(s), 2 caution(s), 1 note(s) (report: out\report.txt)
 ```
 
@@ -658,7 +660,7 @@ after `ExampleArmor.esm`. Its second rule, that `ExampleQuests.esm` loads after 
 
 ```
 > .\sf-load-order.cmd sort --plugins-txt Plugins.txt --data Data --depth light --no-state --no-loot --rules my-rules.json
-sf-load-order 0.5.0 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
+sf-load-order 0.5.1 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
 RESULT: 0 problem(s), 1 caution(s), 1 note(s) (report: out\report.txt)
 ```
 
@@ -1014,11 +1016,11 @@ Schema 1. Top-level keys:
 | `generated` | When, as local time (`2026-11-19T21:30:00`). |
 | `counts` | `{"problem": n, "caution": n, "note": n}`. |
 | `load_order` | What was read: `source` (`plugins.txt`, `vortex` or `mo2`), `profile`, `files` (each input file by role), `data` (the Data folder), `documents` (0.5.0: the Creations folder in Documents; only there when the folder was read), `mo2_instance` (0.3.2: the MO2 instance folder, which the record check may hand to sf-mod-check with `--mo2`; `null` for other sources, and on Linux for an ini whose folder values use backslashes), `plugins` (in load order: `name`, `enabled`, `official`, `listed`, `path`, `dropped`, `kind` F/M/L or `?`, `master` (0.3.0: true when the plugin counts as a master, see [Sorting](#sorting-a-load-order-sort)), `masters`; `kind` and `masters` are `null` for a file that wasn't read, such as a plugin whose file isn't found), `mods` (`name`, `enabled`, `path`, `plugins`, `priority`, `id`, `files_count`; `null` for a plain Plugins.txt) and `mods_note`. |
-| `findings` | Worst first. Each: `level` (`problem`, `caution`, `note`), `section`, `text` (what is wrong), `fix` (what to do, or `null`), `plugins` (names it is about) and `data` (extra detail: counts, FormIDs, paths, a ready `accept_entry`). |
+| `findings` | Worst first. Each: `level` (`problem`, `caution`, `note`), `section`, `text` (what is wrong), `fix` (what to do, or `null`), `plugins` (names it is about) and `data` (extra detail: counts, FormIDs, paths, a ready `accept_entry`). On the merged-patch note, (0.5.1) `data.records[].creation` is `true` when a mod and a Creation both change the record: its `loser` and `winner` then don't say which one wins. |
 | `sections` | Per section (`inputs`, `order`, `patches`, `clashes`, `archives`, `loose`, `rules`, `records`, `recommend`; a `candidate` run has `inputs` and `candidate`): `status` (`done`, `skipped`, `failed` or `missing`), `why` when it didn't run, and a few counts (for example `patches.built_for_old`, the plugins still built for an older kind of a master). |
 | `recommended` | The suggested order as plugin names, or `null` when none was worked out. |
 | `outputs` | Each file written, by role (`txt`, `html`, `json`, `plugins_txt`, `loadorder_txt` for MO2, `vortex_json` for Vortex, `how_to`). |
-| `results` | A summary per section, counts only (for example `records.ratings`, `archives.pairs_by_advice`, `recommend.score_current` and `score_recommended`, `recommend.estimate`, `recommend.moves`, (0.5.0) `recommend.vs_loot.estimate` (`true` when the score of LOOT's order is an estimate), and (0.4.1) `recommend.verified` (`true` when the check run confirmed the moves, `false` when it found them not worth it, so those that rest on an estimate were left out, `null` when no check ran) and `recommend.score_checked` (that run's exact score)). |
+| `results` | A summary per section, counts only (for example `records.ratings`, (0.5.1) `records.creation_shared` (how many of `records.official_undone` are a Creation's changes), `archives.pairs_by_advice`, `recommend.score_current` and `score_recommended`, `recommend.estimate`, `recommend.moves`, (0.5.0) `recommend.vs_loot.estimate` (`true` when the score of LOOT's order is an estimate), and (0.4.1) `recommend.verified` (`true` when the check run confirmed the moves, `false` when it found them not worth it, so those that rest on an estimate were left out, `null` when no check ran) and `recommend.score_checked` (that run's exact score)). |
 | `left_out` | What the summary leaves out and where to find it (for example the lost records with their field values, which stay in sf-mod-check's conflicts.json and report.html). |
 
 New in 0.2.0 (nothing was renamed):
@@ -1061,8 +1063,9 @@ before you post it.
 
 ## Known limits
 
-These are known and left as they are in 0.5.0, because they need an unusual setup or cause no harm:
+These are known and left as they are in 0.5.1, because they need an unusual setup or cause no harm:
 
+- Two Bethesda Creations that change the same record are not reported, because sf-mod-check lists no such pair.
 - `from-save` looks only in `--data` for plugin files, so a Creation that is only in the Creations folder in Documents isn't counted as installed in "What you need".
 - The `BlueprintShips-` file of an enabled Creation is placed last, but it isn't checked like a mod: its masters and archives aren't looked at. Its records are compared only when it has a Bethesda name (`BlueprintShips-SFBGSxxx.esm` or `BlueprintShips-SFTAxx.esm`), since sf-mod-check loads only those by itself.
 - A game update that adds an official master (a file in the game's own Data folder) needs a new release of this tool: until then it is treated as a mod. `from-save` marks every `BlueprintShips-` file and the official files with the same "official" place label.

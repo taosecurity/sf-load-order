@@ -57,7 +57,7 @@ Run in the unzipped folder:
 Expect exit code 0 and these four lines (the byline, then three credit lines):
 
 ```
-sf-load-order 0.5.0 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
+sf-load-order 0.5.1 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
 Reads LOOT's Starfield masterlist (CC0 1.0) from your own LOOT install when it's there.
 Record conflicts come from sf-mod-check (https://github.com/taosecurity/sf-mod-check), when installed.
 This is free software: you may share and change it under the GPL-3.0. It comes with no warranty.
@@ -261,6 +261,8 @@ All in `--out` (default `sf-load-order-report` in the current folder):
   manifest; `{"not_checked": why}` when it couldn't run), `rules` and `candidate` (see the README, "report.json").
   The missing-file findings count scripts, models, materials, textures and sounds separately. `load_order.documents`
   (0.5.0) is the Creations folder in Documents that was read; the key is only there when it was.
+  In the merged-patch note's `data.records` (0.5.1), `creation` true means a mod and a Creation both change the
+  record, and `loser` and `winner` don't say which one wins: tell the user to see which one loads later.
 - A `candidate` run writes `report.txt`, `report.html` and `report.json` only (no plugins.txt, no HOW-TO-APPLY.txt),
   and puts the copies it makes in `work\candidate`.
 - `plugins.txt` (the suggested order in the game's format) and `HOW-TO-APPLY.txt`.
