@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import warnings
 from contextlib import redirect_stderr, redirect_stdout
 from unittest import mock
 
@@ -32,6 +33,18 @@ def run_cli(*argv):
         except SystemExit as e:
             code = e.code
     return code, out.getvalue(), err.getvalue()
+
+
+class Source(unittest.TestCase):
+    def test_modules_compile_without_a_warning(self):
+        # Python 3.12 and newer print a SyntaxWarning (a stray backslash) to the player on the first run
+        folder = os.path.dirname(os.path.abspath(cli.__file__))
+        with warnings.catch_warnings(record=True) as got:
+            warnings.simplefilter("always")
+            for n in sorted(os.listdir(folder)):
+                if n.endswith(".py"):
+                    compile(read_text(os.path.join(folder, n)), n, "exec")
+        self.assertEqual([f"{w.filename}:{w.lineno}: {w.message}" for w in got], [])
 
 
 class Options(unittest.TestCase):

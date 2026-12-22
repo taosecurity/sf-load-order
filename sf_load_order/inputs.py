@@ -22,7 +22,7 @@ Order rules (Starfield): official masters (OFFICIAL_ORDER) first in the game's f
 in file order (a Creation's SFBGS*.esm or SFTA*.esm loads only where Plugins.txt lists it), then the BlueprintShips-
 *.esm of the official masters and of the listed, enabled Creations last, oldest file first (by modified time, then
 name; a listed line for one of those BlueprintShips files is ignored, as the game ignores it). A plugin found in
-Documents\My Games\Starfield\Data, where the game keeps the Creations from its Creations menu, is a Creation
+Documents\\My Games\\Starfield\\Data, where the game keeps the Creations from its Creations menu, is a Creation
 whatever its name. That folder is read after the game's Data folder. In Plugins.txt a line
 starting with * is enabled, # starts a comment, any other line is a disabled plugin. Official masters are placed by
 the game whether listed or not. A name ending in an official plugin's name, or starting with BlueprintShips-, is
