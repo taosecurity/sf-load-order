@@ -353,6 +353,41 @@ class TwoRounds(RealNear):
         self.assertEqual((r["score_current"], r["score_recommended"]), (24, 12))
         self.assertTrue(r["estimate"])
 
+    def exact_and_estimated(self, lo):
+        """Outpost.esm loses 4 fields to Hauler.esm (its flip's cost is known in full) and Dock.esm loses 4 fields to
+        Shipyard.esm (its flip's cost is an estimate). No sf-mod-check writes full costs yet, so the test sets one."""
+        four = [field(f) for f in ("Keywords", "Race", "Class", "Voice")]
+        rec = records.analyse(self.cj(lo, [lost("000801:Starfield.esm", "Outpost.esm", "Hauler.esm", four),
+                                           lost("000802:Starfield.esm", "Dock.esm", "Shipyard.esm", four)]), lo)
+        rec["pairs"][0]["cost_complete"] = True
+        return rec
+
+    def test_exact_move_that_flips_an_estimated_pair_is_blocked(self):
+        # 0.5.0: with no check possible, Outpost.esm moved below Hauler.esm for its exact saving, and passed Dock.esm
+        # on the way: that flip's cost is only partly known, so the move could lose more than it saves
+        a = make_lo(["Outpost.esm", "Dock.esm", "Hauler.esm"])
+        four = [field(f) for f in ("Keywords", "Race", "Class", "Voice")]
+        rec = records.analyse(self.cj(a, [lost("000801:Starfield.esm", "Outpost.esm", "Hauler.esm", four),
+                                          lost("000802:Starfield.esm", "Outpost.esm", "Dock.esm", four[:1])]), a)
+        rec["pairs"][0]["cost_complete"] = True
+        ctx, st, r = self.run_rec(a, rec)
+        self.assertTrue(r["same_as_current"])
+        self.assertEqual({x["why"] for x in r["rejected"]}, {recommend.HELD_BACK_WHY})
+
+    def test_no_check_near_tie_reason_gives_the_datas_own_scores(self):
+        # 0.5.0: with no check possible, the near-tie reason counted the pick's estimated flip at its guard ("score
+        # 12 vs 15"), where the report's own scores say 0 and 3
+        a = make_lo(["Outpost.esm", "Hauler.esm", "Dock.esm", "Shipyard.esm"])
+        rec = self.exact_and_estimated(a)
+        rec["pairs"][0]["gain_if_flipped"] = 3  # under the near-tie threshold of 10
+        rec["pairs"].append(dict(rec["pairs"][0], loser="Hauler.esm", winner="Dock.esm", cost_complete=False,
+                                 gain_if_flipped=20, records=[]))  # an estimate, so there is something to check
+        ctx, st, r = self.run_rec(a, rec, picks=[{"entry": 1, "plugin": "Dock.esm", "after": "Shipyard.esm",
+                                                  "why": None, "date": None, "active": True}])
+        why = {x["loser"]: x["why"] for x in r["rejected"]}
+        self.assertIn("too small to be worth re-importing (estimated score 20 vs 23)", why["Outpost.esm"])
+        self.assertEqual(r["score_recommended"], 23)
+
     def test_conflicts_for_another_order_is_no_check(self):
         # 0.4.1 code-review round 1: data made for another load order was compared with a new run's exact score
         a = self.lo(["Outpost.esm", "Hauler.esm"])

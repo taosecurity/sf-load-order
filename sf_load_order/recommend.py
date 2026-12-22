@@ -210,13 +210,11 @@ def threshold(score):
     return max(NEAR_MIN, NEAR_SHARE * (score or 0))
 
 
-def scorer(rec, rules=None, pessimistic=None):
+def scorer(rec, rules=None):
     """score(order) -> (score, flipped pair indexes). Pairs between two mods count their gain_if_flipped (what the
     loser loses now) while the loser loads first, and known_cost_if_flipped once it loads after the winner. Official
     changes a mod undoes (official_undone) count always: no order of mods brings them back. rules (order.load_rules):
-    "loads first" is judged in the order the game loads the list (master plugins first), not the list's own order.
-    pessimistic(k) -> True: a flipped pair k whose cost isn't complete counts max(known_cost_if_flipped,
-    gain_if_flipped), so flipping it never looks like a saving (the settle rule when no check is possible)."""
+    "loads first" is judged in the order the game loads the list (master plugins first), not the list's own order."""
     pairs = rec.get("pairs") or []
     fixed = sum(_entry_weight(rec["lost"][i]) for i in rec.get("official_undone") or [])
 
@@ -227,10 +225,7 @@ def scorer(rec, rules=None, pessimistic=None):
         for k, p in enumerate(pairs):
             lw, ll = p["winner"].lower(), p["loser"].lower()
             if ll in pos and lw in pos and pos[ll] > pos[lw]:
-                cost = p.get("known_cost_if_flipped") or 0
-                if pessimistic is not None and not p.get("cost_complete") and pessimistic(k):
-                    cost = max(cost, p.get("gain_if_flipped") or 0)
-                total += cost
+                total += p.get("known_cost_if_flipped") or 0
                 flipped.append(k)
             else:
                 total += p.get("gain_if_flipped") or 0
@@ -378,9 +373,8 @@ def plan(current, movable, fixed, edges, applied, rec, skip=None, blocked_why=BL
          exact_only=False, kept_why=None):
     """Arrange the movable plugins under the hard edges and picks, then run the score climb over the record-conflict
     pairs (the module docstring, steps 2 to 4, and the near-tie rule). The main run and `sort` share it.
-    exact_only: the settle rule with no check possible: a newly flipped pair whose cost isn't complete counts at
-    max(known cost, gain) when the climb and the near-tie rule judge a move, so only exactly known savings move a
-    plugin (the scores returned are still the data's own). kept_why: no climb (the settle rule's check
+    exact_only: the settle rule with no check possible: the climb takes no move that flips a pair whose cost isn't
+    complete, not even one it only passes on the way, so only exactly known savings move a plugin. kept_why: no climb (the settle rule's check
     found the moves not worth it); every candidate pair is kept with this reason.
 
     current: the whole current enabled order; movable: its movable plugins in current order; fixed: lower-case names
@@ -412,10 +406,8 @@ def plan(current, movable, fixed, edges, applied, rec, skip=None, blocked_why=BL
         score = scorer(rec, rules)
         score_cur, f0 = score(_full(current, movable, fixed))
         flipped0 = set(f0)
-        # judge decides the moves; score gives the scores the report shows (the data's own figures). With
-        # exact_only they differ: a pair already flipped in the current order keeps its cost as the data gives it
-        judge = scorer(rec, rules, pessimistic=lambda k: k not in flipped0) if exact_only else score
-        best = judge(_full(current, order, fixed))[0]
+        best, f_start = score(_full(current, start, fixed))
+        flipped_start = set(f_start)
         pos0 = {n.lower(): i for i, n in enumerate(movable)}
         # records.acts_on is the one "acts on" rule (advice merge/conflict, not a BlueprintShips winner); an
         # ordinary official winner is never moved either, which acts_on doesn't cover
@@ -428,6 +420,11 @@ def plan(current, movable, fixed, edges, applied, rec, skip=None, blocked_why=BL
             whose cost isn't complete (its score rests on an estimate, unlike the exact headline score)."""
             est = any(j not in flipped0 and not pairs[j].get("cost_complete") for j in list(fa) + list(fb))
             return f"{'estimated ' if est else ''}score {a} vs {b}"
+
+        def on_estimate(flips):
+            """True when an order flips a pair whose cost isn't complete, which the start order doesn't flip."""
+            return any(j not in flipped0 and j not in flipped_start and not pairs[j].get("cost_complete")
+                       for j in flips)
 
         def climb(base, best):
             ed, cur_order = list(edges), arranger(base, edges, applied)
@@ -442,26 +439,24 @@ def plan(current, movable, fixed, edges, applied, rec, skip=None, blocked_why=BL
                     if o is None:
                         tried[k] = blocked_why
                         continue
-                    s, fs = judge(_full(current, o, fixed))
-                    if s < best:
+                    s, fs = score(_full(current, o, fixed))
+                    held_back = exact_only and s < best and on_estimate(fs)
+                    if s < best and not held_back:
                         ed.append(e)
                         cur_order, best, changed = o, s, True
                         tried.pop(k, None)
                     elif k in tried:
                         pass
-                    elif judge is score:
+                    elif held_back:
+                        tried[k] = HELD_BACK_WHY
+                    else:
                         fb = score(_full(current, cur_order, fixed))[1]
                         tried[k] = f"the whole order would lose as much or more ({vs(s, fs, best, fb)})"
-                    else:  # exact_only: give the data's own scores, and say when only the estimate held it back
-                        s_own, fs_own = score(_full(current, o, fixed))
-                        best_own, fb_own = score(_full(current, cur_order, fixed))
-                        tried[k] = (HELD_BACK_WHY if s_own < best_own else "the whole order would lose as much or "
-                                    f"more ({vs(s_own, fs_own, best_own, fb_own)})")
                 if not changed:
                     break
             return cur_order, best
 
-        flipped_start = set(score(_full(current, start, fixed))[1])
+        start_score = best
         for _ in range(MAX_RESTARTS if kept_why is None else 0):
             o, s = climb(order, best)
             if s >= best:
@@ -472,16 +467,14 @@ def plan(current, movable, fixed, edges, applied, rec, skip=None, blocked_why=BL
                 tried[k] = kept_why
         # Not worth another import: when the record moves save
         # less than 3% (at least 10 points), keep the start order. The search is local, so near-ties shift with it.
-        start_judged = judge(_full(current, start, fixed))[0]
-        if order != start and start_judged - best < threshold(start_judged):
-            log.info(SECTION, f"near tie: moves would save {start_judged - best} of {start_judged}; keeping the order")
+        if order != start and start_score - best < threshold(start_score):
+            log.info(SECTION, f"near tie: moves would save {start_score - best} of {start_score}; keeping the order")
             fo = score(_full(current, order, fixed))[1]
             dropped = set(fo) - flipped_start
             for k in dropped:
                 tried[k] = ("the saving is too small to be worth re-importing "
-                            f"({vs(best, fo, start_judged, flipped_start)})")
+                            f"({vs(best, fo, start_score, flipped_start)})")
             order = start
-        start_score = score(_full(current, start, fixed))[0]
         score_rec, flipped = score(_full(current, order, fixed))
         newly = [k for k in flipped if k not in flipped0]
         estimate = any(not pairs[k].get("cost_complete") for k in newly)
