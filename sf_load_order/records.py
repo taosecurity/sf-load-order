@@ -639,12 +639,17 @@ def add_findings(ctx, res, source):
             fix = (f"Look for an update of {w} made for the current game and DLCs, or a patch that carries the "
                    "official changes forward. Moving it won't help: official files always load first.")
         elif carried:  # an ITM: the mod changes nothing there, but it undoes the Creation's change when it loads later
+            masters = not xs[0]["carried_from_game"]  # the same for every record of one winner
+            kept = (f"If such a Creation loads later, a change that the copy takes from one of {w}'s masters can be "
+                    "lost. " if masters else "")
             text = (f"{w} carries an unchanged copy of {len(recs)} record(s) that the Creation(s) {', '.join(offs)} "
-                    f"change (fields: {_names(real)}). Those changes are lost if {w} loads later. sf-mod-check compares "
-                    "every Creation as if it loads before all mods, so it lists them as lost, whatever its place in your "
-                    "order.")
+                    f"change (fields: {_names(real)}). Those changes are lost if {w} loads later. {kept}"
+                    "sf-mod-check compares every Creation as if it loads before all mods, so it lists them as lost, "
+                    "whatever its place in your order.")
             fix = (f"See which one loads later. If {w} loads later in your order, clean it (see the note "
-                   "on its ITM records) or ask its author for a cleaned version.")
+                   "on its ITM records) or ask its author for a cleaned version."
+                   + (f" If the Creation does, a patch that loads after both can keep a change from {w}'s masters."
+                      if masters else ""))
         else:  # sf-mod-check counts a Creation official too, but the player's order places it like a mod
             text = (f"{w} includes {len(recs)} record(s) that the Creation(s) {', '.join(offs)} change (fields: "
                     f"{_names(real)}). sf-mod-check compares every Creation as if it loads before all mods, so it "

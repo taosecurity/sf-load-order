@@ -309,6 +309,8 @@ class Scoring(Base):
         # the note's own list too: report.html shows it folded under the note
         for x in (r["remaining"][0], ctx.results["records"]["lost"][0], note.data["records"][0]):
             self.assertEqual(report._item_text(x), f"Npc Copied: {words} (fields: keywords)")
+        [f] = [f for f in ctx.report.findings if f.section == "records" and "Creation" in f.text]
+        self.assertNotIn("masters", f.text + f.fix)
 
     def test_an_unchanged_copy_of_a_mods_change_stays_in_the_note(self):
         """A.esm carries what its master M.esm made of the record, so a Creation that loads later can undo M.esm's
@@ -321,6 +323,10 @@ class Scoring(Base):
         self.assertIn(words, notes[0].text)
         for x in (r["remaining"][0], ctx.results["records"]["lost"][0], notes[0].data["records"][0]):
             self.assertIn(words, report._item_text(x))
+        [f] = [f for f in ctx.report.findings if f.section == "records" and "Creation" in f.text]
+        self.assertIn("Those changes are lost if A.esm loads later. If such a Creation loads later, a change that the "
+                      "copy takes from one of A.esm's masters can be lost.", f.text)
+        self.assertIn("a patch that loads after both can keep a change from A.esm's masters", f.fix)
 
     def test_an_unchanged_copy_of_another_creations_change_stays_in_the_note(self):
         """A.esm carries what its master SFBGS022.esm, another Creation, made of the record. sf-mod-check calls every
