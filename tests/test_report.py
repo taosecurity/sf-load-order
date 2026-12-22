@@ -192,6 +192,42 @@ class Synthetic(unittest.TestCase):
         self.assertIn("No order was worked out. Skipped. Why: A made-up reason.", t)
 
 
+class CountOfOne(unittest.TestCase):
+    """0.5.2: sentences such as "1 record still lose changes" and "1 mod were read from the mod manager"."""
+
+    def ctx(self, sections, results, mods=None):
+        lo = model.LoadOrder(source="mo2", plugins=[model.Plugin("Starfield.esm", True, official=True, kind="F")],
+                             mods=mods)
+        rep = model.Report(tool_version="9.9.9", load_order=lo)
+        rep.sections = {k: dict(v, status="done") for k, v in sections.items()}
+        c = cli.Context(types.SimpleNamespace(out="", no_state=True), lo, rep)
+        c.results = results
+        return c
+
+    def test_the_verb_fits_the_count(self):
+        ctx = self.ctx({"inputs": {}, "archives": {"archives": 1}, "loose": {"mods": 2, "pairs": 2, "stray": 1},
+                        "rules": {"pairs": 1}, "recommend": {}},
+                       {"archives": {"pairs": [{"advice": "same"}]},
+                        "recommend": {"order": ["Starfield.esm"], "picks": {"applied": [{}]},
+                                      "remaining": [{"fk": "000400:Starfield.esm"}]}},
+                       mods=[model.Mod("M", True, None, [])])
+        text = " ".join(x for s in ("inputs", "archives", "loose", "rules") for x in report._summary_lines(ctx, s))
+        text += " ".join(report._suggested(ctx)[0])
+        for want in ("1 plugin loads (", "1 mod was read from", "1 archive loads with", "1 pair of plugins shares archive",
+                     "1 loose file in Data comes from", "1 pair of mods ships the same loose",
+                     "1 pick from your --picks file was applied", "1 record still loses changes"):
+            self.assertIn(want, text)
+
+    def test_one_more_finding(self):
+        with tempfile.TemporaryDirectory() as out:
+            ctx = _ctx(out)
+            del ctx.report.findings[report.TOP + 1:]
+            self.assertEqual(len(ctx.report.findings), report.TOP + 1)
+            report.write(ctx)
+            for name in ("report.txt", "report.html"):
+                self.assertIn("1 more finding is listed in the sections below.", _read(os.path.join(out, name)))
+
+
 class OnlyWrittenListed(unittest.TestCase):
     """When one of the three report files can't be written, the other two (and outputs) don't list it."""
 

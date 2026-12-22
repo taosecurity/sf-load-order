@@ -134,10 +134,10 @@ def _summary_lines(ctx, section):
         loading = lo.enabled()
         official = sum(1 for p in lo.plugins if p.official and p.enabled and not p.dropped)
         disabled = sum(1 for p in lo.plugins if not p.enabled)
-        out.append(f"{_plural(len(loading), 'plugin')} load ({_n(official)} official), and "
+        out.append(f"{_plural(len(loading), 'plugin loads', 'plugins load')} ({_n(official)} official), and "
                    f"{_n(disabled)} listed plugin(s) are disabled.")
         if lo.mods is not None:
-            out.append(f"{_plural(len(lo.mods), 'mod')} were read from the mod manager.")
+            out.append(f"{_plural(len(lo.mods), 'mod was', 'mods were')} read from the mod manager.")
         elif lo.mods_note:
             out.append(_sentence(lo.mods_note))
     elif section == "order" and st.get("counts"):
@@ -175,23 +175,23 @@ def _summary_lines(ctx, section):
                 out.append(f"{label[:1].upper() + label[1:]} {verb}: "
                            f"{_sentence(p.get('why') or 'no reason given')}")
     elif section == "archives" and st.get("status") == "done":
-        out.append(f"{_plural(st.get('archives', 0), 'archive')} load with mod plugins; "
+        out.append(f"{_plural(st.get('archives', 0), 'archive loads', 'archives load')} with mod plugins; "
                    f"{_plural(st.get('shared_paths', 0), 'path')} "
                    f"{'appears' if st.get('shared_paths') == 1 else 'appear'} in more than one; order decides for "
                    f"{_plural(st.get('order_decides', 0), 'plugin')}.")
         if res.get("pairs"):
-            out.append(f"{_plural(len(res['pairs']), 'pair')} of plugins share archive paths "
+            out.append(f"{_plural(len(res['pairs']), 'pair of plugins shares', 'pairs of plugins share')} archive paths "
                        f"({', '.join(f'{ARCHIVE_ADVICE.get(k, k)} {v}' for k, v in _count(res['pairs'], 'advice').items())}).")
     elif section == "loose" and st.get("status") == "done":
         n_mods, n_pairs = st.get("mods", 0), st.get("pairs", 0)
         out.append(f"{_plural(n_mods, 'mod')} {'ships' if n_mods == 1 else 'ship'} loose files; "
                    f"{_plural(n_pairs, 'pair')} of mods {'ships' if n_pairs == 1 else 'ship'} the same paths.")
         if st.get("stray") is not None:
-            out.append(f"{_plural(st['stray'], 'loose file')} in Data come from no enabled mod.")
+            out.append(f"{_plural(st['stray'], 'loose file in Data comes', 'loose files in Data come')} from no enabled mod.")
     elif section == "rules" and st.get("status") == "done":
         out.append(("The modlist export has mod rules; " if st.get("has_rules") else
                     "The modlist export has no mod rules; ")
-                   + f"{_plural(st.get('pairs', 0), 'pair')} of mods ship the same loose paths, "
+                   + f"{_plural(st.get('pairs', 0), 'pair of mods ships', 'pairs of mods ship')} the same loose paths, "
                      f"{_n(st.get('differ', 0))} with different copies.")
     elif section == "records" and st.get("status") == "done":
         src = "a conflicts.json you gave (--conflicts)" if st.get("source") == "file" else "an sf-mod-check run"
@@ -386,7 +386,8 @@ def _suggested(ctx):
         moves.append(f"Load {m['plugin']} {where}. Why: {_sentence(m.get('reason'))}")
     picks = res.get("picks") or {}
     if picks.get("applied"):
-        paras.append(f"{_plural(len(picks['applied']), 'pick')} from your --picks file were applied.")
+        paras.append(f"{_plural(len(picks['applied']), 'pick')} from your --picks file "
+                     f"{'was' if len(picks['applied']) == 1 else 'were'} applied.")
     if picks.get("not_applied"):
         folds.append(("Picks that weren't applied", picks["not_applied"]))
     if res.get("archive_flips"):
@@ -397,7 +398,8 @@ def _suggested(ctx):
     if res.get("rejected"):
         folds.append(("Pairs kept in their current order", res["rejected"]))
     if res.get("remaining"):
-        paras.append(f"{_plural(len(recommend.by_record(res['remaining'])), 'record')} still lose changes under the "
+        n = len(recommend.by_record(res["remaining"]))
+        paras.append(f"{_plural(n, 'record')} still {'loses' if n == 1 else 'lose'} changes under the "
                      "suggested order; only a merged patch keeps both sides.")
         folds.append(("Lost changes only a merged patch can keep", res["remaining"]))
     vl = res.get("vs_loot")
@@ -473,8 +475,8 @@ def _sorted(ctx):
     used = [f"{SOURCE_LABEL.get(k, k)}: {_n(v)}" for k, v in (res.get("sources") or {}).items() if v]
     paras = ["Rules used, by source: " + (", ".join(used) if used else "none") + "."]
     if res.get("inactive_rules"):
-        paras.append(f"{_plural(res['inactive_rules'], 'rule')} name a plugin that isn't enabled, so they don't "
-                     "apply here (sf-load-order rules list shows them).")
+        paras.append(f"{_plural(res['inactive_rules'], 'rule names', 'rules name')} a plugin that isn't enabled, so "
+                     f"{'it does' if res['inactive_rules'] == 1 else 'they do'}n't apply here (sf-load-order rules list shows them).")
     lf = res.get("loot_files") or {}
     paras.append("LOOT files read: " + (", ".join(lf.values()) if lf else "none") + ".")
     parts.append(("Rules used", paras, []))
@@ -557,7 +559,7 @@ def render_text(ctx, paths):
             L.append(_wrap(f"Fix: {f.fix}", "    "))
         L.append(_wrap(f"(Section: {TITLES[f.section]}.)", "    "))
     if len(ordered) > TOP:
-        L.append(_wrap(f"{_plural(len(ordered) - TOP, 'more finding')} are listed in the sections below."))
+        L.append(_wrap(f"{_plural(len(ordered) - TOP, 'more finding is', 'more findings are')} listed in the sections below."))
     for i, s in enumerate(_shown(ctx), 1):
         st = _status(rep, s)
         title = f"{i}. {TITLES[s]}"
@@ -722,7 +724,7 @@ def render_html(ctx, paths):
     if ordered:
         P.append('<ol class="top">' + "".join(f"<li>{_finding_html(f, True)}</li>" for f in ordered[:TOP]) + "</ol>")
         if len(ordered) > TOP:
-            P.append(f'<p class="muted">{_e(_plural(len(ordered) - TOP, "more finding") + " are listed in the sections below.")}</p>')
+            P.append(f'<p class="muted">{_e(_plural(len(ordered) - TOP, "more finding is", "more findings are") + " listed in the sections below.")}</p>')
     else:
         P.append("<p>Nothing was found to fix or look at.</p>")
     P.append("</section>")

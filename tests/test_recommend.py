@@ -266,7 +266,7 @@ class Scoring(Base):
         # the list under the note in report.html holds one item for each losing plugin, so its title isn't "Records"
         self.assertEqual([(t, len(xs)) for t, xs in report._data_lists(note)], [("Lost change entries", 2)])
         paras, _, folds = report._suggested(ctx)
-        self.assertTrue(any(x.startswith("1 record still lose changes") for x in paras), paras)
+        self.assertTrue(any(x.startswith("1 record still loses changes") for x in paras), paras)
         self.assertEqual({t: len(xs) for t, xs in folds}, {"Lost changes only a merged patch can keep": 2})
         self.assertEqual(report._results_summary(ctx)["recommend"]["remaining"], 1)
         self.assertIn("changes 1 record(s) a Creation also changes", ctx.results["records"]["plugins"]["a.esm"]["why"])
