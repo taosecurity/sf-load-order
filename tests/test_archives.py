@@ -224,6 +224,16 @@ class Vortex(unittest.TestCase):
             self.assertEqual(ctx.results["archives"]["orphans"], [])
             self.assertIn("note", st)
 
+    def test_blueprint_file_of_a_creation_that_is_off(self):
+        """The game places BlueprintShips files, so one in Data that no list names isn't another profile's plugin."""
+        with tempfile.TemporaryDirectory() as d:
+            lo = build_main(d)
+            lo.plugins.append(P("SFBGS021.esm", fixtures.plugin(os.path.join(lo.data, "SFBGS021.esm")), enabled=False))
+            fixtures.plugin(os.path.join(lo.data, "BlueprintShips-SFBGS021.esm"))
+            self.assertTrue(archives.data_matches(lo))
+            fixtures.plugin(os.path.join(lo.data, "Other.esm"))
+            self.assertFalse(archives.data_matches(lo))
+
     def test_plugin_in_staging(self):
         with tempfile.TemporaryDirectory() as d:
             data = os.path.join(d, "Data")

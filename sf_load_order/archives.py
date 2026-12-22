@@ -40,7 +40,7 @@ import struct
 import zlib
 from collections import defaultdict
 
-from . import log, paths
+from . import inputs, log, paths
 from . import order as order_check
 from .model import Finding
 
@@ -424,14 +424,15 @@ def assign(plugins, view_of):
 
 
 def data_matches(lo):
-    """True when the Data folder holds this load order's mod plugins and no others (so Data describes it)."""
+    """True when the Data folder holds this load order's mod plugins and no others (so Data describes it). Plugins the
+    game places itself don't count: a Creation's BlueprintShips file is in no list while the Creation is off."""
     if not lo.data or not os.path.isdir(lo.data):
         return False
     try:
-        in_data = {n.lower() for n in os.listdir(lo.data) if n.lower().endswith((".esm", ".esp", ".esl"))}
+        in_data = {n.lower() for n in os.listdir(lo.data)
+                   if n.lower().endswith((".esm", ".esp", ".esl")) and not inputs.placed_by_game(n)}
     except OSError:
         return False
-    in_data -= BASE
     listed = {p.name.lower() for p in lo.plugins}
     official = {p.name.lower() for p in lo.plugins if is_official(p)}
     on = {p.name.lower() for p in lo.plugins if p.enabled and not p.dropped and not is_official(p)}
