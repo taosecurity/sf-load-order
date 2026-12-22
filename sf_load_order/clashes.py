@@ -1090,6 +1090,18 @@ def _patch_fix(lo, patch, others, rules, gpos):
     return fix
 
 
+def _no_order_fix(patch, others):
+    """The fix when the game loads one of others (the clash's other plugins) after every mod (a BlueprintShips file),
+    so no load order helps; else None. patch: the entry's "fixed_by", None for a pick-one entry without one."""
+    last = [o for o in others if order_check.is_blueprint(o)]
+    if not last:
+        return None
+    return (f"No load order fixes this: the game loads {' + '.join(last)} after every mod, so "
+            + (f"{patch} can't load after {'it' if len(last) == 1 else 'them'}. Look" if patch else
+               f"{'it' if len(last) == 1 else 'one of them'} always wins. If you don't want that, look")
+            + " for a version of the clashing mod made for it, or disable one of the clashing plugins.")
+
+
 def read_clashes(ctx, path, accepted, cache):
     entries, failed = _load_json(ctx, "clashes", path, "--clashes", "clashes")
     if failed:
@@ -1143,6 +1155,8 @@ def read_clashes(ctx, path, accepted, cache):
         settled, extra = None, ""
         # the patch may be one of the entry's own plugins: it settles the clash by loading after the others
         others = [p for p in present if p.lower() != (fb or "").lower()]
+        no_order = (_no_order_fix(real.get(fb.lower(), gone or fb) if fb else None, others)
+                    if fb or e["level"] == "pick-one" else None)
         if fb:
             if fb.lower() in pos and all(gpos[fb.lower()] > gpos[p.lower()] for p in others):
                 settled = (f"{real[fb.lower()]} is enabled and loads after "
@@ -1150,6 +1164,9 @@ def read_clashes(ctx, path, accepted, cache):
             elif fb.lower() in pos:
                 extra = (f" The patch {real[fb.lower()]} is enabled but the game doesn't load it after all of "
                          + ("them." if len(others) == len(present) else "the others."))
+            elif no_order:
+                extra = f" The patch {gone or fb} " + ("never loads: the game removes that name from Plugins.txt."
+                                                       if gone else "isn't enabled.")
             elif gone:
                 extra = (f" The patch {gone} would settle it, but the game removes that name from Plugins.txt, so it "
                          "never loads.")
@@ -1179,7 +1196,9 @@ def read_clashes(ctx, path, accepted, cache):
                                    plugins=present, data={"file": path, "entry": i + 1,
                                                           "settled": True, **({"current": current} if current else {})}))
             continue
-        if fb and fb.lower() in pos:
+        if no_order:
+            fixtext = no_order
+        elif fb and fb.lower() in pos:
             fixtext = _patch_fix(lo, real[fb.lower()], others, rules, gpos)
         elif gone:
             fixtext = (f"Rename {gone} so the game keeps it, for example {_addon_name(gone)}, and update this entry's "

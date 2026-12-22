@@ -456,6 +456,32 @@ class ClashFileTests(Base):
         f = self.open_clash([hub, one, fix], "ExampleFix.esp", ["ExampleHub.esm", "ExampleOne.esm"])
         self.assertIn("No load order fixes this: ExampleHub.esm has ExampleFix.esp as a master", f.fix)
 
+    def test_a_clash_with_a_blueprintships_file_never_asks_for_an_order(self):
+        # the game loads these files after every mod: 0.5.1 said to load the patch, or the plugin you want, after one
+        ships = self.p("BlueprintShips-SFBGS901.esm", official=True)
+        one, dropped = self.p("ExampleOne.esm"), self.p("ExampleFixStarfield.esm")
+        dropped.dropped = True
+        names = ["BlueprintShips-SFBGS901.esm", "ExampleOne.esm"]
+        for fixed_by, level in (("ExampleFix.esm", "problem"), ("NotHere.esm", "problem"),
+                                ("ExampleFixStarfield.esm", "problem"), (None, "pick-one")):
+            entry = {"plugins": names, "level": level, "note": "Same ship."}
+            if fixed_by:
+                entry["fixed_by"] = fixed_by
+            path = self.write("clashes.json", {"clashes": [entry]})
+            ctx = make_ctx(self.tmp, [one, self.p("ExampleFix.esm"), dropped, ships], clashes=path)
+            clashes.run(ctx, env={})
+            f = [f for f in ctx.report.findings if "Same ship." in f.text][0]
+            self.assertIn("No load order fixes this: the game loads BlueprintShips-SFBGS901.esm after every mod", f.fix)
+            for wrong in ("Make sure", "load it", "Enable", "Rename"):
+                self.assertNotIn(wrong, f.fix, fixed_by)
+            self.assertNotIn("would settle it", f.text)
+        # a BlueprintShips file that is the patch itself does load after the mods
+        path = self.write("clashes.json", {"clashes": [{"plugins": ["ExampleOne.esm"], "level": "problem",
+                                                        "fixed_by": names[0], "note": "Same ship."}]})
+        ctx = make_ctx(self.tmp, [one, ships], clashes=path)
+        clashes.run(ctx, env={})
+        self.assertIn("is settled: BlueprintShips-SFBGS901.esm is enabled", self.texts(ctx, "note")[0])
+
     def test_fix_for_a_patch_whose_name_the_game_drops(self):
         fix = self.p("ExampleFixStarfield.esm")
         fix.dropped = True
