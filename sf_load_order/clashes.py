@@ -1070,12 +1070,7 @@ def _current_state(lo, sc, real, cache):
 def _patch_fix(lo, patch, others, rules, gpos):
     """The fix for an enabled patch that the game doesn't load after all of others (the clash's other plugins)."""
     names = " + ".join(others)
-    needs = [p.name for p in lo.plugins
-             if p.name in others and patch.lower() in {m.lower() for m in p.masters or []}]
     plain = order_check.never_after(patch, others, rules)
-    if needs:
-        return (f"No load order fixes this: {needs[0]} has {patch} as a master, so the game loads {patch} first. Look "
-                "for another patch, or disable one of the clashing plugins.")
     if plain:
         return (f"No load order fixes this: the game loads {patch} with the master plugins, before {' + '.join(plain)}. "
                 "Look for a patch that is a plain plugin (a .esp without the master flag, which no master plugin "
@@ -1090,12 +1085,37 @@ def _patch_fix(lo, patch, others, rules, gpos):
     return fix
 
 
-def _no_order_fix(patch, others):
-    """The fix when the game loads one of others (the clash's other plugins) after every mod (a BlueprintShips file),
-    so no load order helps; else None. patch: the entry's "fixed_by", None for a pick-one entry without one."""
+def _needs(lo, patch, others):
+    """(plugin, master) for the first of others that needs patch: master is patch itself, or the plugin's own master
+    that leads to it. None when none of them does."""
+    masters = {p.name.lower(): p.masters or [] for p in lo.plugins}
+    for o in others:
+        for m in sorted(masters.get(o.lower(), []), key=lambda m: m.lower() != patch.lower()):  # patch itself first
+            todo, seen = [m.lower()], set()
+            while todo:
+                n = todo.pop()
+                if n == patch.lower():
+                    return o, m
+                if n not in seen:
+                    seen.add(n)
+                    todo += [x.lower() for x in masters.get(n, [])]
+    return None
+
+
+def _no_order_fix(lo, patch, others):
+    """The fix when no load order helps, else None: the game loads one of others (the clash's other plugins) after
+    every mod (a BlueprintShips file), or one of them needs the patch, so the patch loads first. patch: the entry's
+    "fixed_by", None for a pick-one entry without one."""
     last = [o for o in others if order_check.is_blueprint(o)]
     if not last:
-        return None
+        need = _needs(lo, patch, others) if patch else None
+        if not need:
+            return None
+        o, m = need
+        return ("No load order fixes this: "
+                + (f"{o} has {patch} as a master, so the game loads {patch} first." if m.lower() == patch.lower() else
+                   f"{o} needs {patch} through its master {m}, so {patch} has to load first.")
+                + " Look for another patch, or disable one of the clashing plugins.")
     return (f"No load order fixes this: the game loads {' + '.join(last)} after every mod, so "
             + (f"{patch} can't load after {'it' if len(last) == 1 else 'them'}. Look" if patch else
                f"{'it' if len(last) == 1 else 'one of them'} always wins. If you don't want that, look")
@@ -1155,7 +1175,7 @@ def read_clashes(ctx, path, accepted, cache):
         settled, extra = None, ""
         # the patch may be one of the entry's own plugins: it settles the clash by loading after the others
         others = [p for p in present if p.lower() != (fb or "").lower()]
-        no_order = (_no_order_fix(real.get(fb.lower(), gone or fb) if fb else None, others)
+        no_order = (_no_order_fix(lo, real.get(fb.lower(), gone or fb) if fb else None, others)
                     if fb or e["level"] == "pick-one" else None)
         if fb:
             if fb.lower() in pos and all(gpos[fb.lower()] > gpos[p.lower()] for p in others):

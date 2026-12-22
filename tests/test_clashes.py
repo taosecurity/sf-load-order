@@ -456,6 +456,23 @@ class ClashFileTests(Base):
         f = self.open_clash([hub, one, fix], "ExampleFix.esp", ["ExampleHub.esm", "ExampleOne.esm"])
         self.assertIn("No load order fixes this: ExampleHub.esm has ExampleFix.esp as a master", f.fix)
 
+    def test_fix_for_a_patch_a_clashing_plugin_needs_through_another_master(self):
+        # 0.5.1 looked one master deep, and said that ExampleHub.esm must load after ExampleOne.esm, which needs it
+        fix, hub, mid, one, two = (self.p(n) for n in ("ExampleFix.esm", "ExampleHub.esm", "ExampleMid.esm",
+                                                       "ExampleOne.esm", "ExampleTwo.esm"))
+        hub.masters, one.masters = ["ExampleFix.esm"], ["ExampleHub.esm"]
+        want = ("No load order fixes this: ExampleOne.esm needs ExampleFix.esm through its master ExampleHub.esm, so "
+                "ExampleFix.esm has to load first.")
+        names = ["ExampleTwo.esm", "ExampleOne.esm"]
+        self.assertIn(want, self.open_clash([fix, hub, one, two], "ExampleFix.esm", names).fix)
+        mid.masters, one.masters = ["examplehub.esm", "ExampleOne.esm"], ["ExampleMid.esm"]  # deeper, and a loop
+        want = want.replace("ExampleHub", "ExampleMid")
+        self.assertIn(want, self.open_clash([fix, hub, mid, one, two], "ExampleFix.esm", names).fix)
+        fix.enabled = False  # a patch that is off: enabling it doesn't help either
+        f = self.open_clash([fix, hub, mid, one, two], "ExampleFix.esm", names)
+        self.assertIn(want, f.fix)
+        self.assertTrue(f.text.endswith("The patch ExampleFix.esm isn't enabled."), f.text)
+
     def test_a_clash_with_a_blueprintships_file_never_asks_for_an_order(self):
         # the game loads these files after every mod: 0.5.1 said to load the patch, or the plugin you want, after one
         ships = self.p("BlueprintShips-SFBGS901.esm", official=True)
