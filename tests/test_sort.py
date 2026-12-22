@@ -171,6 +171,8 @@ class PluginsTxt(Base):
         r = self.rules([{"plugin": "ExampleA.esm", "after": ["NotEnabled.esm"]}])
         _code, _out, j = self.sort("--rules", r)
         self.assertEqual(j["sort"]["inactive_rules"], 1)
+        with open(os.path.join(self.out, "report.txt"), encoding="utf-8") as f:
+            self.assertIn("so it doesn't apply here (sf-load-order rules list shows it)", " ".join(f.read().split()))
         self.assertEqual(self.finding(j, "rule-not-used"), [])
 
     def test_requires_and_incompatible(self):

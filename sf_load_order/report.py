@@ -416,11 +416,11 @@ def _suggested(ctx):
                   f"{_n(vl['score'])}")
         paras.append(s + ".")
         if vl.get("missing"):
-            paras.append(f"LOOT's file doesn't list {_plural(len(vl['missing']), 'plugin')} that load here: "
+            paras.append(f"LOOT's file doesn't list {_plural(len(vl['missing']), 'plugin that loads', 'plugins that load')} here: "
                          f"{', '.join(vl['missing'][:10])}" + (f" and {len(vl['missing']) - 10} more." if
                                                                 len(vl['missing']) > 10 else "."))
         if vl.get("extra"):
-            paras.append(f"LOOT's file lists {_plural(len(vl['extra']), 'plugin')} that don't load here.")
+            paras.append(f"LOOT's file lists {_plural(len(vl['extra']), "plugin that doesn't load", "plugins that don't load")} here.")
     files = res.get("files") or {}
     if files:
         how = files.get("how_to")
@@ -476,7 +476,8 @@ def _sorted(ctx):
     paras = ["Rules used, by source: " + (", ".join(used) if used else "none") + "."]
     if res.get("inactive_rules"):
         paras.append(f"{_plural(res['inactive_rules'], 'rule names', 'rules name')} a plugin that isn't enabled, so "
-                     f"{'it does' if res['inactive_rules'] == 1 else 'they do'}n't apply here (sf-load-order rules list shows them).")
+                     + ("it doesn't apply here (sf-load-order rules list shows it)." if res["inactive_rules"] == 1 else
+                        "they don't apply here (sf-load-order rules list shows them)."))
     lf = res.get("loot_files") or {}
     paras.append("LOOT files read: " + (", ".join(lf.values()) if lf else "none") + ".")
     parts.append(("Rules used", paras, []))

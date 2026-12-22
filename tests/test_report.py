@@ -209,13 +209,16 @@ class CountOfOne(unittest.TestCase):
                         "rules": {"pairs": 1}, "recommend": {}},
                        {"archives": {"pairs": [{"advice": "same"}]},
                         "recommend": {"order": ["Starfield.esm"], "picks": {"applied": [{}]},
-                                      "remaining": [{"fk": "000400:Starfield.esm"}]}},
+                                      "remaining": [{"fk": "000400:Starfield.esm"}],
+                                      "vs_loot": {"file": "loot.txt", "moved_count": 1, "missing": ["A.esm"],
+                                                  "extra": ["B.esm"]}}},
                        mods=[model.Mod("M", True, None, [])])
         text = " ".join(x for s in ("inputs", "archives", "loose", "rules") for x in report._summary_lines(ctx, s))
         text += " ".join(report._suggested(ctx)[0])
         for want in ("1 plugin loads (", "1 mod was read from", "1 archive loads with", "1 pair of plugins shares archive",
                      "1 loose file in Data comes from", "1 pair of mods ships the same loose",
-                     "1 pick from your --picks file was applied", "1 record still loses changes"):
+                     "1 pick from your --picks file was applied", "1 record still loses changes",
+                     "doesn't list 1 plugin that loads here", "lists 1 plugin that doesn't load here"):
             self.assertIn(want, text)
 
     def test_one_more_finding(self):
