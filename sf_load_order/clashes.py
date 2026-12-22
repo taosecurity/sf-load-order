@@ -1116,11 +1116,15 @@ def read_clashes(ctx, path, accepted, cache):
         level = LEVELS[e["level"]]
         fb = e.get("fixed_by")
         settled, extra = None, ""
+        # the patch may be one of the entry's own plugins: it settles the clash by loading after the others
+        others = [p for p in present if p.lower() != (fb or "").lower()]
         if fb:
-            if fb.lower() in pos and all(gpos[fb.lower()] > gpos[p.lower()] for p in present):
-                settled = f"{real[fb.lower()]} is enabled and loads after them"
+            if fb.lower() in pos and all(gpos[fb.lower()] > gpos[p.lower()] for p in others):
+                settled = (f"{real[fb.lower()]} is enabled and loads after "
+                           + ("them" if len(others) == len(present) else "the others"))
             elif fb.lower() in pos:
-                extra = f" The patch {real[fb.lower()]} is enabled but the game doesn't load it after all of them."
+                extra = (f" The patch {real[fb.lower()]} is enabled but the game doesn't load it after all of "
+                         + ("them." if len(others) == len(present) else "the others."))
             else:
                 extra = f" The patch {fb} would settle it, but it isn't enabled."
         current = None
@@ -1148,7 +1152,7 @@ def read_clashes(ctx, path, accepted, cache):
                                                           "settled": True, **({"current": current} if current else {})}))
             continue
         if fb and fb.lower() in pos:
-            fixtext = (f"Make sure {real[fb.lower()]} loads after {names} in the game's load order. If it is a master "
+            fixtext = (f"Make sure {real[fb.lower()]} loads after {' + '.join(others)} in the game's load order. If it is a master "
                        "plugin and any of them is a plain plugin, no list order can do that, because master plugins "
                        "always load first.")
         elif fb:

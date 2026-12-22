@@ -435,6 +435,24 @@ class ClashFileTests(Base):
         self.assertIn("the game doesn't load it after all of them", f.text)
         self.assertIn("Make sure ExampleFix.esm loads after", f.fix)
 
+    def test_fixed_by_can_be_one_of_the_entrys_own_plugins(self):
+        # 0.4.4 compared the patch's place with its own, so such a clash was never settled
+        ps = [self.p("Starfield.esm", official=True), self.p("ExampleOne.esm"), self.p("ExampleTwo.esm")]
+        path = self.write("clashes.json", {"clashes": [
+            {"plugins": ["ExampleOne.esm", "ExampleTwo.esm"], "level": "problem", "fixed_by": "exampletwo.esm",
+             "note": "Two holds the fix."}]})
+        ctx = make_ctx(self.tmp, ps, clashes=path)
+        clashes.run(ctx, env={})
+        f = [f for f in ctx.report.findings if "Two holds the fix." in f.text][0]
+        self.assertEqual(f.level, "note")
+        self.assertIn("settled: ExampleTwo.esm is enabled and loads after the others", f.text)
+        ctx = make_ctx(self.tmp, [ps[0], ps[2], ps[1]], clashes=path)  # the patch first: still open
+        clashes.run(ctx, env={})
+        f = [f for f in ctx.report.findings if "Two holds the fix." in f.text][0]
+        self.assertEqual(f.level, "problem")
+        self.assertIn("the game doesn't load it after all of the others", f.text)
+        self.assertIn("Make sure ExampleTwo.esm loads after ExampleOne.esm in", f.fix)
+
     def test_bad_entries_skipped_others_used(self):
         ps = [self.p("ExampleA.esm"), self.p("ExampleB.esm")]
         path = self.write("clashes.json", [

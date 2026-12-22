@@ -342,7 +342,7 @@ still runs.
 | `level` | yes | `problem`, `caution` or `pick-one` (only one of them should win: reported as a caution). |
 | `note` | yes | A sentence saying what goes wrong. |
 | `min` | no | How many of the plugins must be enabled for the clash to show (default: all of them). |
-| `fixed_by` | no | A patch plugin. When it is enabled and loads after all of them, the clash is reported as settled. |
+| `fixed_by` | no | A patch plugin. When it is enabled and loads after all of them, the clash is reported as settled. It can be one of the `plugins` itself: it then has to load after the others. |
 | `link` | no | A web page about the clash, copied into the report. |
 | `settled_if_current` | no | `{"plugin": "<patch>.esm", "sha256": "<64 hex digits>"}` (`sha256` may be a list). The clash is settled while the enabled plugin has one of these hashes, so a patch you rebuilt shows up as settled and an old build of it doesn't. When the entry's `fixed_by` patch is enabled but loads before one of the plugins, the clash stays open whatever the hash. A bad value skips the entry with a caution. |
 
