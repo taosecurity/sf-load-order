@@ -4,6 +4,23 @@
 
 Five fixes for things 0.5.3 gets wrong: `candidate` under Mod Organizer 2 or Vortex misses the archives of Creations, the advice for some `pick-one` clashes can't be followed, and the three smaller ones below. No command or option is new. See Behavior changes, and "If you used an older version" if you use Mod Organizer 2.
 
+### Example
+
+A made-up load order where ArmorColors.esm has Armor.esm as a master, and your own clash entry says that only one of them should win:
+
+    > .\sf-load-order.cmd --plugins-txt Plugins.txt --data Data --clashes clashes.json --depth light --no-state
+    sf-load-order 0.5.4 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
+    RESULT: 0 problem(s), 1 caution(s), 1 note(s) (report: sf-load-order-report\report.txt)
+
+From report.txt:
+
+    1. [Caution] Known clash (pick-one): Armor.esm + ArmorColors.esm. Both change one armor.
+    Fix: Of these, the game can load only ArmorColors.esm last, because of the plugins' masters and kinds (official,
+    master or plain plugin). Load ArmorColors.esm last to have its version. To have the version of Armor.esm, disable
+    the ones of these that load after it.
+
+0.5.3 said to load the one you want last, or to keep only one of them enabled.
+
 ### Behavior changes
 
 - With Mod Organizer 2 or Vortex, `candidate` also compares the build with the archives of the enabled plugins that no enabled mod ships, such as Creations, so it can report conflicts that 0.5.3 didn't.
