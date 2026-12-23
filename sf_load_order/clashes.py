@@ -1106,6 +1106,33 @@ def _needs(lo, patch, others):
     return None
 
 
+def _can_load_last(lo, n, others, order, rules):
+    """Can a load order make the game load n after others (the clash's other plugins)? Not an official plugin beside
+    a mod, nor one that another of them needs. Else tried with the game's rules (load_rules) on the list order with
+    n, and every plugin that needs n, moved to its end."""
+    if (is_official(n) and not all(is_official(o) for o in others)) or _needs(lo, n, others):
+        return False
+    tail = [n] + [o for o in order if o != n and _needs(lo, n, [o])]
+    keys = order_check.load_keys([o for o in order if o not in tail] + tail, rules)
+    return all(keys[o.lower()] < keys[n.lower()] for o in others)
+
+
+def _pick_fix(lo, present, order, rules):
+    """The fix for a pick-one clash: it names the plugins that the game can load last when it can't load each one."""
+    stuck = [n for n in present if not _can_load_last(lo, n, [o for o in present if o != n], order, rules)]
+    free = [n for n in present if n not in stuck]
+    if not stuck:
+        return ("Pick the one you want to win and load it last (a --picks entry keeps that choice), or keep "
+                "only one of them enabled.")
+    fix = ""
+    if free:
+        fix = (f"Of these, the game can load only {' or '.join(free)} last, because of the plugins' masters and kinds "
+               "(official, master or plain plugin). "
+               + (f"Load {free[0]} last to have its version. " if len(free) == 1 else
+                  "Load the one you want to win last (a --picks entry keeps that choice). "))
+    return fix + f"To have the version of {' or '.join(stuck)}, disable the ones of these that load after it."
+
+
 def _no_order_fix(lo, patch, others):
     """The fix when no load order helps, else None: the game loads one of others (the clash's other plugins) after
     every mod (a BlueprintShips file), or one of them needs the patch, so the patch loads first. patch: the entry's
@@ -1232,8 +1259,7 @@ def read_clashes(ctx, path, accepted, cache):
         elif fb:
             fixtext = f"Enable {fb} and load it after {names}."
         elif e["level"] == "pick-one":
-            fixtext = ("Pick the one you want to win and load it last (a --picks entry keeps that choice), or keep "
-                       "only one of them enabled.")
+            fixtext = _pick_fix(lo, present, order, rules)
         else:
             fixtext = ("Disable one of them, or find a patch. If you've checked it and can live with it, add it to "
                        "your --accept file (a ready entry is in this finding's data).")

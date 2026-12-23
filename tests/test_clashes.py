@@ -507,6 +507,70 @@ class ClashFileTests(Base):
         clashes.run(ctx, env={})
         self.assertIn("is settled: BlueprintShips-SFBGS901.esm is enabled", self.texts(ctx, "note")[0])
 
+    def pick_fix(self, names, plugins):
+        path = self.write("clashes.json", {"clashes": [{"plugins": names, "level": "pick-one", "note": "Same armor."}]})
+        ctx = make_ctx(self.tmp, plugins, clashes=path)
+        clashes.run(ctx, env={})
+        return [f.fix for f in ctx.report.findings if "Same armor." in f.text]
+
+    def test_pick_one_names_only_the_plugins_the_game_can_load_last(self):
+        # 0.5.3 said "load it last, or keep only one of them enabled" for every one of these
+        masters = {"A.esm": [], "B.esm": ["A.esm"], "Mid.esm": ["A.esm"], "Far.esm": ["Mid.esm"], "O.esm": [],
+                   "NeedsD.esm": ["D.esp"], "C.esp": [], "D.esp": []}
+        old = ("Pick the one you want to win and load it last (a --picks entry keeps that choice), or keep only one of "
+               "them enabled.")
+        every = list(masters)
+        for label, names, off, order, last, never in (
+                ("pair", "A.esm B.esm", "", every, "B.esm", "A.esm"),
+                ("pair listed the other way", "B.esm A.esm", "", every, "B.esm", "A.esm"),
+                ("master listed last", "A.esm B.esm", "", every[1:] + every[:1], "B.esm", "A.esm"),
+                ("through a third", "A.esm Far.esm", "", every, "Far.esm", "A.esm"),
+                ("three", "O.esm A.esm B.esm", "", every, "O.esm or B.esm", "A.esm"),
+                ("chain", "A.esm Mid.esm Far.esm", "", every, "Far.esm", "A.esm or Mid.esm"),
+                ("master pair and plain", "A.esm B.esm C.esp", "", every, "C.esp", "A.esm or B.esm"),
+                ("master and plain", "O.esm C.esp", "", every, "C.esp", "O.esm"),
+                ("official", "Starfield.esm O.esm", "", every, "O.esm", "Starfield.esm"),
+                ("plain needed by a master", "O.esm D.esp", "", every, None, None),
+                ("ordinary", "O.esm B.esm", "", every, None, None),
+                ("two plain", "C.esp D.esp", "NeedsD.esm", every, None, None),
+                ("needed by a plugin outside", "A.esm O.esm", "", every, None, None),
+                ("one off", "A.esm B.esm O.esm", "B.esm", every, "", "")):
+            with self.subTest(label):
+                ps = [self.p("Starfield.esm", official=True)]
+                for n in order:
+                    p = self.p(n, enabled=n not in off.split())
+                    p.masters, p.master = ["Starfield.esm"] + masters[n], n.endswith(".esm")
+                    ps.append(p)
+                fixes = self.pick_fix(names.split(), ps)
+                if last is None:
+                    self.assertEqual(fixes, [old])
+                elif not last:
+                    self.assertEqual(fixes, [])  # the clash isn't active
+                else:
+                    [fix] = fixes
+                    self.assertIn(f"Of these, the game can load only {last} last,", fix)
+                    self.assertIn(f"To have the version of {never}, disable the ones of these that load after it.", fix)
+                    self.assertIn("Load the one you want to win last (a --picks entry keeps that choice)."
+                                  if " or " in last else f"Load {last} last to have its version.", fix)
+                    self.assertNotIn("keep only", fix)
+
+    def test_pick_one_with_a_blueprintships_file_keeps_its_own_words(self):
+        one = self.p("O.esm")
+        one.masters, one.master = ["Starfield.esm"], True
+        ships = self.p("BlueprintShips-SFBGS901.esm", official=True)
+        [fix] = self.pick_fix(["O.esm", ships.name], [self.p("Starfield.esm", official=True), one, ships])
+        self.assertEqual(fix, f"No load order fixes this: the game loads {ships.name} after every mod, so it always wins. "
+                              "If you don't want that, look for a version of the clashing mod made for it, or disable "
+                              "one of the clashing plugins.")
+
+    def test_pick_one_with_a_plain_plugin_that_loads_beside_a_third_plugin(self):
+        # Hub.esm needs both, so the game always loads P.esp just before it, and so after A.esm
+        a, p, hub = self.p("A.esm"), self.p("P.esp"), self.p("Hub.esm")
+        a.masters, p.masters, hub.masters = [], [], ["A.esm", "P.esp"]
+        a.master, p.master, hub.master = True, False, True
+        [fix] = self.pick_fix(["A.esm", "P.esp"], [a, p, hub])
+        self.assertIn("Of these, the game can load only P.esp last,", fix)
+
     def test_settled_if_current_naming_a_plugin_whose_name_the_game_drops(self):
         """0.5.2: the text said that the plugin isn't enabled, when it is and the game drops its name."""
         dropped = self.p("ExampleFixStarfield.esm")
