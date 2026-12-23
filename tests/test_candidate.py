@@ -471,6 +471,24 @@ class ManagedCreations(unittest.TestCase):
             self.assertEqual(j["candidate"]["replaced"], ["Build.esm"])
             self.assertEqual(j["candidate"]["mods_checked"], 2)  # ModA and the Creation
 
+    def test_mo2_mod_that_replaces_a_creations_archive(self):
+        """MO2 lays the mods' folders over the game's, so a mod with no plugin of its own can replace a Creation's
+        archive or add one: the build is compared with what the game loads, not with the copy that is hidden."""
+        with tempfile.TemporaryDirectory() as t:
+            data = self.game(t)
+            inst = fixtures.mo2(os.path.join(t, "mo2"), "Default", [
+                ("Low", True, {}), ("High", True, {}), ("Off", False, {}), ("Build-0.9", True, {})])
+            for mod, archive, path in (("Low", "SFBGS901 - Main", "data"), ("High", "SFBGS901 - Main", "mod"),
+                                       ("High", "SFBGS901 - Main01", "docs"), ("Off", "SFBGS901 - Main02", "off"),
+                                       ("Build-0.9", "SFBGS901 - Main", "off")):  # the last: the build's older copy
+                fixtures.ba2(os.path.join(inst, "mods", mod, archive + ".ba2"), {f"scripts\\{path}.pex": b"installed"})
+            prof = os.path.join(inst, "profiles", "Default")
+            fixtures.plugins_txt(os.path.join(prof, "plugins.txt"), [("SFBGS901.esm", True)])
+            with open(os.path.join(prof, "loadorder.txt"), "w", encoding="utf-8") as f:
+                f.write("SFBGS901.esm\n")
+            self.assertEqual(self.run_build(t, data, ["--mo2", inst]),
+                             [("High", 2, ["scripts\\docs.pex", "scripts\\mod.pex"])])
+
 
 class PluginsTxt(unittest.TestCase):
     def test_data_loose_files(self):

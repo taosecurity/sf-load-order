@@ -23,7 +23,7 @@ From report.txt:
 
 ### Behavior changes
 
-- With Mod Organizer 2 or Vortex, `candidate` also compares the build with the archives of the enabled plugins that no enabled mod ships, such as Creations, so it can report conflicts that 0.5.3 didn't.
+- With Mod Organizer 2 or Vortex, `candidate` also compares the build with the archives of the enabled plugins that no enabled mod ships, such as Creations, so it can report conflicts that 0.5.3 didn't. With Mod Organizer 2, when a mod's folder holds an archive that replaces one of those or adds one, the build is compared with the mod's archive.
 - The main run and `sort` refuse an `--out` folder that is one of Vortex's Starfield profile folders (a folder `starfield\profiles\<id>` inside Vortex's own folder that holds `plugins.txt` or `loadorder.txt`), with exit 2, and they write nothing there. So does `from-save` when the folder holds a `plugins.txt`, unless `--format vortex`. `candidate` isn't affected.
 - In report.txt and report.html, the list "Lost changes only a merged patch can keep" is now "Lost changes a merged patch can keep".
 

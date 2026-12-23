@@ -352,8 +352,11 @@ def installed_files(lo, build_names, build_stems=()):
 
 def _plugin_archives(lo, plugins, build_names, out, replaced):
     """Adds the archives, in the game's folders, of the enabled unofficial plugins among plugins to out, with the
-    plugin as their owner; one of the build's own names goes to replaced instead. Returns how many were checked."""
-    view = archives.game_ba2s(lo)  # a plugin and its archives can be in different game folders
+    plugin as their owner; one of the build's own names goes to replaced instead. With MO2, an enabled mod's archive
+    can take the place of one there or add one: then that mod is the owner. Returns how many were checked."""
+    # a plugin and its archives can be in different game folders
+    view = archives.mo2_ba2s(lo, without=replaced) if lo.source == "mo2" else archives.game_ba2s(lo)
+    mods = {m.path: m.name for m in lo.mods or [] if m.path}
     checked = 0
     for p in plugins:
         if not (p.enabled and not p.dropped and not archives.is_official(p) and p.path):
@@ -364,7 +367,7 @@ def _plugin_archives(lo, plugins, build_names, out, replaced):
         checked += 1
         owned, _taken = archives.assign([p], lambda _p: view)
         for full in owned.get(p.name, []):
-            out[("archive", full)] = (p.name, [p.name])
+            out[("archive", full)] = (mods.get(os.path.dirname(full), p.name), [p.name])
     return checked
 
 

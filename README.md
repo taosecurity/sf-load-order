@@ -567,7 +567,8 @@ of this build and is left out of the comparison. A zip whose files all sit in on
 `ShipMod\ShipMod.esm`, with or without a readme beside it) is read as if that folder were Data.
 
 With MO2 or Vortex, the build is compared with each enabled mod's own folder, and with the archives of the enabled
-plugins that no enabled mod ships, such as Creations, in Data and in the Creations folder in Documents (0.5.4). The
+plugins that no enabled mod ships, such as Creations, in Data and in the Creations folder in Documents (0.5.4). With
+MO2, when a mod's folder holds an archive that replaces one of those or adds one, the mod's archive is compared. The
 loose files in those two folders aren't compared, since with Vortex the ones in Data are the mods' own files. When a
 mod's folder holds only a Creation's plugin (a cleaned copy, say), the Creation's own archives aren't compared
 either.

@@ -496,6 +496,16 @@ def _enabled_mods(lo):
     return [m for _i, m in mods]
 
 
+def mo2_ba2s(lo, without=()):
+    """MO2's merged view of the .ba2 files: game_ba2s, then each enabled mod's folder over it by priority. without:
+    names of mods to leave out."""
+    view = game_ba2s(lo)
+    for m in _enabled_mods(lo):
+        if m.name not in without:
+            view.update(ba2s_in(m.path))
+    return view
+
+
 def analyse(lo, cache):
     """Archive overlap for the enabled mod plugins of a LoadOrder. Returns the result dict that run() stores in
     ctx.results["archives"] (keys described in run's docstring)."""
@@ -509,9 +519,7 @@ def analyse(lo, cache):
     game_view = game_ba2s(lo)
 
     if lo.source == "mo2":  # MO2's merged view: the game's folders, then each enabled mod's folder by priority
-        merged = dict(game_view)
-        for m in _enabled_mods(lo):
-            merged.update(ba2s_in(m.path))
+        merged = mo2_ba2s(lo)
         views = {"(mo2)": merged}
 
         def view_key(p):
