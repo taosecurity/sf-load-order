@@ -2,7 +2,7 @@
 
 ## 0.5.4 (not dated yet)
 
-Five fixes for things 0.5.3 gets wrong: `candidate` under Mod Organizer 2 or Vortex misses the archives of Creations, the advice for some `pick-one` clashes can't be followed, and the three smaller ones below. No command or option is new. See Behavior changes, and "If you used an older version" if you ever gave `--out` a Mod Organizer 2 or Vortex profile's folder.
+Six fixes for things 0.5.3 gets wrong: `candidate` under Mod Organizer 2 or Vortex misses the archives of Creations and those in another mod's folder than their plugin, the advice for some `pick-one` clashes can't be followed, and the three smaller ones below. No command or option is new. See Behavior changes, and "If you used an older version" if you ever gave `--out` a Mod Organizer 2 or Vortex profile's folder.
 
 ### Example
 
@@ -23,13 +23,14 @@ From report.txt:
 
 ### Behavior changes
 
-- With Mod Organizer 2 or Vortex, `candidate` also compares the build with the archives of the enabled plugins that no enabled mod ships, such as Creations, so it can report conflicts that 0.5.3 didn't. With Mod Organizer 2, when a mod's folder holds an archive that replaces one of those or adds one, the build is compared with the mod's archive.
+- With Mod Organizer 2 or Vortex, `candidate` also compares the build with the archives of the enabled plugins that no enabled mod ships, such as Creations, and with an archive in one mod's folder that loads with another mod's plugin. So it can report conflicts that 0.5.3 didn't. With Mod Organizer 2, when a mod's folder holds an archive that replaces a Creation's or adds one to it, the build is compared with the mod's archive.
 - The main run and `sort` refuse an `--out` folder that is one of Vortex's Starfield profile folders (a folder `starfield\profiles\<id>` inside Vortex's own folder that holds `plugins.txt` or `loadorder.txt`), with exit 2, and they write nothing there. So does `from-save` when the folder holds a `plugins.txt`, unless `--format vortex`. `candidate` isn't affected.
 - In report.txt and report.html, the list "Lost changes only a merged patch can keep" is now "Lost changes a merged patch can keep".
 
 ### Fixes
 
 - 0.5.2 and 0.5.3 `candidate`, given `--mo2`, don't compare the build with the archives of Creations in the Data folder or in the Creations folder in Documents, and say nothing about it. 0.4.4, 0.5.0 and 0.5.1 miss the ones in the Data folder too. 0.5.3 does the same with a Vortex load order file or profile, and misses a plugin put into Data by hand too. Loose files in those two folders still aren't compared.
+- With Mod Organizer 2 or Vortex, 0.5.3 `candidate` also misses an archive that sits in another mod's folder than the plugin that loads it (a mod with only `ShipPack - Textures.ba2`, say, beside the mod that has ShipPack.esm), and counts that mod as checked.
 - For a `pick-one` clash, 0.5.3 says to load the one you want last, or to keep only one of them enabled, even when the game can't do that, such as when one of them is a master of another. It now names the ones that can load last: "Of these, the game can load only B.esm last, because of the plugins' masters and kinds (official, master or plain plugin). Load B.esm last to have its version. To have the version of A.esm, disable the ones of these that load after it." 0.5.1 and 0.5.2 give the old advice for a master pair too.
 - 0.5.3 says "No load order keeps every change" when a change that is left is only lost to an unchanged copy of the game's record, which a different order keeps, and report.txt says "only a merged patch".
 - With no Data folder found, 0.5.3 reads a LOOT rule about an official file or a Creation as if that file weren't installed, and can report a missing master that you have. Conditions with `active()`, name patterns, and rules about a Creation's `BlueprintShips-` file are still read as they were.

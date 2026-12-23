@@ -305,14 +305,15 @@ def mod_stem(name):
 
 def installed_files(lo, build_names, build_stems=()):
     """({path: [(owner, owner plugins, "loose"|"archive", full path)]}, replaced mod names, mods checked,
-    mods with no folder). Mod managers: each enabled mod's folder (loose files, and the archives its enabled
-    plugins load), then the archives of the enabled plugins no enabled mod ships (such as Creations), from the
-    game's folders; a plain Plugins.txt: the Data folder's loose files and each enabled plugin's archives.
+    mods with no folder). Mod managers: each enabled mod's folder (loose files, and the archives that an enabled
+    plugin of any enabled mod loads), then the archives of the enabled plugins no enabled mod ships (such as
+    Creations), from the game's folders; a plain Plugins.txt: the Data folder's loose files and each enabled plugin's
+    archives.
     A mod is the installed copy of the build (left out) when it ships one of the build's plugins, or when its name,
     id or folder has a build zip's name without the version (a part with no plugin)."""
-    enabled = {n.lower() for n in lo.enabled()}
     stems = {s for s in build_stems if s}
     out, replaced, no_folder, checked = defaultdict(list), [], [], 0
+    held = defaultdict(list)  # {archive name: [(mod, full path)]}
     if lo.mods is not None:
         for m in lo.mods:
             if not m.enabled:
@@ -329,13 +330,14 @@ def installed_files(lo, build_names, build_stems=()):
             _all, lf = loose.mod_files(m.path)
             for p, full in lf.items():
                 out[p].append((m.name, plugs, "loose", full))
-            on = [_Named(p) for p in plugs if p.lower() in enabled]
-            view = archives.ba2s_in(m.path)
-            owned, _taken = archives.assign(on, lambda p: view)
-            for alist in owned.values():
-                for full in alist:
-                    out[("archive", full)] = (m.name, plugs)
+            for n, full in archives.ba2s_in(m.path).items():
+                held[n].append((m, full))
         managed = {p.lower() for m in lo.mods if m.enabled for p in m.plugins or []}
+        for p in lo.enabled():
+            if p.lower() in managed:  # the game loads an archive with its plugin, whichever mods hold the two
+                for n in archives.wanted_names(os.path.splitext(p)[0], held):
+                    for m, full in held.get(n, ()):
+                        out[("archive", full)] = (m.name, list(m.plugins or []) + [p])
         rest = [p for p in lo.plugins if p.name.lower() not in managed]
         checked += _plugin_archives(lo, rest, build_names, out, replaced)
         return out, replaced, checked, no_folder

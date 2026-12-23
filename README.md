@@ -567,11 +567,12 @@ of this build and is left out of the comparison. A zip whose files all sit in on
 `ShipMod\ShipMod.esm`, with or without a readme beside it) is read as if that folder were Data.
 
 With MO2 or Vortex, the build is compared with each enabled mod's own folder, and with the archives of the enabled
-plugins that no enabled mod ships, such as Creations, in Data and in the Creations folder in Documents (0.5.4). With
-MO2, when a mod's folder holds an archive that replaces one of those or adds one, the mod's archive is compared. The
-loose files in those two folders aren't compared, since with Vortex the ones in Data are the mods' own files. When a
-mod's folder holds only a Creation's plugin (a cleaned copy, say), the Creation's own archives aren't compared
-either.
+plugins that no enabled mod ships, such as Creations, in Data and in the Creations folder in Documents (0.5.4). An
+archive in a mod's folder counts when an enabled plugin loads it, also when another mod holds that plugin (0.5.4). With
+MO2, when a mod's folder holds an archive that replaces a Creation's or adds one to it, the mod's archive is
+compared. The loose files in Data and in the Creations folder aren't compared, since with Vortex the ones in Data are
+the mods' own files. When a mod's folder holds only a Creation's plugin (a cleaned copy, say), the Creation's own
+archives aren't compared either.
 
 Example, with a new build of ShipMod, built on the installed CoreTools. The older ShipMod is installed as a mod of
 its own (OldShipMod), so it is left out of the comparison:
@@ -1112,6 +1113,7 @@ These are known and left as they are in 0.5.4, because they need an unusual setu
 - A LOOT condition that is a regular expression can use `..\` parts to look at a file outside the Data folder. It only decides whether a LOOT message or rule applies; nothing from that file is read or shown. The masterlist and userlist are files you chose to trust.
 - A damaged or crafted `.ba2` archive can make the archive check use a lot of memory when it unpacks a record. It runs no code and sends nothing; stop the run and remove the archive.
 - `candidate` copies a zip's top-level `.ba2` and plugin files into its work folder with no size limit, so a crafted zip can fill the disk. Use zips from sources you trust, and delete the work folder afterwards.
+- `candidate` and a mod that replaces a Creation's archive: with MO2, the mod counts as that Creation, so a build that has the Creation as a master gets a caution or a note about the mod, not a problem. With Vortex, the mod's archive in Data goes by the Creation's name, also when the mod is your build's own older copy.
 - No caution is given when the `--mo2` order differs from the profile's files; that needs malformed MO2 files.
 - Drive-letter folder values in a `ModOrganizer.ini` copied to Linux are not refused.
 - A bare `--sf-mod-check sf-mod-check.exe` (a name, not a path) is looked up in the current folder, because you named it.

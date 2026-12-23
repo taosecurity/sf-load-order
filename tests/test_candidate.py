@@ -24,6 +24,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from sf_load_order import candidate, cli, sfmodcheck  # noqa: E402
 from tests import fixtures  # noqa: E402
+from tests.test_vortex_deploy import record  # noqa: E402
 
 
 def run_cli(*argv):
@@ -403,8 +404,8 @@ class ManagedCreations(unittest.TestCase):
     """0.5.3 missed these without a word: with MO2 or Vortex, the archives of enabled plugins no enabled mod ships
     (such as Creations) are compared too, from Data and from the Creations folder in Documents."""
 
-    def run_build(self, t, data, source):
-        z = make_zip(os.path.join(t, "Build-1.0.zip"), {"Build.esm": ("plugin", ("Starfield.esm",)),
+    def run_build(self, t, data, source, masters=("Starfield.esm",)):
+        z = make_zip(os.path.join(t, "Build-1.0.zip"), {"Build.esm": ("plugin", masters),
                                                         "scripts/data.pex": b"build", "scripts/docs.pex": b"build",
                                                         "scripts/off.pex": b"build", "scripts/mod.pex": b"build"})
         out = os.path.join(t, "out")
@@ -488,6 +489,66 @@ class ManagedCreations(unittest.TestCase):
                 f.write("SFBGS901.esm\n")
             self.assertEqual(self.run_build(t, data, ["--mo2", inst]),
                              [("High", 2, ["scripts\\docs.pex", "scripts\\mod.pex"])])
+
+    def split(self, t, mods):
+        """ShipPack.esm in one mod's folder, and its archives in the folders of mods that have no plugin."""
+        fixtures.plugin(os.path.join(mods, "ShipPack", "ShipPack.esm"))
+        for mod, archive, path in (("ShipPack", "ShipPack - Main", "data"), ("Files", "ShipPack - Main01", "docs"),
+                                   ("Off", "ShipPack - Main02", "off"), ("Files", "NotOn - Main", "mod")):
+            fixtures.ba2(os.path.join(mods, mod, archive + ".ba2"), {f"scripts\\{path}.pex": b"installed"})
+
+    SPLIT = [("Files", 1, ["scripts\\docs.pex"]), ("ShipPack", 1, ["scripts\\data.pex"])]
+
+    def test_mo2_archive_in_another_mods_folder_than_its_plugin(self):
+        """0.5.3 missed it without a word: the game loads an archive with its plugin, whichever mods hold the two."""
+        with tempfile.TemporaryDirectory() as t:
+            data, _ = fixtures.game(os.path.join(t, "game"), {})
+            inst = fixtures.mo2(os.path.join(t, "mo2"), "Default", [
+                ("ShipPack", True, {"ShipPack.esm": {}}), ("Files", True, {}), ("Off", False, {})])
+            self.split(t, os.path.join(inst, "mods"))
+            self.assertEqual(self.run_build(t, data, ["--mo2", inst]), self.SPLIT)
+            # a build with ShipPack.esm as its master is built on both of them
+            self.assertEqual(self.run_build(t, data, ["--mo2", inst], ("Starfield.esm", "ShipPack.esm")), [])
+
+    def test_vortex_archive_in_another_mods_folder_than_its_plugin(self):
+        """Vortex's deployment record in Data names the mods that have no plugin."""
+        with tempfile.TemporaryDirectory() as t:
+            data, _ = fixtures.game(os.path.join(t, "game"), {"ShipPack.esm": {}})
+            staging = os.path.join(t, "Staging")
+            self.split(t, staging)
+            record(data, staging, [("ShipPack.esm", "ShipPack"), ("ShipPack - Main.ba2", "ShipPack"),
+                                   ("ShipPack - Main01.ba2", "Files")])
+            lof = fixtures.vortex_loadorder(os.path.join(t, "lo.json"),
+                                            [("Starfield.esm", True), ("ShipPack.esm", True, "ShipPack")])
+            self.assertEqual(self.run_build(t, data, ["--vortex-loadorder", lof, "--vortex-staging", staging]),
+                             self.SPLIT)
+
+    def test_known_limits_of_a_mod_that_replaces_a_creations_archive(self):
+        """README, Known limits: with MO2 the mod counts as the Creation it replaces an archive of (a caution, not a
+        problem, for a build on that Creation), and with Vortex its archive in Data goes by the Creation's name, also
+        when the mod is the build's older copy."""
+        with tempfile.TemporaryDirectory() as t:
+            data = self.game(t)
+            inst = fixtures.mo2(os.path.join(t, "mo2"), "Default", [("High", True, {})])
+            fixtures.ba2(os.path.join(inst, "mods", "High", "SFBGS901 - Main.ba2"), {"scripts\\mod.pex": b"installed"})
+            prof = os.path.join(inst, "profiles", "Default")
+            fixtures.plugins_txt(os.path.join(prof, "plugins.txt"), [("SFBGS901.esm", True)])
+            with open(os.path.join(prof, "loadorder.txt"), "w", encoding="utf-8") as f:
+                f.write("SFBGS901.esm\n")
+            self.assertEqual(self.run_build(t, data, ["--mo2", inst], ("Starfield.esm", "SFBGS901.esm")), [])
+            with open(os.path.join(t, "out", "report.json"), encoding="utf-8") as f:
+                self.assertIn(("High", "master"), [(x["data"].get("mod"), x["data"].get("kind"))
+                                                   for x in json.load(f)["findings"]])
+            staging = os.path.join(t, "Staging")
+            for folder in (data, os.path.join(staging, "Build-0.9")):
+                fixtures.ba2(os.path.join(folder, "SFBGS901 - Main.ba2"), {"scripts\\data.pex": b"older"})
+            record(data, staging, [("SFBGS901 - Main.ba2", "Build-0.9")])
+            lof = fixtures.vortex_loadorder(os.path.join(t, "lo.json"),
+                                            [("Starfield.esm", True), ("SFBGS901.esm", True, None)])
+            self.assertEqual(self.run_build(t, data, ["--vortex-loadorder", lof, "--vortex-staging", staging]),
+                             [("SFBGS901.esm", 1, ["scripts\\data.pex"])])
+            with open(os.path.join(t, "out", "report.json"), encoding="utf-8") as f:
+                self.assertEqual(json.load(f)["candidate"]["replaced"], ["Build-0.9"])
 
 
 class PluginsTxt(unittest.TestCase):
