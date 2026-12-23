@@ -30,7 +30,7 @@ import zlib
 
 from . import log
 from . import order as order_check
-from .inputs import _addon_name, is_official
+from .inputs import CREATION_RE, _addon_name, is_official
 from .model import Finding
 
 SECTION = "clashes"
@@ -776,6 +776,8 @@ class Env:
             return sorted(win.values())
         if not parent and leaf.lower() in self.paths:
             return [self.paths[leaf.lower()]]
+        if not self.data and not parent and (is_official(leaf) or CREATION_RE.match(leaf)):
+            return None  # it lives in Data, which wasn't found: the mod folders say nothing about it
         if not self.roots:
             return None
         for root in self.roots:

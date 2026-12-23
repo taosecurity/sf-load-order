@@ -195,6 +195,17 @@ class Mo2ConditionTests(unittest.TestCase):
     def env(self, source):
         return clashes.Env(LoadOrder(source, data=self.data, plugins=[], mods=self.mods))
 
+    def test_an_official_file_or_creation_without_a_data_folder_cant_be_told(self):
+        """0.5.3: with MO2 and no Data folder found, a LOOT requirement on an official file or a Creation said
+        "isn't installed"."""
+        e = clashes.Env(LoadOrder("mo2", data=None, plugins=[], mods=self.mods))
+        for name in ("ShatteredSpace.esm", "Constellation.esm", "SFBGS901.esm", "sfta01.ESM"):
+            with self.subTest(name):
+                self.assertIsNone(e.find(name))
+                self.assertIsNone(clashes.evaluate(f'not file("{name}")', e)[0])
+        self.assertEqual(e.find("GoneMod.esm"), [])  # a mod's file: the mod folders were looked in
+        self.assertEqual(self.env("mo2").find("SFBGS901.esm"), [])  # Data was found, and it isn't there
+
     def test_mo2_mod_folders_searched(self):
         e = self.env("mo2")
         ev = lambda c: clashes.evaluate(c, e)[0]  # noqa: E731
