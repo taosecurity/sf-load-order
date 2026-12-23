@@ -400,8 +400,8 @@ def _suggested(ctx):
     if res.get("remaining"):
         n = len(recommend.by_record(res["remaining"]))
         paras.append(f"{_plural(n, 'record')} still {'loses' if n == 1 else 'lose'} changes under the "
-                     "suggested order; only a merged patch keeps both sides.")
-        folds.append(("Lost changes only a merged patch can keep", res["remaining"]))
+                     "suggested order; a merged patch keeps both sides.")
+        folds.append(("Lost changes a merged patch can keep", res["remaining"]))
     vl = res.get("vs_loot")
     if vl is None:
         paras.append("No LOOT order was compared (pass --loot-order with a Plugins.txt that LOOT sorted to "
@@ -793,7 +793,7 @@ LEFT_OUT = {
     "records": "The lost records with their field values are left out; they are in sf-mod-check's conflicts.json "
                "(results.records.file) and in report.html.",
     "clashes": "The LOOT messages and clash entries are the findings themselves; the raw masterlist is left out.",
-    "recommend": "The full recommended order is the top-level \"recommended\" key; the records only a merged patch "
+    "recommend": "The full recommended order is the top-level \"recommended\" key; the records a merged patch "
                  "can fix are counted here and listed (up to 100) in the recommend finding's data.",
 }
 

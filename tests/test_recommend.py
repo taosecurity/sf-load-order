@@ -226,7 +226,7 @@ class Scoring(Base):
             self.assertEqual({x["edid"]: x["creation"] for x in note.data["records"]},
                              {"DlcNpc": False, "CreationNpc": True})
             self.assertEqual({x["official"] for x in note.data["records"]}, {True})
-            # the folded lists: "Lost changes only a merged patch can keep" and "Lost change entries"
+            # the folded lists: "Lost changes a merged patch can keep" and "Lost change entries"
             for items in (r["remaining"], ctx.results["records"]["lost"]):
                 got = {x["edid"]: report._item_text(x) for x in items}
                 self.assertEqual(got["CreationNpc"], f"Npc CreationNpc: {both} (fields: keywords)")
@@ -267,7 +267,7 @@ class Scoring(Base):
         self.assertEqual([(t, len(xs)) for t, xs in report._data_lists(note)], [("Lost change entries", 2)])
         paras, _, folds = report._suggested(ctx)
         self.assertTrue(any(x.startswith("1 record still loses changes") for x in paras), paras)
-        self.assertEqual({t: len(xs) for t, xs in folds}, {"Lost changes only a merged patch can keep": 2})
+        self.assertEqual({t: len(xs) for t, xs in folds}, {"Lost changes a merged patch can keep": 2})
         self.assertEqual(report._results_summary(ctx)["recommend"]["remaining"], 1)
         self.assertIn("includes 1 record(s) a Creation changes", ctx.results["records"]["plugins"]["a.esm"]["why"])
         # the list of entries leaves the navmesh info map out, as the summary line's count does
@@ -335,6 +335,33 @@ class Scoring(Base):
                                      {"A.esm": ["Starfield.esm", "SFBGS022.esm"]},
                                      creations=("SFBGS021.esm", "SFBGS022.esm"))
         self.assertEqual((len(notes), len(r["remaining"])), (1, 1))
+
+    def test_an_unchanged_copy_that_is_left_drops_the_no_order_claim(self):
+        """0.5.3: with a mod after a Creation and only an unchanged copy of the game's record in it, the note said that
+        no load order keeps every change, and report.txt that only a merged patch keeps both sides. With the Creation
+        later, nothing is lost."""
+        npc = "Npc", True
+        game = lost("000500:Starfield.esm", "SFBGS021.esm", "A.esm", [field("Keywords")], *npc, "Copied")
+        real = lost("000600:Starfield.esm", "SFBGS021.esm", "A.esm", [field("Keywords")], *npc, "Changed")
+        copy = {"Plugin": "a.esm", "formKey": "000500:Starfield.esm", "RecordType": "Npc", "EditorID": "Copied"}
+        for label, entries, claims in (("a copy alone", [game], False), ("a copy beside a conflict", [game, real], False),
+                                       ("a conflict alone", [real], True)):
+            with self.subTest(label):
+                lo = make_lo(["SFBGS021.esm", "A.esm"])
+                p = fixtures.conflicts_json(
+                    os.path.join(self.t, "conflicts.json"),
+                    [(n, n == "SFBGS021.esm", ["Starfield.esm"]) for n in lo.enabled()],
+                    lost=entries, itms=[copy] if game in entries else [])
+                ctx, st, r = self.run_rec(lo, records.analyse(records.load(p)[0], lo))
+                [note] = [f for f in ctx.report.findings if "merged patch" in f.text]
+                lead = "No load order keeps every change: " if claims else ""
+                self.assertTrue(note.text.startswith(f"{lead}{len(entries)} record(s) still lose changes under the "
+                                                     "recommended order. A merged patch would keep"), note.text)
+                paras, _, folds = report._suggested(ctx)
+                [para] = [x for x in paras if "still lose" in x]
+                self.assertTrue(para.endswith("suggested order; a merged patch keeps both sides."), para)
+                self.assertEqual([t for t, _ in folds], ["Lost changes a merged patch can keep"])
+        self.assertNotIn("only a merged patch", report.LEFT_OUT["recommend"])
 
     def test_an_unchanged_copy_and_a_creation_that_is_off(self):
         """An old --conflicts file can name a Creation that is off now: the entry stays, and nothing stops."""

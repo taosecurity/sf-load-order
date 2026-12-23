@@ -807,7 +807,9 @@ def run(ctx):
                 f"its {QUEST}, which can stop a quest or an NPC from appearing there, so see which one loads later"]
                if shared else []))
         imp = f" The important part: {imp}." if imp else ""
-        _add(ctx, "note", f"No load order keeps every change: {len(recs)} record(s) still lose changes under the "
+        # an unchanged copy that is left (the Creation loads first): with the Creation later, nothing of it is lost
+        lead = "" if any(r.get("carried_from_game") for r in remaining) else "No load order keeps every change: "
+        _add(ctx, "note", f"{lead}{len(recs)} record(s) still lose changes under the "
                           f"recommended order. A merged patch would keep both sides' changes.{imp} The most important: "
                           f"{names}" + (f"; and {len(recs) - 8} more." if len(recs) > 8 else "."),
              "Make one merged patch for these records (in xEdit or another patch tool), load it after every plugin "
