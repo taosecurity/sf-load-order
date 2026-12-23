@@ -561,23 +561,40 @@ class ManagedCreations(unittest.TestCase):
             inst = self.mo2_order(t, [("Cleaned", True, {"SFBGS901.esm": {}})], {}, ["SFBGS901.esm"])
             self.assertEqual(self.run_build(t, data, ["--mo2", inst]), [("SFBGS901.esm", 1, ["scripts\\data.pex"])])
 
-    def test_mod_with_only_an_archive_of_the_build_is_its_older_copy(self):
-        """Whatever the mod is called: here a part with no plugin, beside the older copy that has the plugin."""
+    def test_mod_that_holds_an_archive_of_the_build(self):
+        """That archive isn't compared (it loads with the build's plugin), but the mod's other files are, and the mod
+        isn't left out as the build's older copy: it can be another author's, or MO2's Overwrite folder."""
         with tempfile.TemporaryDirectory() as t:
             data, _ = fixtures.game(os.path.join(t, "game"), {"Build.esm": {}})
             archives = {("OldBuild", "Build - Main"): "data", ("Its textures", "Build - Main01"): "docs"}
             inst = self.mo2_order(t, [("OldBuild", True, {"Build.esm": {}}), ("Its textures", True, {})], archives,
                                   ["Build.esm"])
             staging = os.path.join(inst, "mods")
+            os.makedirs(os.path.join(staging, "Its textures", "scripts"))
+            with open(os.path.join(staging, "Its textures", "scripts", "off.pex"), "wb") as f:
+                f.write(b"installed")
             record(data, staging, [("Build.esm", "OldBuild"), ("Build - Main.ba2", "OldBuild"),
-                                   ("Build - Main01.ba2", "Its textures")])
+                                   ("Build - Main01.ba2", "Its textures"), ("scripts\\off.pex", "Its textures")])
             lof = fixtures.vortex_loadorder(os.path.join(t, "lo.json"),
                                             [("Starfield.esm", True), ("Build.esm", True, "OldBuild")])
             for source in (["--mo2", inst], ["--vortex-loadorder", lof, "--vortex-staging", staging]):
                 with self.subTest(source[0]):
-                    self.assertEqual(self.run_build(t, data, source), [])
+                    self.assertEqual(self.run_build(t, data, source), [("Its textures", 1, ["scripts\\off.pex"])])
                     with open(os.path.join(t, "out", "report.json"), encoding="utf-8") as f:
-                        self.assertEqual(sorted(json.load(f)["candidate"]["replaced"]), ["Its textures", "OldBuild"])
+                        self.assertEqual(json.load(f)["candidate"]["replaced"], ["OldBuild"])
+
+    def test_known_limit_archive_that_loads_with_a_master_of_the_build(self):
+        """README, Known limits: the mod counts as the plugin its archive loads with, so a build that has that plugin
+        as a master gets a note or a caution about the mod, not a problem."""
+        with tempfile.TemporaryDirectory() as t:
+            data, _ = fixtures.game(os.path.join(t, "game"), {})
+            inst = self.mo2_order(t, [("ShipPack", True, {"ShipPack.esm": {}}), ("Files", True, {})],
+                                  {("ShipPack", "ShipPack - Main"): "other", ("Files", "ShipPack - Main01"): "data"},
+                                  ["ShipPack.esm"])
+            self.assertEqual(self.run_build(t, data, ["--mo2", inst], ("Starfield.esm", "ShipPack.esm")), [])
+            with open(os.path.join(t, "out", "report.json"), encoding="utf-8") as f:
+                self.assertIn(("Files", "master"), [(x["data"].get("mod"), x["data"].get("kind"))
+                                                    for x in json.load(f)["findings"]])
 
     def test_known_limit_archive_with_an_official_files_name(self):
         """README, Known limits: a mod's replacement for one of the game's own archives isn't compared."""

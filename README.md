@@ -563,8 +563,9 @@ build (one plugin each). It uses the same load order options as a normal run and
 `report.html` and `report.json` to `--out`. It only reads the zips; the copies it needs go to `<out>\work\candidate`.
 A mod that already holds a plugin with the same name as one of the build's, or whose name is a build zip's name
 with another version (such as `ShipMod-Loose-0.2.0` for `ShipMod-Loose-0.3.0.zip`), is taken to be the older copy
-of this build and is left out of the comparison. So is a mod that has no plugin and holds an archive that loads with
-one of the build's plugins (such as `ShipMod - Textures.ba2`) (0.5.4). A zip whose files all sit in one folder of their own (such as
+of this build and is left out of the comparison. An installed archive that loads with one of the build's plugins (such
+as `ShipMod - Textures.ba2`) isn't compared either, whichever mod holds it; that mod's other files are. A zip whose
+files all sit in one folder of their own (such as
 `ShipMod\ShipMod.esm`, with or without a readme beside it) is read as if that folder were Data.
 
 With MO2 or Vortex, the build is compared with each enabled mod's own folder, and with the archives of the enabled
@@ -1115,7 +1116,7 @@ These are known and left as they are in 0.5.4, because they need an unusual setu
 - A LOOT condition that is a regular expression can use `..\` parts to look at a file outside the Data folder. It only decides whether a LOOT message or rule applies; nothing from that file is read or shown. The masterlist and userlist are files you chose to trust.
 - A damaged or crafted `.ba2` archive can make the archive check use a lot of memory when it unpacks a record. It runs no code and sends nothing; stop the run and remove the archive.
 - `candidate` copies a zip's top-level `.ba2` and plugin files into its work folder with no size limit, so a crafted zip can fill the disk. Use zips from sources you trust, and delete the work folder afterwards.
-- `candidate` and a mod that replaces a Creation's archive: with MO2, the mod counts as that Creation, so a build that has the Creation as a master gets a caution or a note about the mod, not a problem. With Vortex, the mod's archive in Data goes by the Creation's name, also when the mod is your build's own older copy.
+- `candidate` and a mod whose archive loads with a Creation or with another mod's plugin: the mod counts as that plugin too, so a build that has the plugin as a master gets a caution or a note about the mod, not a problem. With Vortex, a mod's archive that loads with a Creation is read only from Data, so it isn't compared when it isn't deployed; there it goes by the Creation's name, also when the mod is your build's own older copy.
 - `candidate` doesn't compare the build with a mod's archive that takes the place of one of the game's own (such as `Starfield - Textures01.ba2` in a mod's folder), and that mod still counts as checked.
 - No caution is given when the `--mo2` order differs from the profile's files; that needs malformed MO2 files.
 - Drive-letter folder values in a `ModOrganizer.ini` copied to Linux are not refused.

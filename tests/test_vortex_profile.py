@@ -247,18 +247,21 @@ class Deployed(Base):
 
     def test_other_profile_candidate_compares_its_creations_archives(self):
         """0.5.4: the archive of a Creation in Data is compared, the archives of the deployed profile's mods there
-        aren't (ModB isn't in this profile, and ModA's staging folder has no archive), and the caution says so."""
+        aren't (ModB isn't in this profile, and ModA's staging folder has no archive), and the caution says so.
+        README, Known limits: a mod's archive that loads with a Creation is read only from Data, so ModC's isn't
+        compared here."""
         fixtures.plugin(os.path.join(self.data, "SFBGS901.esm"), masters=["Starfield.esm"])
         for folder, plugin, path in ((self.data, "SFBGS901", "creation"), (self.data, "ModA", "moda"),
                                      (self.data, "ModB", "modb"),
                                      (os.path.join(self.staging, "modc-3"), "ModC", "modc")):
             fixtures.ba2(os.path.join(folder, plugin + " - Main.ba2"), {f"scripts\\{path}.pex": b"installed"})
+        fixtures.ba2(os.path.join(self.staging, "modc-3", "SFBGS901 - Main01.ba2"), {"scripts\\limit.pex": b"installed"})
         self.export_set("20261102-100000", [("Starfield.esm", True), ("SFBGS901.esm", True, None),
                                             ("ModA.esm", True, "moda-1"), ("ModC.esm", True, "modc-3")],
                         [("moda-1", True, ["ModA.esm"]), ("modc-3", True, ["ModC.esm"])])
         build = os.path.join(self.t, "Build-1.0.zip")
         with zipfile.ZipFile(build, "w") as zf:
-            for path in ("creation", "moda", "modb", "modc"):
+            for path in ("creation", "moda", "modb", "modc", "limit"):
                 zf.writestr(f"scripts/{path}.pex", b"build")
         out = os.path.join(self.t, "out")
         with mock.patch.dict(os.environ, self.env), contextlib.redirect_stdout(io.StringIO()) as text, \
