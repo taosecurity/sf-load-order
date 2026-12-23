@@ -563,16 +563,18 @@ build (one plugin each). It uses the same load order options as a normal run and
 `report.html` and `report.json` to `--out`. It only reads the zips; the copies it needs go to `<out>\work\candidate`.
 A mod that already holds a plugin with the same name as one of the build's, or whose name is a build zip's name
 with another version (such as `ShipMod-Loose-0.2.0` for `ShipMod-Loose-0.3.0.zip`), is taken to be the older copy
-of this build and is left out of the comparison. A zip whose files all sit in one folder of their own (such as
+of this build and is left out of the comparison. So is a mod that has no plugin and holds an archive that loads with
+one of the build's plugins (such as `ShipMod - Textures.ba2`) (0.5.4). A zip whose files all sit in one folder of their own (such as
 `ShipMod\ShipMod.esm`, with or without a readme beside it) is read as if that folder were Data.
 
 With MO2 or Vortex, the build is compared with each enabled mod's own folder, and with the archives of the enabled
 plugins that no enabled mod ships, such as Creations, in Data and in the Creations folder in Documents (0.5.4). An
 archive in a mod's folder counts when an enabled plugin loads it, also when another mod holds that plugin (0.5.4). With
-MO2, when a mod's folder holds an archive that replaces a Creation's or adds one to it, the mod's archive is
-compared. The loose files in Data and in the Creations folder aren't compared, since with Vortex the ones in Data are
-the mods' own files. When a mod's folder holds only a Creation's plugin (a cleaned copy, say), the Creation's own
-archives aren't compared either.
+MO2, the build is compared with the one copy of each archive that MO2 gives the game: the copy of the mod with the
+highest priority, else the one in the game's folders (0.5.4). With Vortex, every enabled mod's copy is compared, also
+one that another mod's copy replaces. The loose files in Data and in the Creations folder aren't compared, since with
+Vortex the ones in Data are the mods' own files. With Vortex, when a mod's folder holds only a Creation's plugin (a
+cleaned copy, say), the Creation's own archives aren't compared either.
 
 Example, with a new build of ShipMod, built on the installed CoreTools. The older ShipMod is installed as a mod of
 its own (OldShipMod), so it is left out of the comparison:
@@ -1114,6 +1116,7 @@ These are known and left as they are in 0.5.4, because they need an unusual setu
 - A damaged or crafted `.ba2` archive can make the archive check use a lot of memory when it unpacks a record. It runs no code and sends nothing; stop the run and remove the archive.
 - `candidate` copies a zip's top-level `.ba2` and plugin files into its work folder with no size limit, so a crafted zip can fill the disk. Use zips from sources you trust, and delete the work folder afterwards.
 - `candidate` and a mod that replaces a Creation's archive: with MO2, the mod counts as that Creation, so a build that has the Creation as a master gets a caution or a note about the mod, not a problem. With Vortex, the mod's archive in Data goes by the Creation's name, also when the mod is your build's own older copy.
+- `candidate` doesn't compare the build with a mod's archive that takes the place of one of the game's own (such as `Starfield - Textures01.ba2` in a mod's folder), and that mod still counts as checked.
 - No caution is given when the `--mo2` order differs from the profile's files; that needs malformed MO2 files.
 - Drive-letter folder values in a `ModOrganizer.ini` copied to Linux are not refused.
 - A bare `--sf-mod-check sf-mod-check.exe` (a name, not a path) is looked up in the current folder, because you named it.

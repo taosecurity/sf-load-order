@@ -465,8 +465,9 @@ class ManagedCreations(unittest.TestCase):
             fixtures.plugins_txt(os.path.join(prof, "plugins.txt"), on)
             with open(os.path.join(prof, "loadorder.txt"), "w", encoding="utf-8") as f:
                 f.write("".join(n + "\n" for n, _on in on))
+            # ModA's folder has no archive, so the game loads the one in Data
             self.assertEqual(self.run_build(t, data, ["--mo2", inst]),
-                             [("SFBGS901.esm", 1, ["scripts\\data.pex"])])
+                             [("ModA.esm", 1, ["scripts\\mod.pex"]), ("SFBGS901.esm", 1, ["scripts\\data.pex"])])
             with open(os.path.join(t, "out", "report.json"), encoding="utf-8") as f:
                 j = json.load(f)
             self.assertEqual(j["candidate"]["replaced"], ["Build.esm"])
@@ -522,6 +523,68 @@ class ManagedCreations(unittest.TestCase):
                                             [("Starfield.esm", True), ("ShipPack.esm", True, "ShipPack")])
             self.assertEqual(self.run_build(t, data, ["--vortex-loadorder", lof, "--vortex-staging", staging]),
                              self.SPLIT)
+
+    def mo2_order(self, t, mods, archives, on):
+        """An MO2 instance with these mods (lowest priority first), {(mod, archive): script name} and plugin order."""
+        inst = fixtures.mo2(os.path.join(t, "mo2"), "Default", mods)
+        for (mod, archive), path in archives.items():
+            fixtures.ba2(os.path.join(inst, "mods", mod, archive + ".ba2"), {f"scripts\\{path}.pex": b"installed"})
+        prof = os.path.join(inst, "profiles", "Default")
+        fixtures.plugins_txt(os.path.join(prof, "plugins.txt"), [(n, True) for n in on])
+        with open(os.path.join(prof, "loadorder.txt"), "w", encoding="utf-8") as f:
+            f.write("".join(n + "\n" for n in on))
+        return inst
+
+    def test_mo2_archive_hidden_by_a_mod_of_higher_priority(self):
+        """MO2 gives the game one copy of each archive name, so the build is compared with that one only."""
+        for order, want in ((("Files", "ShipPack"), [("ShipPack", 1, ["scripts\\data.pex"])]),
+                            (("ShipPack", "Files"), [("Files", 1, ["scripts\\docs.pex"])])):
+            with self.subTest(order), tempfile.TemporaryDirectory() as t:
+                data, _ = fixtures.game(os.path.join(t, "game"), {})
+                inst = self.mo2_order(t, [(m, True, {"ShipPack.esm": {}} if m == "ShipPack" else {}) for m in order],
+                                      {("ShipPack", "ShipPack - Main"): "data", ("Files", "ShipPack - Main"): "docs"},
+                                      ["ShipPack.esm"])
+                self.assertEqual(self.run_build(t, data, ["--mo2", inst]), want)
+
+    def test_mo2_build_on_a_mod_that_also_replaces_a_creations_archive(self):
+        """The build has the mod's own plugin as a master, so it is built on that mod: no problem."""
+        with tempfile.TemporaryDirectory() as t:
+            data = self.game(t)
+            inst = self.mo2_order(t, [("ModA", True, {"ModA.esm": {}})], {("ModA", "SFBGS901 - Main"): "mod"},
+                                  ["SFBGS901.esm", "ModA.esm"])
+            self.assertEqual(self.run_build(t, data, ["--mo2", inst], ("Starfield.esm", "ModA.esm")), [])
+
+    def test_mo2_mod_with_only_a_creations_plugin(self):
+        """A cleaned copy of a Creation's plugin: the game still loads the Creation's archive from Data."""
+        with tempfile.TemporaryDirectory() as t:
+            data = self.game(t)
+            inst = self.mo2_order(t, [("Cleaned", True, {"SFBGS901.esm": {}})], {}, ["SFBGS901.esm"])
+            self.assertEqual(self.run_build(t, data, ["--mo2", inst]), [("SFBGS901.esm", 1, ["scripts\\data.pex"])])
+
+    def test_mod_with_only_an_archive_of_the_build_is_its_older_copy(self):
+        """Whatever the mod is called: here a part with no plugin, beside the older copy that has the plugin."""
+        with tempfile.TemporaryDirectory() as t:
+            data, _ = fixtures.game(os.path.join(t, "game"), {"Build.esm": {}})
+            archives = {("OldBuild", "Build - Main"): "data", ("Its textures", "Build - Main01"): "docs"}
+            inst = self.mo2_order(t, [("OldBuild", True, {"Build.esm": {}}), ("Its textures", True, {})], archives,
+                                  ["Build.esm"])
+            staging = os.path.join(inst, "mods")
+            record(data, staging, [("Build.esm", "OldBuild"), ("Build - Main.ba2", "OldBuild"),
+                                   ("Build - Main01.ba2", "Its textures")])
+            lof = fixtures.vortex_loadorder(os.path.join(t, "lo.json"),
+                                            [("Starfield.esm", True), ("Build.esm", True, "OldBuild")])
+            for source in (["--mo2", inst], ["--vortex-loadorder", lof, "--vortex-staging", staging]):
+                with self.subTest(source[0]):
+                    self.assertEqual(self.run_build(t, data, source), [])
+                    with open(os.path.join(t, "out", "report.json"), encoding="utf-8") as f:
+                        self.assertEqual(sorted(json.load(f)["candidate"]["replaced"]), ["Its textures", "OldBuild"])
+
+    def test_known_limit_archive_with_an_official_files_name(self):
+        """README, Known limits: a mod's replacement for one of the game's own archives isn't compared."""
+        with tempfile.TemporaryDirectory() as t:
+            data = self.game(t)
+            inst = self.mo2_order(t, [("HD", True, {})], {("HD", "Starfield - Main"): "mod"}, ["SFBGS901.esm"])
+            self.assertEqual(self.run_build(t, data, ["--mo2", inst]), [("SFBGS901.esm", 1, ["scripts\\data.pex"])])
 
     def test_known_limits_of_a_mod_that_replaces_a_creations_archive(self):
         """README, Known limits: with MO2 the mod counts as the Creation it replaces an archive of (a caution, not a
