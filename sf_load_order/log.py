@@ -80,9 +80,10 @@ def mo2_profile(folder):
 def vortex_profile(folder):
     """Is this folder one of Vortex's Starfield profiles (<Vortex's folder>/starfield/profiles/<id>)? Vortex keeps the
     profile's plugins.txt and loadorder.txt there and copies them back to the game when you switch to it."""
+    if not any(os.path.exists(os.path.join(folder, n)) for n in ("plugins.txt", "loadorder.txt")):
+        return False  # asked first: realpath raises on some paths that can't exist
     parts = os.path.realpath(folder).lower().replace("\\", "/").rstrip("/").split("/")
-    return (len(parts) > 4 and parts[-4].startswith("vortex") and parts[-3:-1] == ["starfield", "profiles"]
-            and any(os.path.exists(os.path.join(folder, n)) for n in ("plugins.txt", "loadorder.txt")))
+    return len(parts) > 4 and parts[-4].startswith("vortex") and parts[-3:-1] == ["starfield", "profiles"]
 
 
 def out_refusal(args, env=None):
