@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.4 (not dated yet)
+## 0.5.4 (2026-12-22)
 
 Six fixes for things 0.5.3 gets wrong: `candidate` under Mod Organizer 2 or Vortex misses the archives of Creations and those in another mod's folder than their plugin, the advice for some `pick-one` clashes can't be followed, and the three smaller ones below. No command or option is new. See Behavior changes, and "If you used an older version" if you ever gave `--out` a Mod Organizer 2 or Vortex profile's folder.
 

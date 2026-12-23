@@ -1,5 +1,15 @@
 # sf-load-order: audits
 
+## Release review of 0.5.4 (2026-12-22)
+
+- Code review (`/code-review high`, Opus) of the release diff, public v0.5.3 to commit cb3b4c4, in six rounds. It also listed the problems it rated as older than this release or as small. The rounds had 10, 12, 9, 11, 11 and 5 findings, with 2, 1, 3, 2, 1 and 0 blocking, 9 in all. Each was fixed before the next round, and each fix in the code has a test that fails without it. Round 6 on cb3b4c4 was clean (0 blocking, 5 findings kept).
+- Eight of the nine were about `candidate` and the archives it compares with under Mod Organizer 2 or Vortex, the main fix of this release. Round 1: it read a Creation's archive in the game's folders when a mod's copy takes its place. Round 2: it missed an archive in another mod's folder than its plugin, which 0.5.3 misses too. The other six were in what those fixes added: a hidden copy reported as a conflict, two about the build's older copy, one about another mod's files left out as if they were that older copy, and two sentences that were wrong (one in the README, one in a note of the report).
+- The ninth was in the changelog: it promised more about LOOT rules with no Data folder than the fix does. It now says which rules are read as before.
+- No blocking finding was in the code of the other four fixes.
+- Security review (`/security-review`, Opus) of the same diff, round 1 on cb3b4c4: clean (0 findings). It read the code and ran nothing. It checked that the new refusal of a Vortex profile folder for `--out` only adds to the older refusals and comes before any order file or report is written, that the archive lookup in `candidate` only opens files that a folder listing returned (a plugin's name is never joined to a folder), that the new text is escaped in report.html, and that the programs the tool starts get no new arguments.
+- Findings that don't block (edge cases and wording) were kept as ideas for a later version, or are named under Known limits in the README.
+- Only docs changed after cb3b4c4: the date in CHANGELOG.md and this section.
+
 ## Release review of 0.5.3 (2026-12-22)
 
 - Code review (`/code-review high`, Opus) of the release diff, public v0.5.2 to commit 582c164, in six rounds. It also listed the problems it rated as older than this release or as small. The rounds had 11, 12, 11, 8, 6 and 5 findings, with 6, 6, 2, 1, 1 and 0 blocking, 16 in all. Each was fixed, or its code was taken out, before the next round. Round 6 on 582c164 was clean (0 blocking, 5 findings kept).
