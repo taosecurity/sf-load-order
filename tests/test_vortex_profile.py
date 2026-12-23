@@ -249,19 +249,20 @@ class Deployed(Base):
         """0.5.4: the archive of a Creation in Data is compared, the archives of the deployed profile's mods there
         aren't (ModB isn't in this profile, and ModA's staging folder has no archive), and the caution says so.
         README, Known limits: a mod's archive that loads with a Creation is read only from Data, so ModC's isn't
-        compared here."""
+        compared here, and one that a mod of the deployed profile put there is (SFBGS901 - Main01.ba2, ModB's)."""
         fixtures.plugin(os.path.join(self.data, "SFBGS901.esm"), masters=["Starfield.esm"])
         for folder, plugin, path in ((self.data, "SFBGS901", "creation"), (self.data, "ModA", "moda"),
                                      (self.data, "ModB", "modb"),
                                      (os.path.join(self.staging, "modc-3"), "ModC", "modc")):
             fixtures.ba2(os.path.join(folder, plugin + " - Main.ba2"), {f"scripts\\{path}.pex": b"installed"})
         fixtures.ba2(os.path.join(self.staging, "modc-3", "SFBGS901 - Main01.ba2"), {"scripts\\limit.pex": b"installed"})
+        fixtures.ba2(os.path.join(self.data, "SFBGS901 - Main01.ba2"), {"scripts\\other.pex": b"installed"})
         self.export_set("20261102-100000", [("Starfield.esm", True), ("SFBGS901.esm", True, None),
                                             ("ModA.esm", True, "moda-1"), ("ModC.esm", True, "modc-3")],
                         [("moda-1", True, ["ModA.esm"]), ("modc-3", True, ["ModC.esm"])])
         build = os.path.join(self.t, "Build-1.0.zip")
         with zipfile.ZipFile(build, "w") as zf:
-            for path in ("creation", "moda", "modb", "modc", "limit"):
+            for path in ("creation", "moda", "modb", "modc", "limit", "other"):
                 zf.writestr(f"scripts/{path}.pex", b"build")
         out = os.path.join(self.t, "out")
         with mock.patch.dict(os.environ, self.env), contextlib.redirect_stdout(io.StringIO()) as text, \
@@ -272,7 +273,7 @@ class Deployed(Base):
         with open(os.path.join(out, "report.json"), encoding="utf-8") as f:
             found = json.load(f)["findings"]
         self.assertEqual([(f["data"]["mod"], f["data"]["paths"]) for f in found if f["data"].get("kind") == "script"],
-                         [("modc-3", ["scripts\\modc.pex"]), ("SFBGS901.esm", ["scripts\\creation.pex"])])
+                         [("modc-3", ["scripts\\modc.pex"]), ("SFBGS901.esm", ["scripts\\creation.pex", "scripts\\other.pex"])])
         c = next(f["text"] for f in found if "another profile" in f["text"])
         self.assertIn("in their staging folders, and with the archives of its plugins that no mod ships (such as "
                       "Creations), not with anything else in Data,", c)

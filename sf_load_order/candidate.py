@@ -311,10 +311,11 @@ def installed_files(lo, build_names, build_stems=()):
     archives.
     A mod is the installed copy of the build (left out) when it ships one of the build's plugins, or when its name,
     id or folder has a build zip's name without the version (a part with no plugin). An archive that loads with one
-    of the build's plugins is left out whichever mod holds it."""
+    of the build's plugins, or with one that only such a copy ships, is left out whichever folder holds it."""
     stems = {s for s in build_stems if s}
     out, replaced, no_folder, checked = defaultdict(list), [], [], 0
     held = defaultdict(list)  # {archive name: [(mod, full path)]}
+    kept = set()  # the plugins of the enabled mods that aren't the build's older copy
     if lo.mods is not None:
         for m in lo.mods:
             if not m.enabled:
@@ -324,6 +325,7 @@ def installed_files(lo, build_names, build_stems=()):
                     stems & {mod_stem(m.name), mod_stem(m.id), mod_stem(m.path)}:
                 replaced.append(m.name)
                 continue
+            kept.update(p.lower() for p in plugs)
             if not m.path or not os.path.isdir(m.path):
                 no_folder.append(m.name)
                 continue
@@ -339,7 +341,7 @@ def installed_files(lo, build_names, build_stems=()):
                     for n, full in archives.mo2_ba2s(lo, without=replaced).items()}
         managed = {p.lower() for m in lo.mods if m.enabled for p in m.plugins or []}
         for p in lo.plugins:
-            if not p.enabled or p.dropped or p.name.lower() not in managed or p.name.lower() in build_names:
+            if not p.enabled or p.dropped or p.name.lower() not in kept:
                 continue
             # the game loads an archive with its plugin, whichever mods hold the two
             for n in archives.wanted_names(os.path.splitext(p.name)[0], held):

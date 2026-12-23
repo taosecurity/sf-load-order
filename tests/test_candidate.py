@@ -14,6 +14,7 @@ import filecmp
 import io
 import json
 import os
+import shutil
 import sys
 import tempfile
 import unittest
@@ -561,6 +562,19 @@ class ManagedCreations(unittest.TestCase):
             inst = self.mo2_order(t, [("Cleaned", True, {"SFBGS901.esm": {}})], {}, ["SFBGS901.esm"])
             self.assertEqual(self.run_build(t, data, ["--mo2", inst]), [("SFBGS901.esm", 1, ["scripts\\data.pex"])])
 
+    def test_mo2_started_from_mo2_with_another_plugin_in_the_older_copy(self):
+        """Started from MO2, Data also shows the mods' own files. The older copy's other plugin (one that this build no
+        longer has, say) goes away with it, so its archive there isn't a conflict with the build."""
+        with tempfile.TemporaryDirectory() as t:
+            data = self.game(t)
+            inst = self.mo2_order(t, [("OldBuild", True, {"Build.esm": {}, "BuildAddon.esm": {}}),
+                                      ("ModA", True, {"ModA.esm": {}})],
+                                  {("OldBuild", "BuildAddon - Main"): "data", ("ModA", "ModA - Main"): "mod"},
+                                  ["Build.esm", "BuildAddon.esm", "ModA.esm"])
+            for mod in ("OldBuild", "ModA"):
+                shutil.copytree(os.path.join(inst, "mods", mod), data, dirs_exist_ok=True)
+            self.assertEqual(self.run_build(t, data, ["--mo2", inst]), [("ModA", 1, ["scripts\\mod.pex"])])
+
     def test_mod_that_holds_an_archive_of_the_build(self):
         """That archive isn't compared (it loads with the build's plugin), but the mod's other files are, and the mod
         isn't left out as the build's older copy: it can be another author's, or MO2's Overwrite folder."""
@@ -606,7 +620,7 @@ class ManagedCreations(unittest.TestCase):
     def test_known_limits_of_a_mod_that_replaces_a_creations_archive(self):
         """README, Known limits: with MO2 the mod counts as the Creation it replaces an archive of (a caution, not a
         problem, for a build on that Creation), and with Vortex its archive in Data goes by the Creation's name, also
-        when the mod is the build's older copy."""
+        when the mod is the build's older copy. The last goes for MO2 too when it started sf-load-order."""
         with tempfile.TemporaryDirectory() as t:
             data = self.game(t)
             inst = fixtures.mo2(os.path.join(t, "mo2"), "Default", [("High", True, {})])
@@ -622,6 +636,9 @@ class ManagedCreations(unittest.TestCase):
             staging = os.path.join(t, "Staging")
             for folder in (data, os.path.join(staging, "Build-0.9")):
                 fixtures.ba2(os.path.join(folder, "SFBGS901 - Main.ba2"), {"scripts\\data.pex": b"older"})
+            older = self.mo2_order(os.path.join(t, "2"), [("Build-0.9", True, {})],
+                                   {("Build-0.9", "SFBGS901 - Main"): "data"}, ["SFBGS901.esm"])
+            self.assertEqual(self.run_build(t, data, ["--mo2", older]), [("SFBGS901.esm", 1, ["scripts\\data.pex"])])
             record(data, staging, [("SFBGS901 - Main.ba2", "Build-0.9")])
             lof = fixtures.vortex_loadorder(os.path.join(t, "lo.json"),
                                             [("Starfield.esm", True), ("SFBGS901.esm", True, None)])
