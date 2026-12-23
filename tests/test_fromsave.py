@@ -264,6 +264,18 @@ class FromSaveTests(unittest.TestCase):
         os.remove(os.path.join(self.out, "modlist.txt"))  # an earlier run's own folder: written again
         self.assertEqual(self.go()[0], 0)
 
+    def test_out_in_a_vortex_profile_folder_is_refused(self):
+        # 0.5.3 replaced the plugins.txt that Vortex keeps for the profile
+        self.out = os.path.join(self.tmp, "Vortex", "starfield", "profiles", "AbC123")
+        write(os.path.join(self.out, "plugins.txt"), "*Mine.esm\n")
+        code, out = self.go()
+        self.assertEqual(code, 2, out)
+        self.assertIn("would replace the plugins.txt that Vortex keeps for the profile", out)
+        self.assertEqual(os.listdir(self.out), ["plugins.txt"])
+        self.assertEqual(self.read("plugins.txt"), b"*Mine.esm\n")
+        self.assertEqual(self.go("--format", "vortex")[0], 0)  # writes no plugins.txt
+        self.assertEqual(self.read("plugins.txt"), b"*Mine.esm\n")
+
     def test_reader_warnings_are_a_note(self):
         # review round 3: exit 1 is a read save, but the report says the list may be wrong; round 4: the
         # warnings are in the JSON's save.Warnings, as sf-save-reader writes them

@@ -77,10 +77,18 @@ def mo2_profile(folder):
             and any(os.path.exists(os.path.join(folder, n)) for n in ("plugins.txt", "loadorder.txt")))
 
 
+def vortex_profile(folder):
+    """Is this folder one of Vortex's Starfield profiles (<Vortex's folder>/starfield/profiles/<id>)? Vortex keeps the
+    profile's plugins.txt and loadorder.txt there and copies them back to the game when you switch to it."""
+    parts = os.path.realpath(folder).lower().replace("\\", "/").rstrip("/").split("/")
+    return (len(parts) > 4 and parts[-4].startswith("vortex") and parts[-3:-1] == ["starfield", "profiles"]
+            and any(os.path.exists(os.path.join(folder, n)) for n in ("plugins.txt", "loadorder.txt")))
+
+
 def out_refusal(args, env=None):
     """Why --out must not be used (a file this run writes there is a load order file the run reads: the game's own
-    Plugins.txt, an MO2 profile's files or a file named on the command line; or the folder is an MO2 profile, read by
-    this run or not), else None. Checked before anything is written, so a live load order is never replaced."""
+    Plugins.txt, an MO2 profile's files or a file named on the command line; or the folder is an MO2 or Vortex profile,
+    read by this run or not), else None. Checked before anything is written, so a live load order is never replaced."""
     out = getattr(args, "out", None)
     if not isinstance(out, str) or not out:
         return None
@@ -110,6 +118,9 @@ def out_refusal(args, env=None):
     if getattr(args, "zips", None) is None and mo2_profile(out):  # `candidate` writes no order files
         return ("that folder is a Mod Organizer 2 profile (its modlist.txt is there), and this run would replace or "
                 "remove the profile's order files")
+    if getattr(args, "zips", None) is None and vortex_profile(out):
+        return ("that folder is one of Vortex's Starfield profiles, and this run would replace or remove the order "
+                "files that Vortex keeps there")
     return None
 
 

@@ -212,6 +212,10 @@ def run(args, env=None):
         return _refused(f"can't use {args.out} for --out: this run writes {PLUGINS_TXT} there, which would replace "
                         f"the {PLUGINS_TXT} of the Mod Organizer 2 profile in that folder (its modlist.txt is there). "
                         "Fix: give --out a new folder such as sf-load-order-from-save.")
+    if args.format != "vortex" and os.path.exists(target) and log.vortex_profile(args.out):
+        return _refused(f"can't use {args.out} for --out: this run writes {PLUGINS_TXT} there, which would replace "
+                        f"the {PLUGINS_TXT} that Vortex keeps for the profile in that folder. Fix: give --out a new "
+                        "folder such as sf-load-order-from-save.")
     if args.data and not os.path.isdir(args.data):
         print(f"RESULT: CANNOT CHECK: --data {args.data} is not a folder. Fix: give --data the game's Data "
               "folder (the one that holds Starfield.esm).")

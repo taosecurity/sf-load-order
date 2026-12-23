@@ -1,9 +1,11 @@
 """Exit codes and safe input handling for the cases the pre-release review found. Synthetic data only."""
 import io
 import os
+import shutil
 import sys
 import tempfile
 import unittest
+import zipfile
 from contextlib import redirect_stderr, redirect_stdout
 from unittest import mock
 
@@ -112,6 +114,81 @@ class BadPaths(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("can't create the output folder", out)
         self.assertIn("can't create the output folder", logged)
+
+
+class VortexProfileOut(unittest.TestCase):
+    """0.5.3 replaced plugins.txt in one of Vortex's own profile folders, and a sort with a loop of masters removed
+    both order files. Vortex copies those files back to the game when you switch to the profile."""
+    MINE = {"plugins.txt": "*Mine.esm\n", "loadorder.txt": "Mine.esm\n"}
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.t = t = self._tmp.name
+        s = ["Starfield.esm"]
+        self.data, _ = fixtures.game(os.path.join(t, "game"), {"A.esm": {"masters": s},
+                                     "B.esm": {"masters": s + ["C.esm"]}, "C.esm": {"masters": s + ["B.esm"]}})
+        self.ok = fixtures.plugins_txt(os.path.join(t, "ok.txt"), [("A.esm", True)])
+        self.loop = fixtures.plugins_txt(os.path.join(t, "loop.txt"), [("B.esm", True), ("C.esm", True)])
+        env = mock.patch.dict(os.environ, {"LOCALAPPDATA": os.path.join(t, "lad")})
+        env.start()
+        self.addCleanup(env.stop)
+
+    def vortex_folder(self, *parts, names=("plugins.txt", "loadorder.txt")):
+        folder = os.path.join(self.t, *parts)
+        os.makedirs(folder, exist_ok=True)
+        for n in names:
+            with open(os.path.join(folder, n), "w", newline="") as f:
+                f.write(self.MINE[n])
+        return folder
+
+    def files(self, folder):
+        out = {}
+        for n in self.MINE:
+            if os.path.exists(os.path.join(folder, n)):
+                with open(os.path.join(folder, n), newline="") as f:
+                    out[n] = f.read()
+        return out
+
+    def run_to(self, out, cmd=(), src=None):
+        return run_cli(*cmd, "--plugins-txt", src or self.ok, "--data", self.data, "--depth", "light",
+                       "--no-state", "--out", out)
+
+    def test_the_main_run_and_sort_refuse_it(self):
+        sort = ("sort", "--no-loot")
+        for parts in (("Vortex", "starfield", "profiles", "AbC123"), ("vortex", "Starfield", "Profiles", "x y"),
+                      ("Vortex_devel", "starfield", "profiles", "AbC123")):
+            for names in (("plugins.txt", "loadorder.txt"), ("loadorder.txt",), ("plugins.txt",)):
+                folder = self.vortex_folder(*parts, names=names)
+                before = self.files(folder)
+                for cmd, src in (((), self.ok), (sort, self.ok), (sort, self.loop)):
+                    with self.subTest(parts=parts, names=names, cmd=cmd, src=os.path.basename(src)):
+                        code, out, _ = self.run_to(folder, cmd, src)
+                        self.assertEqual(code, 2, out)
+                        self.assertIn("one of Vortex's Starfield profiles", out)
+                        self.assertEqual(self.files(folder), before)
+                        self.assertEqual(sorted(os.listdir(folder)), sorted(before))
+                shutil.rmtree(folder)
+
+    def test_other_folders_are_written(self):
+        folder = self.vortex_folder("Vortex", "starfield", "profiles", "AbC123")
+        self.assertEqual(self.run_to(os.path.join(folder, "report"))[0], 0)
+        self.assertEqual(self.files(folder), self.MINE)
+        for parts in (("Vortex", "skyrimse", "profiles", "AbC123"), ("Other", "starfield", "profiles", "AbC123"),
+                      ("Vortex", "starfield", "saved", "AbC123")):
+            with self.subTest(parts):
+                self.assertEqual(self.run_to(self.vortex_folder(*parts))[0], 0)
+        empty = self.vortex_folder("Vortex", "starfield", "profiles", "new", names=())
+        self.assertEqual(self.run_to(empty)[0], 0)
+
+    def test_candidate_still_writes_its_report_there(self):
+        folder = self.vortex_folder("Vortex", "starfield", "profiles", "AbC123")
+        build = os.path.join(self.t, "Build-1.0.zip")
+        with zipfile.ZipFile(build, "w") as z:
+            z.writestr("scripts/x.pex", b"x")
+        code, out, _ = self.run_to(folder, ("candidate", build))
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.files(folder), self.MINE)
 
 
 class Names(unittest.TestCase):
