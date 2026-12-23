@@ -399,6 +399,79 @@ class BadZips(Setup):
         self.assertEqual(j["candidate"]["zips"][0]["not_compared"], 2)
 
 
+class ManagedCreations(unittest.TestCase):
+    """0.5.3 missed these without a word: with MO2 or Vortex, the archives of enabled plugins no enabled mod ships
+    (such as Creations) are compared too, from Data and from the Creations folder in Documents."""
+
+    def run_build(self, t, data, source):
+        z = make_zip(os.path.join(t, "Build-1.0.zip"), {"Build.esm": ("plugin", ("Starfield.esm",)),
+                                                        "scripts/data.pex": b"build", "scripts/docs.pex": b"build",
+                                                        "scripts/off.pex": b"build", "scripts/mod.pex": b"build"})
+        out = os.path.join(t, "out")
+        with mock.patch("sf_load_order.paths.shell_documents", return_value=os.path.join(t, "Documents")):
+            code, text, _e = run_cli("candidate", z, *source, "--data", data, "--no-state", "--depth", "light",
+                                     "--out", out)
+        self.assertEqual(code, 0, text)
+        with open(os.path.join(out, "report.json"), encoding="utf-8") as f:
+            return [(f["data"]["mod"], f["data"]["count"], f["data"]["paths"])
+                    for f in json.load(f)["findings"] if f["data"].get("kind") == "script"]
+
+    def game(self, t):
+        data, _ = fixtures.game(os.path.join(t, "game"), {"SFBGS901.esm": {}, "SFBGS903.esm": {}, "ModA.esm": {}})
+        docs = os.path.join(t, "Documents", "My Games", "Starfield", "Data")
+        fixtures.plugin(os.path.join(docs, "SFBGS902.esm"))
+        for folder, plugin, path in ((data, "SFBGS901", "data"), (docs, "SFBGS902", "docs"),
+                                     (data, "SFBGS903", "off"), (data, "ModA", "mod")):  # ModA: the deployed copy
+            fixtures.ba2(os.path.join(folder, plugin + " - Main.ba2"), {f"scripts\\{path}.pex": b"installed"})
+        return data
+
+    WANT = [("ModA", 1, ["scripts\\mod.pex"]), ("SFBGS901.esm", 1, ["scripts\\data.pex"]),
+            ("SFBGS902.esm", 1, ["scripts\\docs.pex"])]
+    ON = [("SFBGS901.esm", True), ("SFBGS902.esm", True), ("SFBGS903.esm", False), ("ModA.esm", True)]
+
+    def test_mo2(self):
+        with tempfile.TemporaryDirectory() as t:
+            data = self.game(t)
+            inst = fixtures.mo2(os.path.join(t, "mo2"), "Default", [("ModA", True, {"ModA.esm": {}})])
+            fixtures.ba2(os.path.join(inst, "mods", "ModA", "ModA - Main.ba2"), {"scripts\\mod.pex": b"installed"})
+            prof = os.path.join(inst, "profiles", "Default")
+            fixtures.plugins_txt(os.path.join(prof, "plugins.txt"), self.ON)
+            with open(os.path.join(prof, "loadorder.txt"), "w", encoding="utf-8") as f:
+                f.write("".join(n + "\n" for n, _on in self.ON))
+            self.assertEqual(self.run_build(t, data, ["--mo2", inst]), self.WANT)
+
+    def test_vortex(self):
+        with tempfile.TemporaryDirectory() as t:
+            data = self.game(t)
+            staging = os.path.join(t, "Staging")
+            fixtures.plugin(os.path.join(staging, "ModA", "ModA.esm"))
+            fixtures.ba2(os.path.join(staging, "ModA", "ModA - Main.ba2"), {"scripts\\mod.pex": b"installed"})
+            entries = [("Starfield.esm", True)] + [(n, on, "ModA" if n == "ModA.esm" else None)
+                                                    for n, on in self.ON]
+            lof = fixtures.vortex_loadorder(os.path.join(t, "lo.json"), entries)
+            got = self.run_build(t, data, ["--vortex-loadorder", lof, "--vortex-staging", staging])
+            self.assertEqual(got, self.WANT)
+
+    def test_the_builds_older_plugin_put_into_data_by_hand(self):
+        """It is the older copy of the build, not a conflict with it."""
+        with tempfile.TemporaryDirectory() as t:
+            data = self.game(t)
+            fixtures.plugin(os.path.join(data, "Build.esm"))
+            fixtures.ba2(os.path.join(data, "Build - Main.ba2"), {"scripts\\data.pex": b"older"})
+            inst = fixtures.mo2(os.path.join(t, "mo2"), "Default", [("ModA", True, {"ModA.esm": {}})])
+            prof = os.path.join(inst, "profiles", "Default")
+            on = [("SFBGS901.esm", True), ("Build.esm", True), ("ModA.esm", True)]
+            fixtures.plugins_txt(os.path.join(prof, "plugins.txt"), on)
+            with open(os.path.join(prof, "loadorder.txt"), "w", encoding="utf-8") as f:
+                f.write("".join(n + "\n" for n, _on in on))
+            self.assertEqual(self.run_build(t, data, ["--mo2", inst]),
+                             [("SFBGS901.esm", 1, ["scripts\\data.pex"])])
+            with open(os.path.join(t, "out", "report.json"), encoding="utf-8") as f:
+                j = json.load(f)
+            self.assertEqual(j["candidate"]["replaced"], ["Build.esm"])
+            self.assertEqual(j["candidate"]["mods_checked"], 2)  # ModA and the Creation
+
+
 class PluginsTxt(unittest.TestCase):
     def test_data_loose_files(self):
         with tempfile.TemporaryDirectory() as t:

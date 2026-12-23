@@ -129,6 +129,8 @@ there changes what "changed since the last run" reports.
 - Check a new mod's zip before it is installed (the zips are the parts of one build, one plugin each; the load order
   options are the same as above, and nothing is installed or unpacked into the game):
   `.\sf-load-order.cmd candidate "<build zip>" --mo2 "<MO2 instance folder>"`
+  With MO2 or Vortex, the build is compared with the enabled mods' folders and with the archives of enabled plugins
+  that no enabled mod ships, such as Creations (0.5.4), but not with loose files in Data or in the Creations folder.
   The report has the inputs and one section, "The new build against the installed mods". A shared script (`.pex`)
   or a file with different content is a problem; a build part clashing with another part of the same build is a
   problem for scripts and a caution for other files; one archive name in two zips is a problem. At the default

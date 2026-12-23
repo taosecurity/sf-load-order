@@ -590,7 +590,8 @@ def from_vortex_profile(args, env, drives, registry):
         log.info(SECTION, f"vortex profile: {moved} plugin(s) found in staging folders")
         n = len(vp["extra_plugins"]) + len(vp["extra_mods"])
         if getattr(args, "zips", None) is not None:  # candidate: it compares the build with the staging folders
-            what = (". So the build is compared with this profile's mods in their staging folders, not with Data, "
+            what = (". So the build is compared with this profile's mods in their staging folders, and with the "
+                    "archives of its plugins that no mod ships (such as Creations), not with anything else in Data, "
                     "and the record check and the cleaning check (--depth heavy) don't run.")
         else:
             what = (". So only the plugin names and the known clashes were checked: the order, patch, archive, "

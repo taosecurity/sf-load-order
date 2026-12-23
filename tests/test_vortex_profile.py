@@ -1,10 +1,14 @@
 """Tests for --vortex-profile, --vortex-exports, --vortex-stamp, --vortex-modlist and the deployed-profile check.
 Synthetic data only: every file is built in a temp folder; no real Vortex export or game file is read."""
+import contextlib
+import io
 import json
 import os
 import sys
 import tempfile
 import unittest
+import zipfile
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from sf_load_order import cli, inputs, paths  # noqa: E402
@@ -240,6 +244,35 @@ class Deployed(Base):
         self.assertIn("the build is compared with this profile's mods in their staging folders", c.text)
         self.assertNotIn("checks were skipped", c.text)
         self.assertIn(f"Deploy the profile {PROFILE} in Vortex", c.fix)
+
+    def test_other_profile_candidate_compares_its_creations_archives(self):
+        """0.5.4: the archive of a Creation in Data is compared, the archives of the deployed profile's mods there
+        aren't (ModB isn't in this profile, and ModA's staging folder has no archive), and the caution says so."""
+        fixtures.plugin(os.path.join(self.data, "SFBGS901.esm"), masters=["Starfield.esm"])
+        for folder, plugin, path in ((self.data, "SFBGS901", "creation"), (self.data, "ModA", "moda"),
+                                     (self.data, "ModB", "modb"),
+                                     (os.path.join(self.staging, "modc-3"), "ModC", "modc")):
+            fixtures.ba2(os.path.join(folder, plugin + " - Main.ba2"), {f"scripts\\{path}.pex": b"installed"})
+        self.export_set("20261102-100000", [("Starfield.esm", True), ("SFBGS901.esm", True, None),
+                                            ("ModA.esm", True, "moda-1"), ("ModC.esm", True, "modc-3")],
+                        [("moda-1", True, ["ModA.esm"]), ("modc-3", True, ["ModC.esm"])])
+        build = os.path.join(self.t, "Build-1.0.zip")
+        with zipfile.ZipFile(build, "w") as zf:
+            for path in ("creation", "moda", "modb", "modc"):
+                zf.writestr(f"scripts/{path}.pex", b"build")
+        out = os.path.join(self.t, "out")
+        with mock.patch.dict(os.environ, self.env), contextlib.redirect_stdout(io.StringIO()) as text, \
+                mock.patch("sf_load_order.paths.shell_documents", return_value=os.path.join(self.t, "Documents")):
+            code = cli.main(["candidate", build, "--vortex-profile", PROFILE, *self.common(), "--no-state",
+                             "--depth", "light", "--out", out])
+        self.assertEqual(code, 0, text.getvalue())
+        with open(os.path.join(out, "report.json"), encoding="utf-8") as f:
+            found = json.load(f)["findings"]
+        self.assertEqual([(f["data"]["mod"], f["data"]["paths"]) for f in found if f["data"].get("kind") == "script"],
+                         [("modc-3", ["scripts\\modc.pex"]), ("SFBGS901.esm", ["scripts\\creation.pex"])])
+        c = next(f["text"] for f in found if "another profile" in f["text"])
+        self.assertIn("in their staging folders, and with the archives of its plugins that no mod ships (such as "
+                      "Creations), not with anything else in Data,", c)
 
     def test_other_profile_shared_plugin_points_at_staging(self):
         """Code review 2026-11-23: a plugin both profiles have points at this profile's staging copy, not at

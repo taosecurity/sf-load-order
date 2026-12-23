@@ -279,8 +279,8 @@ aren't checked.
 
 The record checks see those Creations too: when an enabled plugin was read from the Creations folder, sf-mod-check
 gets that folder with `--extra-data` (its copy of a plugin in both folders is then the one compared). `candidate`'s
-record check gets a copy of each enabled plugin read from there. With MO2 or Vortex, `candidate` doesn't compare the
-build's files with the ones in that folder.
+record check gets a copy of each enabled plugin read from there. [`candidate`](#checking-a-new-mod-build) also
+compares the build with the archives of the enabled Creations in either folder.
 
 ### Patches built for an older master
 
@@ -566,6 +566,12 @@ with another version (such as `ShipMod-Loose-0.2.0` for `ShipMod-Loose-0.3.0.zip
 of this build and is left out of the comparison. A zip whose files all sit in one folder of their own (such as
 `ShipMod\ShipMod.esm`, with or without a readme beside it) is read as if that folder were Data.
 
+With MO2 or Vortex, the build is compared with each enabled mod's own folder, and with the archives of the enabled
+plugins that no enabled mod ships, such as Creations, in Data and in the Creations folder in Documents (0.5.4). The
+loose files in those two folders aren't compared, since with Vortex the ones in Data are the mods' own files. When a
+mod's folder holds only a Creation's plugin (a cleaned copy, say), the Creation's own archives aren't compared
+either.
+
 Example, with a new build of ShipMod, built on the installed CoreTools. The older ShipMod is installed as a mod of
 its own (OldShipMod), so it is left out of the comparison:
 
@@ -583,9 +589,9 @@ the normal record check, not `candidate`).
 
 | Finding | Level |
 |---|---|
-| A script (`.pex`) the build ships that another enabled mod also ships | problem (when that mod is a master of the build, it is treated like the "Another file the build ships with different content" row: a caution, or a note when identical) |
+| A script (`.pex`) the build ships that another enabled mod or Creation also ships | problem (when that mod is a master of the build, it is treated like the "Another file the build ships with different content" row: a caution, or a note when identical) |
 | With a plain Plugins.txt and the build's older copy installed: Data's loose files aren't compared, since the older copy's loose files can't be told apart from another mod's (archives are still compared plugin by plugin) | one caution (kind `data-unsorted`, with `replaced`) |
-| Another file the build ships with different content than an enabled mod's copy | problem; a caution when the other mod is a master of the build; a note when the content is identical. When one copy is loose and the other archived, the text says the loose copy always wins (kind `wins` when it is the build's, `hidden` when it is the other mod's) |
+| Another file the build ships with different content than an enabled mod's or Creation's copy | problem; a caution when the other mod is a master of the build; a note when the content is identical. When one copy is loose and the other archived, the text says the loose copy always wins (kind `wins` when it is the build's, `hidden` when it is the other mod's) |
 | Two parts of the build shipping the same path | problem for scripts, a caution for other files |
 | Two zips of the build shipping an archive with the same name | problem |
 | The installed mods left out as the build's older copy | note |

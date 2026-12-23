@@ -1,7 +1,8 @@
 """`sf-load-order candidate <zip>...`: check a new build against the load order it will join (section "candidate").
 
 Before installing a mod, this compares the files its zip (or zips: the parts of one build, one plugin each) would
-install with every enabled mod's files, loose and archived:
+install with every enabled mod's files, loose and archived (with MO2 or Vortex, a plugin that no enabled mod ships,
+such as a Creation, has only its archives compared):
 
   - a script (.pex) path another mod also ships, identical or not, is a problem: whichever copy wins replaces the
     script for both mods;
@@ -305,7 +306,8 @@ def mod_stem(name):
 def installed_files(lo, build_names, build_stems=()):
     """({path: [(owner, owner plugins, "loose"|"archive", full path)]}, replaced mod names, mods checked,
     mods with no folder). Mod managers: each enabled mod's folder (loose files, and the archives its enabled
-    plugins load); a plain Plugins.txt: the Data folder's loose files and each enabled plugin's archives.
+    plugins load), then the archives of the enabled plugins no enabled mod ships (such as Creations), from the
+    game's folders; a plain Plugins.txt: the Data folder's loose files and each enabled plugin's archives.
     A mod is the installed copy of the build (left out) when it ships one of the build's plugins, or when its name,
     id or folder has a build zip's name without the version (a part with no plugin)."""
     enabled = {n.lower() for n in lo.enabled()}
@@ -333,6 +335,9 @@ def installed_files(lo, build_names, build_stems=()):
             for alist in owned.values():
                 for full in alist:
                     out[("archive", full)] = (m.name, plugs)
+        managed = {p.lower() for m in lo.mods if m.enabled for p in m.plugins or []}
+        rest = [p for p in lo.plugins if p.name.lower() not in managed]
+        checked += _plugin_archives(lo, rest, build_names, out, replaced)
         return out, replaced, checked, no_folder
     sub = {}
     for owner, d in ((DOCS_OWNER, lo.documents), (DATA_OWNER, lo.data)):  # a path in both is Data's
@@ -341,9 +346,18 @@ def installed_files(lo, build_names, build_stems=()):
     for p, (owner, full) in sub.items():
         if not (p.endswith(loose.SKIP_EXT) or loose.DOC.search(p)):
             out[p].append((owner, [], "loose", full))
-    mine = [p for p in lo.plugins if p.enabled and not p.dropped and not archives.is_official(p) and p.path]
+    checked += _plugin_archives(lo, lo.plugins, build_names, out, replaced)
+    return out, replaced, checked, no_folder
+
+
+def _plugin_archives(lo, plugins, build_names, out, replaced):
+    """Adds the archives, in the game's folders, of the enabled unofficial plugins among plugins to out, with the
+    plugin as their owner; one of the build's own names goes to replaced instead. Returns how many were checked."""
     view = archives.game_ba2s(lo)  # a plugin and its archives can be in different game folders
-    for p in mine:
+    checked = 0
+    for p in plugins:
+        if not (p.enabled and not p.dropped and not archives.is_official(p) and p.path):
+            continue
         if p.name.lower() in build_names:
             replaced.append(p.name)
             continue
@@ -351,7 +365,7 @@ def installed_files(lo, build_names, build_stems=()):
         owned, _taken = archives.assign([p], lambda _p: view)
         for full in owned.get(p.name, []):
             out[("archive", full)] = (p.name, [p.name])
-    return out, replaced, checked, no_folder
+    return checked
 
 
 def _expand_archives(inst, cache):
