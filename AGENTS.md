@@ -57,7 +57,7 @@ Run in the unzipped folder:
 Expect exit code 0 and these four lines (the byline, then three credit lines):
 
 ```
-sf-load-order 0.5.3 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
+sf-load-order 0.5.4 by Richard Bejtlich - GPL-3.0 - https://github.com/taosecurity/sf-load-order
 Reads LOOT's Starfield masterlist (CC0 1.0) from your own LOOT install when it's there.
 Record conflicts come from sf-mod-check (https://github.com/taosecurity/sf-mod-check), when installed.
 This is free software: you may share and change it under the GPL-3.0. It comes with no warranty.
@@ -216,6 +216,7 @@ there changes what "changed since the last run" reports.
   `.\sf-load-order.cmd from-save "<save.sfs>" --orders "<orders folder>" --data "<Data folder>" --sf-save-reader "<path to sf-save-reader.exe>"`.
   With `--data`, a Creation in `Documents\My Games\Starfield\Data` counts as installed (0.5.2). `--out` can't be a
   Mod Organizer 2 profile's folder unless `--format vortex`, since its `plugins.txt` would be replaced: exit 2 (0.5.2).
+  The same goes for one of Vortex's Starfield profile folders (0.5.4).
   Show the person `from-save-report.txt` first: places marked `sort` or `guessed` are estimates, and without `--data` the game may move a plugin whose master loads later. Saves are in `Documents\My Games\Starfield\Saves`. Never copy the files
   into place without the person agreeing (Plugins.txt by hand after a backup, or the Load Order page's Import button in
   Vortex, which orders only installed plugins).
@@ -278,7 +279,8 @@ All in `--out` (default `sf-load-order-report` in the current folder):
   and puts the copies it makes in `work\candidate`.
 - `plugins.txt` (the suggested order in the game's format) and `HOW-TO-APPLY.txt`. So `--out` of the main run and
   `sort` can't be a Mod Organizer 2 profile's folder (one that holds `modlist.txt` and `plugins.txt` or
-  `loadorder.txt`), whatever the source: exit 2, and nothing is written there (0.5.3).
+  `loadorder.txt`), whatever the source: exit 2, and nothing is written there (0.5.3). Nor can it be one of Vortex's
+  Starfield profile folders (`starfield\profiles\<id>` in Vortex's folder, with either of those files) (0.5.4).
 - A `sort` run writes the same files from the sorted order, plus `rules-proposed.json` (rules the person can keep with
   `rules accept`; `"rules": []` when there are none). Its report has the `sort` key and the "Sorted order" part in
   place of the suggested order.
@@ -304,7 +306,7 @@ credits and writes nothing. Screen output keeps the console's character set and 
 - 1: the report was written, `--strict` was given, and it lists at least one problem.
 - 2: it couldn't run (for `candidate`: a zip that is missing, a `.7z` or `.rar` with no 7-Zip, or not an archive; otherwise a bad or shortened option, no Python found by the launcher, no load order found, an output or
   log folder it can't write, an `--out` folder that holds a load order (the game's own, one the run reads, or a Mod
-  Organizer 2 profile's), or none of the three report files could be written). The `RESULT: CANNOT CHECK:` line
+  Organizer 2 or Vortex profile's), or none of the three report files could be written). The `RESULT: CANNOT CHECK:` line
   says why and what to do.
 
 ## 9. The log

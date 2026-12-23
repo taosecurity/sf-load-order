@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.5.4 (not dated yet)
+
+Five fixes for things 0.5.3 gets wrong: `candidate` under Mod Organizer 2 or Vortex misses the archives of Creations, the advice for some `pick-one` clashes can't be followed, and the three smaller ones below. No command or option is new. See Behavior changes, and "If you used an older version" if you use Mod Organizer 2.
+
+### Behavior changes
+
+- With Mod Organizer 2 or Vortex, `candidate` also compares the build with the archives of the enabled plugins that no enabled mod ships, such as Creations, so it can report conflicts that 0.5.3 didn't.
+- The main run and `sort` refuse an `--out` folder that is one of Vortex's Starfield profile folders (a folder `starfield\profiles\<id>` inside Vortex's own folder that holds `plugins.txt` or `loadorder.txt`), with exit 2, and they write nothing there. So does `from-save` when the folder holds a `plugins.txt`, unless `--format vortex`. `candidate` isn't affected.
+- In report.txt and report.html, the list "Lost changes only a merged patch can keep" is now "Lost changes a merged patch can keep".
+
+### Fixes
+
+- 0.5.2 and 0.5.3 `candidate`, given `--mo2`, don't compare the build with the archives of Creations in the Data folder or in the Creations folder in Documents, and say nothing about it. 0.5.3 does the same with a Vortex load order file or profile, and misses a plugin put into Data by hand too. Loose files in those two folders still aren't compared.
+- For a `pick-one` clash, 0.5.3 says to load the one you want last, or to keep only one of them enabled, even when the game can't do that, such as when one of them is a master of another. It now names the ones that can load last: "Of these, the game can load only B.esm last, because of the plugins' masters and kinds (official, master or plain plugin). Load B.esm last to have its version. To have the version of A.esm, disable the ones of these that load after it." 0.5.1 and 0.5.2 give the old advice for a master pair too.
+- 0.5.3 says "No load order keeps every change" when a change that is left is only lost to an unchanged copy of the game's record, which a different order keeps, and report.txt says "only a merged patch".
+- With no Data folder found, 0.5.3 reads a LOOT rule about an official file or a Creation as if that file weren't installed, and can report a missing master that you have.
+- 0.5.3's main run and `sort` replace the `plugins.txt` that Vortex keeps in a profile's folder when `--out` names that folder, and a `sort` that finds a loop of masters removes `plugins.txt` and `loadorder.txt`. By Vortex's source code, Vortex copies these files back to the game when you switch to that profile.
+
+### If you used an older version
+
+The 0.5.3 entry below names only 0.5.2 for the Mod Organizer 2 profile fault. 0.3.3, 0.4.4, 0.5.0, 0.5.1 and 0.5.2 were run, and all of them replace a profile's `plugins.txt` when `--out` names its folder (main run and `sort`, order from another source). When the order comes from another Mod Organizer 2 instance, they replace its `loadorder.txt` too, in a normal run and not only for a loop of masters. If you ran one of these versions with `--out` set to a Mod Organizer 2 profile's folder, check that profile's `plugins.txt` and `loadorder.txt`.
+
 ## 0.5.3 (2026-12-22)
 
 A fix for one thing 0.5.2 gets wrong: the main run and `sort` can replace a Mod Organizer 2 profile's order files. No command or option is new. See Behavior changes.
